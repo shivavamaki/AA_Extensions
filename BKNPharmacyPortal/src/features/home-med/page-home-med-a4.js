@@ -135,7 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
     preview.style.zoom = String(selected === "fit" ? ratio : Number(selected));
   }
   function rebuild() {
-    if (preview.contains(document.activeElement) && document.activeElement.isContentEditable) return;
+    if (preview.contains(document.activeElement) && (document.activeElement.isContentEditable || document.activeElement.matches(".add-input"))) return;
     clearTimeout(timer);
     const rebuildStarted = performance.now();
     const original = document.getElementById("medTable");
@@ -208,6 +208,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }    newPage();
     for (const row of original.tBodies[0]?.rows || []) {
       if (!row.matches(".add-row") && !row.hidden && getComputedStyle(row).display !== "none") add(clean(row));
+    }
+    // The print clone excludes source controls, so recreate the add row with
+    // the existing search/persistence handlers for the interactive preview.
+    if (original.querySelector(".add-row")) {
+      const addRow = _buildAddRow();
+      addRow.classList.add("a4-add-medicine");
+      const addButton = addRow.querySelector(".row-add");
+      addRow.querySelector(".col-no").replaceChildren(addButton);
+      addRow.querySelector(".col-act").remove();
+      _bindAddBox(addRow);
+      body.append(addRow);
     }
     const mealBody = document.getElementById("mealcardTbody");
     if (mealBody) for (const row of mealBody.rows) add(clean(row));

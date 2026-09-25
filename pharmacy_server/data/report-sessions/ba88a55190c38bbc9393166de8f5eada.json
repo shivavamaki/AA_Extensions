@@ -1,0 +1,36 @@
+{
+  "id": "ba88a55190c38bbc9393166de8f5eada",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "5cfe9981d320fa4203bbb3a3",
+      "visitUid": "6ab21785dd2b20346b31fd21"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "error",
+  "source": null,
+  "edits": {},
+  "rendered": null,
+  "history": [],
+  "createdAt": 1790247576.6502426,
+  "displayContext": {
+    "patientName": "MASTER PHRANAKORN  KANSUANG",
+    "hn": "48-16-011076",
+    "patientId": "48-16-011076",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "CCU05",
+    "doctor": "",
+    "diagnosis": "Gastroenteritis and colitis of unspecified origin, Volume depletion",
+    "pharmacistName": "ศิวาวุธ มงคล, ภก."
+  },
+  "error": "Report build failed; check Arcus session and retry",
+  "updatedAt": 1790247576.799618
+}

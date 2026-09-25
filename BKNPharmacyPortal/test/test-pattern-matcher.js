@@ -45,6 +45,17 @@ if (typeof matchMedicalPattern !== "function") {
  * shape — see src/features/home-med/README.md "Translation" section).
  * Add new rows here as real ArcusAir instruction strings surface edge cases. */
 const CASES = [
+  {name:"stored two-meal instruction without master",input:"Take 1 Tablet 2 times daily After Breakfast Dinner",lang:"th",contains:["1 เม็ด","2 ครั้ง","เช้า","เย็น"]},
+  {name:"stored three-meal liquid",input:"Take 2.5 MilliLitre 3 times daily Before Breakfast Lunch Dinner",lang:"th",contains:["2.5","3 ครั้ง","ก่อน","เช้า","กลางวัน","เย็น"]},
+  {name:"PRN after meals",input:"Take 1 Tablet 2 times daily After Breakfast Dinner If needed",lang:"th",contains:["เมื่อมีอาการ","เช้า","เย็น"]},
+  {name:"PRN indication preserved",input:"Take 5 MilliLitre Every 6 Hours If Needed For High Fever",lang:"th",contains:["5","6","ไข้สูง","เมื่อมีอาการ"]},
+  {name:"abdominal indication preserved",input:"Take 1 Tablet Every 6 Hours If Needed For Abdominal Pain",lang:"th",contains:["1 เม็ด","6","ปวดท้อง"]},
+  {name:"HIS symptom wording",input:"Take half tablet Every 2 Hours When have Symptom",lang:"th",contains:["ครึ่ง","2","เมื่อมีอาการ"]},
+  {name:"weekly form",input:"Take 1 Capsule Every 1 Week",lang:"th",contains:["1","แคปซูล","สัปดาห์"]},
+  {name:"unknown condition not discarded",input:"Take 1 Tablet Every 6 Hours If Needed For Unknown Condition",lang:"th",expect:null},
+  {name:"unknown timing not guessed",input:"Take 1 Tablet 2 times daily After Breakfast UnknownMeal",lang:"th",expect:null},
+  {name:"PRN kept with frequency master",input:"Take 1 Tablet Once Daily If needed",lang:"th",opts:{freqOverride:"วันละ 1 ครั้ง"},contains:["เมื่อมีอาการ","วันละ 1 ครั้ง"]},
+
   {"name": "promoted exact: apply to the ulcer", "input": "apply to the ulcer", "lang": "th", "expect": "ทาแผลในปาก"},
   {"name": "promoted verb: apply to the ulcer", "input": "apply to the ulcer 2 times daily Morning Evening", "lang": "th", "opts": {"freqOverride": "วันละ 2 ครั้ง เช้า เย็น"}, "expect": "ทาแผลในปาก วันละ 2 ครั้ง เช้า เย็น"},
   {"name": "promoted exact: spray into the nostril", "input": "spray into the nostril", "lang": "th", "expect": "พ่นจมูก"},

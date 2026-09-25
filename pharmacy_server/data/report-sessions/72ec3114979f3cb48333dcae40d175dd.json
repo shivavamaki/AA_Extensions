@@ -1,0 +1,234 @@
+{
+  "id": "72ec3114979f3cb48333dcae40d175dd",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "5b8a574d3238d86bf0c2257f",
+      "visitUid": "6aaf3d70ddf299dbf69448b0"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาย เฉลิมชัย ทนงศักดิ์",
+      "hn": "48-15-001555",
+      "an": "I2609250782",
+      "room": "624"
+    },
+    "meds": [
+      {
+        "drug": "Avelox (400 MG) Tablet",
+        "code": "51101536000002",
+        "quantity": "5 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Dinner",
+        "note": "(ทานจนหมด ไม่ทานพร้อมนม-แคลเซียม-ยาเคลือบกระเพาะ,ธาตุเหล็ก)ยาฆ่าเชื้อ",
+        "noteEn": "(Take Till Finished do not take with milk antacid calcium iron compound), Antibiotic",
+        "route": "Orally",
+        "frequency": "Once Daily After Dinner",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเย็น",
+        "dosage": "1",
+        "provider": "บุญส่ง พัจนสุนทร, รศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "adn"
+        ]
+      },
+      {
+        "drug": "Calciferol BD (20000 Unit) CAP #",
+        "code": "51191905000041",
+        "quantity": "64 Capsule",
+        "comment": "Take 1 Capsule Once Daily After Breakfast",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ธัญลักษณ์ ปัตเตย์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Paracetamol 500 mg TABLET",
+        "code": "51142001000033",
+        "quantity": "10 Tablet",
+        "comment": "Take 1 Tablet Every 6 Hours If Needed",
+        "note": "ยาแก้ปวด-ลดไข้ // ไม่ควรทานเกิน 6 เม็ดต่อวัน",
+        "noteEn": "For Pain or Fever // Not take more than 6 tablets per day",
+        "route": "Orally",
+        "frequency": "Every 6 Hours If Needed",
+        "frequencyTh": "ทุก 6 ชั่วโมง เวลามีอาการ",
+        "dosage": "1",
+        "provider": "ธัญลักษณ์ ปัตเตย์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "prn"
+        ]
+      },
+      {
+        "drug": "NacLong (10 Tab.) Effervescent",
+        "code": "51161701000004",
+        "quantity": "1 Tube",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "(ยา 1 เม็ด ละลายน้ำ ครึ่ง แก้วแล้วดื่ม) ยาละลายเสมหะ",
+        "noteEn": "(1 Tablet Dissolve 1/2 Glass Of water) Mucolytic",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ธัญลักษณ์ ปัตเตย์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Dextromethorphan 15 mg TABLET",
+        "code": "51161808000002",
+        "quantity": "10 Tablet",
+        "comment": "Take 1 Tablet 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "ยาแก้ไอ",
+        "noteEn": "For Cough",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "1",
+        "provider": "ธัญลักษณ์ ปัตเตย์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Difflam Forte Throat Spray (15 Ml)",
+        "code": "51142114000003",
+        "quantity": "1 Bottle",
+        "comment": "Spray into the Mouth 1 SPRAY(S) 3 Times Daily Morning Noon Evening If needed",
+        "note": "พ่นคอตามคำแนะนำ หลีกเลี่ยงการใช้เกินขนาด",
+        "noteEn": "Spray into the throat as directed; do not exceed the recommended dose.",
+        "route": "(Mouth/Throat)",
+        "frequency": "3 Times Daily Morning Noon Evening If needed",
+        "frequencyTh": "วันละ 3 ครั้ง เช้า กลางวัน เย็น เวลามีอาการ",
+        "dosage": "1",
+        "provider": "ธัญลักษณ์ ปัตเตย์, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn",
+          "prn"
+        ]
+      },
+      {
+        "drug": "Losartan 50 mg TABLET",
+        "code": "51121710000004",
+        "quantity": "2 Tablet",
+        "comment": "Take 2 Tablet Once Daily After Breakfast",
+        "note": "D",
+        "noteEn": "D",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "2",
+        "provider": "ธัญลักษณ์ ปัตเตย์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf"
+        ]
+      }
+    ],
+    "allMeds": 7,
+    "allergies": {
+      "nkda": false,
+      "items": [
+        {
+          "type": "drug",
+          "allergen": "ciclosporin",
+          "reaction": "ผู้ป่วยแจ้งมีอาการ ปากแข็งใจสั่น (Sandimun Neoral)"
+        }
+      ],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 2 ตุลาคม 2569 เวลา 08:30 น.\tที่แผนก GI & Liver Center กับ ศุภวดี วงศ์นิจศีล, พญ. หมายเหตุ f/u 4 weeks with ultrasound fibroscan for fatty liver (จองคิว09.00น)\nคนไข้มีนัดหมาย วันที่ 6 ตุลาคม 2569 เวลา 08:20 น.\tที่แผนก Heart Center กับ ไกรสร อนุตรพงษ์พันธ์, นพ. หมายเหตุ F/U 3 mo LIPIDs,HbA1C, ast/alt, BUN/Cr, HBPM\nคนไข้มีนัดหมาย วันที่ 8 ตุลาคม 2569 เวลา 07:00 น.\tที่แผนก Health Promotion Center กับ Nurse Check Up หมายเหตุ นัดฉีดวัคซีนไข้หวัดใหญ่ ล่วงหน้าครบกำหนด 1 ปี (ID:HPC)\nคนไข้มีนัดหมาย วันที่ 27 ตุลาคม 2569 เวลา 10:30 น.\tที่แผนก Eye Center กับ รับขวัญ เรืองศรี กุลเวชกิจ, พญ. หมายเหตุ ติดตามอาการ 2 เดือน\nคนไข้มีนัดหมาย วันที่ 24 พฤศจิกายน 2569 เวลา 10:20 น.\tที่แผนก Medicine Unit กับ ศุภวดี วงศ์นิจศีล, พญ. หมายเหตุ ติดตาม vit D อีกครั้งที่ 3 เดือน\nคนไข้มีนัดหมาย วันที่ 25 ธันวาคม 2569 เวลา 08:20 น.\tที่แผนก Medicine Unit กับ ธัญลักษณ์ ปัตเตย์, พญ. หมายเหตุ ติดตามอาการ พร้อมเจาะเลือด Total vitamin D level, Cr, Electrolyte ก่นอพบแพทย์\nคนไข้มีนัดหมาย วันที่ 22 มีนาคม 2570 เวลา 09:00 น.\tที่แผนก Orthopedic Surgery กับ วิรุฬห์ เหล่าภัทรเกษม, ศ. นพ. หมายเหตุ ติดตามอาการ 6 months and repeating films: right shoulder: AP trans-scapular",
+    "reconcileMeds": [],
+    "hasReconcile": false,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "live"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1790315212.8631084
+    }
+  ],
+  "createdAt": 1790315211.8941267,
+  "displayContext": {
+    "patientName": "MR. CHALERMCHAI  TANONGSAK",
+    "hn": "48-15-001555",
+    "patientId": "48-15-001555",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "624",
+    "doctor": "",
+    "pharmacistName": "ชนินาถ ทรงศิริ, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1790315212.8631084
+}

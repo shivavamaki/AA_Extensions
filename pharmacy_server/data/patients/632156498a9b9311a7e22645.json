@@ -1,7 +1,7 @@
 {
   "patientuid": "632156498a9b9311a7e22645",
   "createdAt": "2026-05-31T08:19:30.369842+00:00",
-  "updatedAt": "2026-09-22T13:11:46.970082+00:00",
+  "updatedAt": "2026-09-24T07:06:26.888957+00:00",
   "context": {
     "patientuid": "632156498a9b9311a7e22645",
     "patientvisituid": "6a1a64f472e5dd403164fbf7",
@@ -16,14 +16,27 @@
   "medicationCache": {},
   "captures": {
     "6ab260341d5bad8ed24c31de": {
-      "incusToken": "6ab27c9efc74d668d6210ea3",
-      "ts": 1790082706970,
-      "tokenTs": 1790082706970,
+      "incusToken": "6ab4c5628a820dcc69a21f72",
+      "ts": 1790233586888,
+      "tokenTs": 1790233586888,
       "medreconcileSnapshot": {
         "medreconcile": {
           "_id": "6ab26f98bb8a105084c06d17",
           "medicationitems": [],
-          "reviewedbyusers": [],
+          "reviewedbyusers": [
+            {
+              "useruid": {
+                "_id": "61b9af0b29e6de0737038dc2",
+                "code": "048574666",
+                "name": "ปุณญาพร พรหมบุบผา, ภญ.",
+                "iscareprovider": false,
+                "licensenumber": ""
+              },
+              "reviewdate": "2026-09-22T13:11:52.964Z",
+              "comments": null,
+              "_id": "6ab27e98813c4a6b1dcc0957"
+            }
+          ],
           "reconciledbyusers": [],
           "medreconcilelogs": [
             {
@@ -31,6 +44,20 @@
               "useruid": "64a7c704102fb2063c74b5b6",
               "comments": "PREPARED",
               "_id": "6ab26f98bb8a105084c06d18"
+            },
+            {
+              "modifiedat": "2026-09-22T13:11:52.911Z",
+              "useruid": "61b9af0b29e6de0737038dc2",
+              "comments": "MODIFIED MEDICINE ITEM",
+              "reasonuid": null,
+              "_id": "6ab27e982513f47d8c4f4f72"
+            },
+            {
+              "modifiedat": "2026-09-22T13:11:52.964Z",
+              "useruid": "61b9af0b29e6de0737038dc2",
+              "comments": "REVIEWED",
+              "reasonuid": null,
+              "_id": "6ab27e98813c4a6b1dcc0958"
             }
           ],
           "patientuid": "632156498a9b9311a7e22645",
@@ -67,7 +94,7 @@
             "relatedvalue": "Admission",
             "domaincode": "RECONTYPE"
           },
-          "__v": 0
+          "__v": 2
         }
       }
     }

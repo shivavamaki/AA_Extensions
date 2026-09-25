@@ -416,3 +416,70 @@ body {
 
 /* Skip offscreen card layout and painting in long history views. */
 .hmqd-row { content-visibility: auto; contain-intrinsic-size: auto 86px; }
+
+/* HM Master: compact spreadsheet with frozen patient identity columns. */
+body { background: #f5f7f5; color: #172b26; }
+.hmqd-header { background: #fff; color: #215c42; padding: 12px 20px; border-top: 4px solid #217346; border-bottom: 1px solid #d8e3dc; }
+.hmqd-title { font-size: 18px; }
+.hmqd-total-badge { background: #e5f1e8; border-color: #bed7c5; }
+.hmqd-tabs { background: #fff; }
+.hmqd-tab.is-active { color: #217346; border-bottom-color: #217346; }
+.hmqd-toolbar { padding: 10px 20px; gap: 10px; border-color: #d8e3dc; }
+.hmqd-field label { color: #52665b; }
+.hmqd-field input[type="date"], .hmqd-field input[type="search"], .hmqd-btn { border-radius: 4px; border-color: #c4d3c9; background: #fff; color: #264d37; }
+.hmqd-btn.active, .hmqd-btn-primary { background: #217346; border-color: #217346; color: #fff; }
+.hmqd-btn-primary:hover { background: #185c37; }
+.hmqd-updated { color: #5c6e62; }
+.hmqd-master { margin: 12px 16px; border: 1px solid #b4c5ba; background: #fff; }
+.hmqd-master-heading { display: flex; align-items: center; gap: 18px; padding: 12px 14px; flex-wrap: wrap; }
+.hmqd-master-heading strong { font-size: 18px; color: #215c42; }
+.hmqd-master-heading span { display: block; font-size: 11px; color: #586b60; }
+.hmqd-master-date { flex: 1; text-align: center; font-size: 23px; color: #d32020; font-variant-numeric: tabular-nums; }
+.hmqd-master-readonly { border: 1px solid #d6dfd8; padding: 4px 8px; border-radius: 4px; }
+.hmqd-status-filters { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 12px; }
+.hmqd-status-filter { border: 1px solid #a4b7ab; border-radius: 4px; padding: 6px 10px; color: #172b26; font: inherit; cursor: pointer; background: #fff; }
+.hmqd-status-filter b { margin-left: 12px; font-variant-numeric: tabular-nums; }
+.hmqd-status-filter.new, .hmqd-master-row.new { background: #d3e3fc; }
+.hmqd-status-filter.proc, .hmqd-master-row.proc { background: #acf0e0; }
+.hmqd-status-filter.done, .hmqd-master-row.done { background: #f8ceb0; }
+.hmqd-status-filter[aria-pressed="true"] { outline: 2px solid #217346; outline-offset: 1px; font-weight: 700; }
+.hmqd-master-scroll { overflow: auto; max-height: calc(100vh - 295px); min-height: 180px; border-top: 1px solid #7e9585; }
+.hmqd-master-table { width: 100%; min-width: 900px; border-spacing: 0; table-layout: fixed; font-size: 12px; }
+.hmqd-master-table th, .hmqd-master-table td { padding: 5px 7px; border-right: 1px solid #7e9585; border-bottom: 1px solid #7e9585; vertical-align: middle; text-align: center; line-height: 1.4; overflow-wrap: anywhere; }
+.hmqd-master-table th { position: sticky; top: 0; z-index: 2; height: 54px; background: #e2efda; font-weight: 600; }
+
+.hmqd-master-table .freeze-hn { position: sticky; left: 0; width: 115px; text-align: left; }
+.hmqd-master-table .freeze-name { position: sticky; left: 115px; width: 205px; text-align: left; border-right: 2px solid #54846a; }
+.hmqd-master-table td.freeze-hn, .hmqd-master-table td.freeze-name { z-index: 1; background: inherit; }
+.hmqd-master-table th.freeze-hn, .hmqd-master-table th.freeze-name { z-index: 3; }
+.hmqd-master-table td { font-variant-numeric: tabular-nums; }
+.hmqd-master-table th:nth-child(3) { width: 65px; }
+.hmqd-master-table th:last-child { width: 58px; }
+.hmqd-master-table .master-room, .hmqd-master-table .freeze-name { font-weight: 600; }
+.hmqd-master-table .master-remark { text-align: left; }
+.hmqd-master-row:hover { filter: brightness(.97); }
+.hmqd-master-table .hmqd-log-btn { display: inline-block; padding: 3px; margin: 0; }
+.hmqd-master-table .hmqd-master-empty { padding: 40px 16px; text-align: left; color: #52665b; }
+.hmqd-master-footer { padding: 8px 12px; font-size: 11px; color: #52665b; background: #f4f8f4; }
+.hmqd-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+button:focus-visible, input:focus-visible, .hmqd-master-scroll:focus-visible { outline: 2px solid #217346; outline-offset: 2px; }
+@media (max-width: 700px) {
+  .hmqd-header, .hmqd-toolbar { padding: 10px; }
+  .hmqd-master { margin: 8px; }
+  .hmqd-master-date { font-size: 18px; }
+  .hmqd-master-scroll { max-height: 65vh; }
+  .hmqd-master-table .freeze-hn { width: 105px; }
+  .hmqd-master-table .freeze-name { width: 160px; left: 105px; }
+}
+
+/* Current activities, grouped in workflow order. */
+.hmqd-master-table th:nth-child(4) { width: 32%; text-align: left; }
+.hmqd-master-table th:nth-child(5) { width: 150px; }
+.hmqd-master-table th:nth-child(6) { width: 135px; }
+.hmqd-master-table .master-activity { text-align: left; }
+.hmqd-master-table .hmqd-group th { position: static; height: auto; padding: 9px 12px; text-align: left; font-weight: 700; border-top: 2px solid #7e9585; }
+.hmqd-group.done th { background: #f8ceb0; }
+.hmqd-group.proc th { background: #acf0e0; }
+.hmqd-group.new th { background: #d3e3fc; }
+.hmqd-group span { margin-left: 12px; font-size: 11px; font-weight: 400; }
+.hmqd-master-table .hmqd-group-empty { text-align: left; padding: 12px; color: #52665b; background: #fff; }

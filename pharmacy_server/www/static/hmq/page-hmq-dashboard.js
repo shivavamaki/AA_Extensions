@@ -10,15 +10,15 @@
     c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   const COLUMNS = [
-    { status: "new",     key: "new",  label: "🆕 New Case",       dateField: "createdAt" },
-    { status: "process", key: "proc", label: "🔵 On Process",     dateField: "startedAt" },
-    { status: "done",    key: "done", label: "✅ Completed",       dateField: "completedAt" },
+    { status: "done", key: "done", label: "Completed", dateField: "completedAt" },
+    { status: "process", key: "proc", label: "On Process", dateField: "startedAt" },
+    { status: "new", key: "new", label: "Waiting", dateField: "createdAt" },
   ];
 
   let _entries = [];
   let _rowCache = new WeakMap();
   const _dateFormatter = new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit", month: "2-digit", year: "2-digit",
+    day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "Asia/Bangkok",
   });
 
   function todayStr(d) {
@@ -30,7 +30,7 @@
     const d = new Date(iso);
     if (isNaN(d.getTime())) return "—";
     const date = _dateFormatter.format(d);
-    const time = iso.slice(11, 16);
+    const time = d.toLocaleTimeString("en-GB", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit" });
     return { date, time };
   }
 
@@ -83,81 +83,77 @@
     return s.split(",")[0].trim() || s;
   }
 
-  /* Latest audit-log line for the case, shown under the name so the board
-     carries the current story at a glance instead of only behind the 🕒
-     modal. Newest entry wins — auditLog is append-only, so that is the last
-     element. The full history stays in the modal. */
-  function _latestLogHtml(entry) {
-    const log = Array.isArray(entry.auditLog) ? entry.auditLog : [];
-    if (!log.length) return "";
-    const last = log[log.length - 1] || {};
-    const action = norm(last.action || "");
-    if (!action) return "";
-    const who = shortUser(last.user);
-    const t   = String(last.ts || "").slice(11, 16);
-    const meta = [t, who].filter(Boolean).join(" · ");
-    return `<div class="hmqd-row-log" title="${escapeHtml(action)}">
-      <span class="hmqd-log-text">${escapeHtml(action)}</span>
-      ${meta ? `<span class="hmqd-log-when">${escapeHtml(meta)}</span>` : ""}
-    </div>`;
+  // HM Master layout: show only fields recorded by the queue API.
+  let _status = 'all';
+  function currentActivity(entry) {
+    const logs = Array.isArray(entry.auditLog) ? entry.auditLog : [];
+    const last = logs[logs.length - 1];
+    if (last && norm(last.action)) return last;
+    const col = COLUMNS.find(c => c.status === entry.status);
+    return { action: col ? col.label : entry.status,
+      ts: entry[col ? col.dateField : 'createdAt'] || entry.createdAt,
+      user: entry.status === 'new' ? entry.addedBy : entry.status === 'process' ? entry.startedBy : '' };
   }
 
-  function rowHtml(entry, col) {
+  function activityOrder(a, b) {
+    const stamp = e => Date.parse(currentActivity(e).ts) || Date.parse(e.createdAt) || 0;
+    return stamp(b) - stamp(a) || (Number(b.queueNum) || 0) - (Number(a.queueNum) || 0) ||
+      String(a.id || '').localeCompare(String(b.id || ''));
+  }
+
+  function masterRow(entry) {
     const cached = _rowCache.get(entry);
     if (cached) return cached;
-    const hn   = escapeHtml(entry.hn || "");
-    const name = escapeHtml(thaiName(entry.name));
-    const room = escapeHtml(String(entry.room || "").trim());
-    const ward = escapeHtml(String(entry.ward || "").trim());
-    const dt   = fmtDateTime(entry[col.dateField] || entry.createdAt);
-    const dateHtml = dt === "—"
-      ? "—"
-      : `<b>${dt.time}</b>${dt.date}`;
-    // Room/bed gets a standout badge next to the queue number (same treatment as
-    // the floating Ward-View popup) — it is what staff scan the board for.
-    const roomBadge = room
-      ? `<span class="hmqd-room" title="Room / Bed">${room}</span>`
-      : `<span class="hmqd-room hmqd-room-none" title="Room not detected">&mdash;</span>`;
-    // Pharmacist working the case — On Process column only (mirrors the popup).
-    const startedBy = escapeHtml(shortUser(entry.startedBy));
-    const byHtml = (entry.status === "process" && startedBy)
-      ? `<span class="hmqd-by" title="Started by">👤 ${startedBy}</span>`
-      : "";
-    const html = `<div class="hmqd-row" data-id="${escapeHtml(entry.id || "")}">
-      <span class="hmqd-qnum">Q${entry.queueNum != null ? entry.queueNum : "?"}</span>
-      ${roomBadge}
-      <div class="hmqd-row-info">
-        <div class="hmqd-row-name">${name}</div>
-        ${_latestLogHtml(entry)}
-        <div class="hmqd-row-meta">${ward || "&mdash;"}<span class="hmqd-hn">HN ${hn}</span>${byHtml}</div>
-      </div>
-      <div class="hmqd-row-date">${dateHtml}</div>
-      <button class="hmqd-log-btn" data-id="${escapeHtml(entry.id || "")}" title="View log">🕒</button>
-    </div>`;
+    const activity = currentActivity(entry);
+    const col = COLUMNS.find(c => c.status === entry.status);
+    const dt = fmtDateTime(activity.ts);
+    const cell = (v, cls = '') => '<td class="' + cls + '">' + escapeHtml(v == null || v === '' ? '—' : v) + '</td>';
+    const html = '<tr class="hmqd-master-row ' + (col ? col.key : '') + '">' +
+      cell(entry.hn, 'freeze-hn') + cell(thaiName(entry.name), 'freeze-name') +
+      cell(entry.room, 'master-room') + cell(activity.action, 'master-activity') +
+      cell(shortUser(activity.user)) + cell(dt === '—' ? '—' : dt.date + ' ' + dt.time) +
+      '<td><button class="hmqd-log-btn" data-id="' + escapeHtml(entry.id) +
+      '" aria-label="View history for HN ' + escapeHtml(entry.hn) + '" title="View history">🕒</button></td></tr>';
     _rowCache.set(entry, html);
     return html;
   }
 
   function renderBoard() {
-    const body = document.getElementById("hmqd-body");
-    const q = norm(document.getElementById("hmqd-search").value || "");
-    const filtered = _entries.filter((e) => matchesSearch(e, q));
-
-    document.getElementById("hmqd-total-badge").textContent = `${filtered.length} case${filtered.length === 1 ? "" : "s"}`;
-
-    body.innerHTML = `<div class="hmqd-board">${COLUMNS.map((col) => {
-      const rows = filtered
-        .filter((e) => e.status === col.status);
-      return `<div class="hmqd-col">
-        <div class="hmqd-col-hdr ${col.key}">
-          <span>${col.label}</span>
-          <span class="hmqd-col-count">${rows.length}</span>
-        </div>
-        <div class="hmqd-col-rows">
-          ${rows.length ? rows.map((e) => rowHtml(e, col)).join("") : `<div class="hmqd-empty">— none —</div>`}
-        </div>
-      </div>`;
-    }).join("")}</div>`;
+    const body = document.getElementById('hmqd-body');
+    const q = norm(document.getElementById('hmqd-search').value);
+    const matched = _entries.filter(e => matchesSearch(e, q));
+    const filtered = matched.filter(e => _status === 'all' || e.status === _status);
+    document.getElementById('hmqd-total-badge').textContent = filtered.length + ' cases';
+    const dateLabel = value => value.split('-').reverse().join('/');
+    const from = document.getElementById('hmqd-from').value;
+    const to = document.getElementById('hmqd-to').value;
+    const filters = [{ status: 'all', key: 'all', label: 'All cases' }, ...COLUMNS].map(col =>
+      '<button class="hmqd-status-filter ' + col.key + '" data-status="' + col.status +
+      '" aria-pressed="' + (_status === col.status) + '">' + col.label +
+      ' <b>' + matched.filter(e => col.status === 'all' || e.status === col.status).length + '</b></button>').join('');
+    const headers = ['HN', 'NAME / ชื่อผู้ป่วย', 'ROOM', 'Current activity / กิจกรรมล่าสุด', 'Staff', 'Updated ↓', 'History'];
+    const groups = COLUMNS.filter(col => _status === 'all' || col.status === _status).map(col => {
+      const rows = filtered.filter(e => e.status === col.status).sort(activityOrder);
+      return '<tbody><tr class="hmqd-group ' + col.key + '"><th scope="rowgroup" colspan="7">' +
+        col.label + ' <span>' + rows.length + ' cases</span></th></tr>' +
+        (rows.length ? rows.map(masterRow).join('') : '<tr><td colspan="7" class="hmqd-group-empty">No cases</td></tr>') + '</tbody>';
+    }).join('');
+    const scroll = body.querySelector('.hmqd-master-scroll');
+    const position = scroll ? [scroll.scrollLeft, scroll.scrollTop] : [0, 0];
+    body.innerHTML = '<section class="hmqd-master"><div class="hmqd-master-heading">' +
+      '<div><strong>HM Master</strong><span>ทะเบียนคิว Home Medication</span></div>' +
+      '<div class="hmqd-master-date">' + escapeHtml(dateLabel(from) + (from === to ? '' : ' – ' + dateLabel(to))) +
+      '</div><span class="hmqd-master-readonly">Read-only</span></div>' +
+      '<div class="hmqd-status-filters" aria-label="Filter queue status">' + filters + '</div>' +
+      '<div class="hmqd-master-scroll" tabindex="0" role="region" aria-label="HM Master queue table">' +
+      '<table class="hmqd-master-table"><caption class="hmqd-sr-only">Current activities grouped by queue status</caption><thead><tr>' +
+      headers.map((h, i) => '<th scope="col" class="' + (i === 0 ? 'freeze-hn' : i === 1 ? 'freeze-name' : '') + '">' + h + '</th>').join('') +
+      '</tr></thead>' + groups +
+      '</table></div><div class="hmqd-master-footer">' + filtered.length + ' of ' + matched.length +
+      ' cases · Latest activity first in each group · Times: Bangkok</div></section>';
+    const nextScroll = body.querySelector('.hmqd-master-scroll');
+    nextScroll.scrollLeft = position[0];
+    nextScroll.scrollTop = position[1];
   }
 
   function showError(reason) {
@@ -537,6 +533,13 @@
     document.getElementById("hmqd-to").addEventListener("change", () => load());
 
     document.getElementById("hmqd-body").addEventListener("click", (e) => {
+      const status = e.target.closest('[data-status]');
+      if (status) {
+        _status = status.dataset.status;
+        renderBoard();
+        document.querySelector('[data-status="' + _status + '"]').focus();
+        return;
+      }
       const btn = e.target.closest(".hmqd-log-btn");
       if (btn) showLog(btn.dataset.id);
     });

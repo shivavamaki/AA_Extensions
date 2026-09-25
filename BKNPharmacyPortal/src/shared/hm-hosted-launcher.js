@@ -9,10 +9,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!child) return;
     const base = await BKNData.getServerUrl();
     const url = new URL('/hm-pilot/src/features/home-med/' + (_IS_OPD_SHEET ? 'OPD-Sheet.html' : 'page-home-med.html'), base);
+    const handoff = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+    url.hash = new URLSearchParams({handoff}).toString();
     const context = structuredClone(_context);
     const listener = event => {
       if (event.source !== child || event.origin !== url.origin || event.data?.type !== 'HM_PILOT_READY') return;
-      child.postMessage({type:'HM_PILOT_CONTEXT', context}, url.origin);
+      child.postMessage({type:'HM_PILOT_CONTEXT', context, handoff}, url.origin);
       window.removeEventListener('message', listener);
     };
     window.addEventListener('message', listener);

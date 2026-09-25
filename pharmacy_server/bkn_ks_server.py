@@ -105,6 +105,7 @@ Data layout:
 
 import medication_preparation
 import hm_report_cache
+import hm_report_loading
 import report_sessions
 import hm_meal_slots
 import base64
@@ -715,7 +716,7 @@ def arcus_stats():
     }
 
 
-def _arcus_post_json(url, ctx, payload, retries=2):
+def _arcus_post_json(url, ctx, payload, retries=2, timeout=30):
     """POST JSON to an ArcusAir endpoint with session headers; return parsed JSON.
 
     Retries on transient network errors (e.g. the occasional slow TLS handshake to
@@ -725,6 +726,8 @@ def _arcus_post_json(url, ctx, payload, retries=2):
     Each call (success or final failure) is recorded into the ArcusAir monitor
     (`_record_arcus_call`) for the dashboard's performance view.
     """
+    if ctx.get('_hmShortRequest'):
+        retries, timeout = 1, 12
     body = json.dumps(payload).encode('utf-8')
     last_exc = None
     started = time.time()
@@ -732,7 +735,7 @@ def _arcus_post_json(url, ctx, payload, retries=2):
     for attempt in range(retries + 1):
         req = urllib.request.Request(url, data=body, headers=_arcus_headers(ctx), method='POST')
         try:
-            with urllib.request.urlopen(req, timeout=30) as r:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 raw = r.read()
                 if raw[:2] == b'\x1f\x8b':
                     import gzip
@@ -761,7 +764,7 @@ def fetch_arcus_discharge_meds(ctx):
         'ordertype': 'DISCHARGEMEDICATION',
         'ordertypeuid': ARCUS_DISCHARGE_ORDERTYPE_UID,
         'filtersearch': True, 'isactive': True, 'sortorder': '-orderdate',
-    })
+    }, retries=1, timeout=12)
 
 
 # ── OPD (outpatient) Home Med Sheet — getallorderitem (DAILY ORDER) ─────────
@@ -4917,59 +4920,14 @@ class Handler(BaseHTTPRequestHandler):
             if not ctx.get('incusToken'):
                 self.send_json(400, {'error': 'incusToken missing — open the patient on ArcusAir first'}); return
             try:
-                data = fetch_arcus_discharge_meds(ctx)
-            except urllib.error.HTTPError as e:
-                self.send_json(502, {'error': f'ArcusAir HTTP {e.code} — token may be expired'}); return
-            except Exception as e:
-                self.send_json(500, {'error': f'ArcusAir fetch error: {e}'}); return
-            if not body.get('forceLive') and not body.get('prebuild'):
-                cached = hm_report_cache.load(HM_PREBUILT_DIR, ctx, data)
-                if cached is not None:
-                    try:
-                        cached['allergies'] = build_allergies_from_arcus(fetch_arcus_allergies(ctx))
-                    except Exception:
-                        cached['allergies'] = {'nkda': False, 'items': [], 'hasRecord': False, 'error': 'fetch failed'}
-                    cached['cacheStatus'] = 'validated-hit'
-                    self.send_json(200, cached)
-                    return
-            try:
-                result = build_home_med_from_arcus(data)
-            except Exception as e:
-                self.send_json(500, {'error': f'Parse error: {e}'}); return
-            # Log exactly what the Home Medication Sheet received (API summary +
-            # built meds) to data/logs for inspection.
-            _log_home_med_fetch(ctx, data, result)
-            # Allergies, appointments and reconciliation are supplementary and
-            # mutually independent — each needs only ctx, never another's result.
-            # Run them concurrently so the sheet waits for the slowest rather than
-            # the sum; every one keeps its own best-effort fallback.
-            _sub = _gather({
-                'allergies': (
-                    lambda: build_allergies_from_arcus(fetch_arcus_allergies(ctx)),
-                    {'nkda': False, 'items': [], 'hasRecord': False,
-                     'error': 'fetch failed'},
-                ),
-                'appointmentText': (
-                    lambda: format_appointments_th(fetch_arcus_future_appointments(ctx)),
-                    'ไม่มีนัดติดตามอาการ '
-                    'แต่ถ้าพบอาการผิดปรกติหรืออาการแย่ลง '
-                    'แนะนำให้กลับมาพบแพทย์เพื่อตรวจเพิ่มเติม',
-                ),
-                # Prefers the client-captured snapshot, see _resolve_reconcile_meds().
-                'reconcileMeds': (lambda: _resolve_reconcile_meds(ctx), []),
-            })
-            result['allergies']       = _sub['allergies']
-            result['appointmentText'] = _sub['appointmentText']
-            result['reconcileMeds']   = _sub['reconcileMeds']
-            result['hasReconcile'] = bool(result['reconcileMeds'])
-            result['ok'] = True
-            result['source'] = 'arcus-api'
-            result['cacheStatus'] = 'prebuilt' if body.get('prebuild') else 'live'
-            try:
-                hm_report_cache.save(HM_PREBUILT_DIR, ctx, data, result)
+                result = _load_home_med_report(ctx, bool(body.get('forceLive') or body.get('prebuild')))
+                self.send_json(200, result)
+            except TimeoutError as exc:
+                self.send_json(504, {'error': str(exc)})
+            except urllib.error.HTTPError as exc:
+                self.send_json(502, {'error': f'ArcusAir HTTP {exc.code} — reopen the patient in ArcusAir and retry'})
             except Exception as exc:
-                print('[home-med cache] save failed: ' + type(exc).__name__, file=sys.stderr)
-            self.send_json(200, result)
+                self.send_json(502, {'error': report_sessions.report_error_message(exc)})
             return
 
         # ── OPD Home Medication Sheet: DAILY ORDER meds via getallorderitem ──
@@ -5254,72 +5212,44 @@ _CTRL_HANDLER_REF = None
 
 
 
+def _load_home_med_report(ctx, force_live=False):
+    ctx = dict(ctx, _hmShortRequest=True)
+    def build():
+        def medication_result():
+            try:
+                return fetch_arcus_discharge_meds(ctx), None
+            except Exception as exc:
+                return None, exc
+        # Begin supplements alongside medications; reconciliation has its own UI request.
+        # Preserve allergy/appointment output while bounding the whole report wait.
+        tasks = {
+            'medications': (medication_result, (None, TimeoutError('Medication request timed out'))),
+            'allergies': (lambda: build_allergies_from_arcus(fetch_arcus_allergies(ctx)),
+                          {'nkda': False, 'items': [], 'hasRecord': False, 'error': 'fetch failed'}),
+            'appointmentText': (lambda: format_appointments_th(fetch_arcus_future_appointments(ctx)),
+                                'Unable to load appointments. Please verify in ArcusAir.'),
+        }
+        values = _gather(tasks, timeout=26)
+        raw, source_error = values['medications']
+        if source_error is not None:
+            raise source_error
+        if raw is None:
+            raise TimeoutError('ArcusAir medication request failed or timed out. Please retry or reopen the patient in ArcusAir.')
+        result = build_home_med_from_arcus(raw)
+        result.update(ok=True, source='arcus-api', cacheStatus='live',
+                      allergies=values['allergies'], appointmentText=values['appointmentText'])
+        hm_meal_slots.annotate(result.get('meds'))
+        _log_home_med_fetch(ctx, raw, result)
+        return raw, result
+    return hm_report_loading.report(HM_PREBUILT_DIR, ctx, build, force_live=force_live)
+
+
 def _build_session_report(request, context):
-    # Reuse the established source/builder operations; always fetch live for sessions.
+    # New sessions use the shared cache; explicit refresh requests remain live.
     body = {'context': context, 'forceLive': True}
     rtype = 'report-home-med-opd' if request['reportType'] == 'home-med-opd' else 'report-home-med-api'
     if rtype == 'report-home-med-api':
-        ctx = body.get('context') or {}
-        if not ctx.get('patientuid') or not ctx.get('patientvisituid'):
-            raise RuntimeError("Report source unavailable")
-        if not ctx.get('incusToken'):
-            raise RuntimeError("Report source unavailable")
-        try:
-            data = fetch_arcus_discharge_meds(ctx)
-        except urllib.error.HTTPError as e:
-            raise RuntimeError("Report source unavailable")
-        except Exception as e:
-            raise RuntimeError("Report source unavailable")
-        if not body.get('forceLive') and not body.get('prebuild'):
-            cached = hm_report_cache.load(HM_PREBUILT_DIR, ctx, data)
-            if cached is not None:
-                try:
-                    cached['allergies'] = build_allergies_from_arcus(fetch_arcus_allergies(ctx))
-                except Exception:
-                    cached['allergies'] = {'nkda': False, 'items': [], 'hasRecord': False, 'error': 'fetch failed'}
-                cached['cacheStatus'] = 'validated-hit'
-                return cached
-                return
-        try:
-            result = build_home_med_from_arcus(data)
-        except Exception as e:
-            raise RuntimeError("Report source unavailable")
-        # Log exactly what the Home Medication Sheet received (API summary +
-        # built meds) to data/logs for inspection.
-        _log_home_med_fetch(ctx, data, result)
-        # Allergies, appointments and reconciliation are supplementary and
-        # mutually independent — each needs only ctx, never another's result.
-        # Run them concurrently so the sheet waits for the slowest rather than
-        # the sum; every one keeps its own best-effort fallback.
-        _sub = _gather({
-            'allergies': (
-                lambda: build_allergies_from_arcus(fetch_arcus_allergies(ctx)),
-                {'nkda': False, 'items': [], 'hasRecord': False,
-                 'error': 'fetch failed'},
-            ),
-            'appointmentText': (
-                lambda: format_appointments_th(fetch_arcus_future_appointments(ctx)),
-                'ไม่มีนัดติดตามอาการ '
-                'แต่ถ้าพบอาการผิดปรกติหรืออาการแย่ลง '
-                'แนะนำให้กลับมาพบแพทย์เพื่อตรวจเพิ่มเติม',
-            ),
-            # Prefers the client-captured snapshot, see _resolve_reconcile_meds().
-            'reconcileMeds': (lambda: _resolve_reconcile_meds(ctx), []),
-        })
-        result['allergies']       = _sub['allergies']
-        result['appointmentText'] = _sub['appointmentText']
-        result['reconcileMeds']   = _sub['reconcileMeds']
-        hm_meal_slots.annotate(result.get('meds'))
-        result['hasReconcile'] = bool(result['reconcileMeds'])
-        result['ok'] = True
-        result['source'] = 'arcus-api'
-        result['cacheStatus'] = 'prebuilt' if body.get('prebuild') else 'live'
-        try:
-            hm_report_cache.save(HM_PREBUILT_DIR, ctx, data, result)
-        except Exception as exc:
-            print('[home-med cache] save failed: ' + type(exc).__name__, file=sys.stderr)
-        return result
-        return
+        return _load_home_med_report(context, bool(context.get('_hmForceLive')))
 
     # ── OPD Home Medication Sheet: DAILY ORDER meds via getallorderitem ──
     if rtype == 'report-home-med-opd':

@@ -1629,6 +1629,11 @@
          <tbody> so it does NOT repeat per page. */
       .col-head-row { break-after: avoid; page-break-after: avoid; break-inside: avoid; }
     }
+
+    /* Thai remains editable; the optional second language is display-only. */
+    .instruction-secondary{grid-column:2 / -1;display:block;border-top:1px solid #dbeafe;margin-top:4px;padding-top:4px;white-space:pre-wrap}
+    .col-qty .qty-main{display:inline}
+    .qty-secondary{font-size:.95em}
   </style>
 </head>
 
@@ -1649,19 +1654,17 @@
       <span class="print-status" id="fetchStatus"></span>
     </div>
 
-    <div class="toolbar-group" aria-label="Translate instructions">
-      <label>Language
+    <div class="toolbar-group" aria-label="Optional second language for instructions">
+      <label>Second language / ภาษาที่สอง
         <select id="lang">
-          <option value="">🌐 Translate</option>
+          <option value="">Thai only (ไทยเท่านั้น)</option>
           <optgroup label="🌏 Southeast Asia">
-            <option value="th">Thai (ไทย)</option>
             <option value="lo">Lao (ລາວ)</option>
             <option value="my">Myanmar (မြန်မာ)</option>
             <option value="km">Khmer (ខ្មែរ)</option>
             <option value="vi">Vietnamese</option>
             <option value="id">Indonesian</option>
             <option value="ms">Malay</option>
-            <option value="tl">Filipino</option>
           </optgroup>
           <optgroup label="🌏 East / South Asia">
             <option value="zh-CN">Chinese (Simplified)</option>
@@ -1669,7 +1672,6 @@
             <option value="ja">Japanese</option>
             <option value="ko">Korean</option>
             <option value="hi">Hindi</option>
-            <option value="bn">Bengali</option>
           </optgroup>
           <optgroup label="🌍 Other">
             <option value="en">English</option>
@@ -1701,20 +1703,6 @@
     </div>
 
     <div class="toolbar-group" aria-label="Content controls">
-      <label>Font
-        <select id="fontSizeMode">
-          <option value="small">Small</option>
-          <option value="normal" selected>Normal</option>
-          <option value="large">Large</option>
-        </select>
-      </label>
-      <label>Picture
-        <select id="pictureSizeMode">
-          <option value="small">Small</option>
-          <option value="normal" selected>Normal</option>
-          <option value="large">Large</option>
-        </select>
-      </label>
       <label><input id="compactMode" type="checkbox" checked /> Compact rows</label>
     </div>
 

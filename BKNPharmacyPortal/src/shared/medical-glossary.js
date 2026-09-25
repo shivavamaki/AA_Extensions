@@ -137,7 +137,10 @@ function _freq(raw, lang) {
   // Standalone PRN (no frequency given) — just return "when needed"
   if (isPrn && !norm) return PRN_SUFFIX[lang] || null;
 
-  const map = FREQ[norm];
+  const hours = norm.match(/^every (\d+) hours$/);
+  const map = FREQ[norm] || (hours ? Object.fromEntries(
+    Object.entries(FREQ["every 4 hours"]).map(([code, value]) => [code, value.replace(/4/g, hours[1])])
+  ) : null);
   if (!map) return null;
   const base = map[lang] || null;
   if (!base) return null;
@@ -543,7 +546,16 @@ function _compoundTiming(raw, lang) {
     )?.[1];
   }
 
-  if (!map) return null;
+  if (!map) {
+    const prep = tokens[0];
+    const meals = tokens.slice(1);
+    if (/^(before|after|with)$/.test(prep) && meals.length > 1 &&
+        meals.every(meal => /^(breakfast|lunch|dinner)$/.test(meal))) {
+      const parts = meals.map(meal => _timing(`${prep} ${meal}`, lang));
+      if (parts.every(Boolean)) return parts.join(" / ");
+    }
+    return null;
+  }
   return map[lang] || null;
 }
 
@@ -560,7 +572,7 @@ const MASTER_RE = new RegExp(
     // [3] freq: "N times a day" OR canonical forms, optionally suffixed with PRN
     /((?:\d+\s+times?\s+(?:a\s+)?day|once\s+daily|twice\s+daily|\d+\s+times?\s+daily|every\s+\d+\s+hours?|once\s+a\s+week|at\s+bedtime|once\s+at\s+bedtime)(?:\s+(?:if|when|as)\s+needed|\s+prn|\s+p\.r\.n\.?)?)?\s*/i,
     // [4] timing — allow optional leading "once" so "once after dinner" works
-    /(?:once\s+)?((?:(?:morning|noon|evening|night|bedtime|breakfast|lunch|dinner|meal)(?:\s+(?:and\s+)?)?)+(?:before\s+|after\s+|with\s+|at\s+|in\s+the\s+)?(?:morning|noon|evening|night|bedtime|breakfast|lunch|dinner|meal)?|before\s+breakfast|after\s+breakfast|before\s+lunch|after\s+lunch|before\s+dinner|after\s+dinner|with\s+breakfast|with\s+lunch|with\s+dinner|before\s+meal|after\s+meal|with\s+meal|before\s+bedtime|at\s+bedtime|in\s+the\s+morning|in\s+the\s+evening|at\s+night|when\s+needed|as\s+needed|before\s+noon|after\s+noon|before\s+scheduled\s+time|at\s+scheduled\s+time)?\s*/i,
+    /(?:once\s+)?((?:(?:(?:before|after|with|at|in\s+the)\s+)?(?:morning|noon|evening|night|bedtime|breakfast|lunch|dinner|meals?)(?:\s+(?:and\s+)?)?)+|when\s+needed|as\s+needed|before\s+scheduled\s+time|at\s+scheduled\s+time)?\s*/i,
     /(?:for\s+(\d+)\s+days?)?\s*$/i,                                    // [5] days
   ].map(r => r.source).join(""),
   "i"
@@ -678,6 +690,11 @@ function matchPattern(text, lang, opts = {}) {
     "$1"
   );
 
+  // Equivalent HIS spellings observed in stored medication instructions.
+  t = t.replace(/\bbed\s+time\b/gi, "bedtime")
+       .replace(/\bevery\s+1\s+week\b/gi, "once a week")
+       .replace(/\bwhen\s+have\s+symptom(?:s)?\b/gi, "if needed");
+
   // Already in Thai/Lao script — return as-is; dose + frequency already embedded.
   if (/[฀-໿]/.test(t)) return t;
 
@@ -727,6 +744,16 @@ function matchPattern(text, lang, opts = {}) {
     (_, verb, _rp, routeLoc) => { preQtyRoute = routeLoc.toLowerCase().trim(); return verb; }
   );
 
+  // ArcusAir puts PRN after the meal sequence as well as after frequency.
+  // Keep the condition explicit; never drop an unrecognized indication.
+  let trailingPrn = false;
+  let prnReason = "";
+  const prn = t.match(/\s+(?:if|when|as)\s+needed(?:\s+for\s+(high fever|fever|abdominal pain|severe pain|pain))?$/i);
+  if (prn) {
+    trailingPrn = true;
+    prnReason = (prn[1] || "").toLowerCase();
+    t = t.slice(0, prn.index).trim();
+  }
   const m = t.match(MASTER_RE);
   if (!m) {
     // No strict match. If we have an authoritative Thai frequency, salvage the
@@ -792,7 +819,7 @@ function matchPattern(text, lang, opts = {}) {
   if (/ulcer.*mouth/i.test(preQtyRoute) && /^m[il]/i.test(rawUnit)) rawUnit = "mouth-ulcer";
   if (preQtyRoute === "chew-swallow") rawUnit = "chew-tablet";
   if (preQtyRoute === "nostril" && /^spray$/i.test(rawUnit)) rawUnit = "nasal-spray";
-  const rawFreq   = (m[3] || "").trim();
+  const rawFreq   = [(m[3] || "").trim(), trailingPrn ? "if needed" : ""].filter(Boolean).join(" ");
   const rawTiming = (m[4] || "").trim();
   const rawDays   = m[5] || "";
 
@@ -810,7 +837,8 @@ function matchPattern(text, lang, opts = {}) {
   // wins over the engine's own frequency translation whenever supplied. Covers
   // the full PRN/timing phrasing the master encodes (e.g. "วันละ 1 ครั้ง เวลามีอาการ").
   const freqOverride = freqOverrideRaw;
-  const freqPart   = freqOverride || (rawFreq ? _freq(rawFreq, lang) : null);
+  let freqPart   = freqOverride || (rawFreq ? _freq(rawFreq, lang) : null);
+  if (trailingPrn && freqOverride && !/เมื่อ|เวลามีอาการ|ตามอาการ/.test(freqOverride)) freqPart += " เมื่อมีอาการ";
   // The master frequency name embeds its own timing (e.g. "2 Time Daily Morning
   // and Evening" → "วันละ 2 ครั้ง เช้า เย็น"). MASTER_RE captures that trailing
   // timing separately, so when the override is used we must NOT re-append the
@@ -818,6 +846,7 @@ function matchPattern(text, lang, opts = {}) {
   const timingPart = (freqOverride ? null : (rawTiming
     ? (_compoundTiming(rawTiming, lang) || _timing(rawTiming, lang))
     : null));
+  if (!freqOverride && ((rawFreq && !freqPart) || (rawTiming && !timingPart))) return null;
   const daysPart   = rawDays   ? _days(rawDays, lang)        : null;
 
   // Assemble — language-specific word order
@@ -845,7 +874,13 @@ function matchPattern(text, lang, opts = {}) {
   };
 
   const assembler = ASSEMBLERS[lang] || ((take, freq, timing, days) => [take, freq, timing, days].filter(Boolean).join(" "));
-  return assembler(takePart, freqPart, timingPart, daysPart);
+  const sentence = assembler(takePart, freqPart, timingPart, daysPart);
+  if (!prnReason) return sentence;
+  const reasons = {"high fever": {th:"ไข้สูง", en:"high fever"}, "fever": {th:"ไข้", en:"fever"}, "pain": {th:"ปวด", en:"pain"}, "abdominal pain": {th:"ปวดท้อง", en:"abdominal pain"}, "severe pain": {th:"ปวดรุนแรง", en:"severe pain"}};
+  const reason = reasons[prnReason][lang];
+  // Do not claim a complete translation when the indication has no dictionary.
+  if (!reason) return null;
+  return sentence + (lang === "th" ? " (" + reason + ")" : " (for " + reason + ")");
 }
 
 // Quantity-only pattern: dispensed amount (e.g. "6 Tablets", "1 Vial", "1 Bottle").

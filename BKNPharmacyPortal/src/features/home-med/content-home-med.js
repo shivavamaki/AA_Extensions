@@ -14,6 +14,16 @@
 (function () {
   if (window.__HM_SHEET_LOADED__) return;
   window.__HM_SHEET_LOADED__ = true;
+  const hmDebugLines = [];
+  function hmDebug(stage, fields={}) {
+    const row = {at:new Date().toISOString(),stage,...fields};
+    hmDebugLines.push(row);
+    if(hmDebugLines.length>100) hmDebugLines.shift();
+    console.info('[HM launch debug]',row);
+  }
+  window.__HM_LAUNCH_DEBUG__ = hmDebugLines;
+  hmDebug('content.loaded',{version:'hm-debug-1'});
+
 
   const { createIconButton, norm } = window.CoreDom;
   const { MSG }                    = window.CoreMessages;
@@ -243,11 +253,15 @@
   let _hostedReady = false;
   let _hostedContext = null;
   let _hostedOrigin = "";
+  let _hostedHandoff = "";
   let _hostedListener = null;
   let _hostedDeliveryTimer = null;
 
   function sendHostedContext() {
-    if (!_hostedWindow || !_hostedOrigin || !_hostedContext) return;
+    if (!_hostedWindow || !_hostedOrigin || !_hostedContext) {
+      hmDebug('handoff.not-ready',{hasWindow:!!_hostedWindow,hasOrigin:!!_hostedOrigin,hasContext:!!_hostedContext});
+      return;
+    }
     clearTimeout(_hostedDeliveryTimer);
     const child = _hostedWindow;
     const origin = _hostedOrigin;
@@ -256,7 +270,8 @@
     const send = () => {
       if (child !== _hostedWindow || context !== _hostedContext || child.closed) return;
       try {
-        child.postMessage({ type: "HM_PILOT_CONTEXT", context }, origin);
+        hmDebug('handoff.send',{attempt:attempts+1,hasPatient:!!context.patientuid,hasVisit:!!context.patientvisituid,hasToken:!!context.incusToken,hasHandoff:!!_hostedHandoff});
+        child.postMessage({ type: "HM_PILOT_CONTEXT", context, handoff: _hostedHandoff }, origin);
       } catch (_) { return; }
       if (++attempts < 20) _hostedDeliveryTimer = setTimeout(send, 300);
     };
@@ -284,6 +299,7 @@
     try {
       for (let attempt = 0; attempt < 8; attempt++) {
         context = await extractContext();
+        hmDebug('context.extracted',{attempt:attempt+1,hasPatient:!!context?.patientuid,hasVisit:!!context?.patientvisituid,hasToken:!!context?.incusToken,hasLogin:!!context?.loginuid});
         if (_ready(context)) break;
         await new Promise((r) => setTimeout(r, 400));
       }
@@ -371,16 +387,20 @@
       if (child !== _hostedWindow || child.closed) return;
       const page = mode === "opd" ? "OPD-Sheet.html" : "page-home-med.html";
       const url = new URL(`/hm-pilot/src/features/home-med/${page}`, base);
+      _hostedHandoff = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+      url.hash = new URLSearchParams({handoff: _hostedHandoff}).toString();
       _hostedOrigin = url.origin;
       _hostedReady = false;
       const listener = (event) => {
         if (child !== _hostedWindow) return;
         if (event.source !== child || event.origin !== url.origin || event.data?.type !== "HM_PILOT_READY") return;
+        hmDebug('handoff.ready-received');
         _hostedReady = true;
         sendHostedContext();
       };
       _hostedListener = listener;
       window.addEventListener("message", listener);
+      hmDebug('page.open',{hasHandoff:!!_hostedHandoff,hasContext:!!_hostedContext});
       child.location.href = url.href;
       setTimeout(() => {
         window.removeEventListener("message", listener);

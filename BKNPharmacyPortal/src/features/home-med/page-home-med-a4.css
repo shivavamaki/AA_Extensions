@@ -57,3 +57,10 @@
 .a4-page .mcc-table .mcc-mealhead,.a4-page .mcc-table .mcc-meal{width:38mm;white-space:normal;overflow-wrap:anywhere;padding-right:3mm}
 .a4-page .mcc-table .mcc-dayhead,.a4-page .mcc-table .mcc-tick{width:auto;text-align:center;padding:3px 2px}
 .a4-preview{overflow-anchor:none}
+/* Interactive medicine entry is available in preview, but never on paper. */
+@media screen {
+  .a4-page tr.a4-add-medicine.no-print{display:table-row!important}
+  .a4-add-medicine .col-no{text-align:center}
+  .a4-add-medicine .row-add{display:inline-block!important}
+}
+@media print{.a4-page tr.a4-add-medicine{display:none!important}}

@@ -1,0 +1,253 @@
+{
+  "id": "7f5a973f7ab48bd37e13d3f26f41be8c",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "6ab4d0374fb517a8b5120a3e",
+      "visitUid": "6ab4d03880655e95b57f5588"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "ด.ญ. พิชญาภา รุ่งวาณิชกุล",
+      "hn": "48-26-011967",
+      "an": "I2609250968",
+      "room": "422"
+    },
+    "meds": [
+      {
+        "drug": "Dehecta Susp Sachet(3 G/20 Ml)",
+        "code": "51001070203001",
+        "quantity": "5 Pack",
+        "comment": "Take 20 MilliLitre 3 Times Daily After Breakfast Lunch and Dinner (Away from other medicine 2 hr)",
+        "note": "ใช้ตามแพทย์สั่ง และแยกจากยารับประทานอื่นอย่างน้อย2ชม.",
+        "noteEn": "Use as prescribed; separate from other oral medicines by at least 2 h.",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner (Away from other medicine 2 hr)",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "20",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      },
+      {
+        "drug": "bioFLOR 250 Mg Pack",
+        "code": "51171709000003",
+        "quantity": "8 Pack",
+        "comment": "Take 1 Pack 2 Times Daily Before Breakfast and Dinner",
+        "note": "ผสมในน้ำหรือน้ำหวาน,ห้ามผสมน้ำร้อน",
+        "noteEn": "Mix with water or syrup ,Do not mix with hot water",
+        "route": "Orally",
+        "frequency": "2 Times Daily Before Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง ก่อนอาหาร เช้า เย็น",
+        "dosage": "1",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "bbf",
+          "bdn"
+        ]
+      },
+      {
+        "drug": "Chlorpheniramine 4 mg TABLET",
+        "code": "51161630000001",
+        "quantity": "20 Tablet",
+        "comment": "Take 1 Tablet Every 6 Hours When have Symptom",
+        "note": "อาจง่วงหรือเวียนหัว เลี่ยงขับรถ ใช้เครื่องจักร และดื่มแอลกอฮอล์",
+        "noteEn": "May cause drowsiness/dizziness; avoid driving, machinery, and alcohol.",
+        "route": "Orally",
+        "frequency": "Every 6 Hours When have Symptom",
+        "frequencyTh": "ทุก 6 ชั่วโมง เวลามีอาการ",
+        "dosage": "1",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "prn"
+        ]
+      },
+      {
+        "drug": "TELFAST (**180 mg**) Tablet //",
+        "code": "51161621000004",
+        "quantity": "10 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Prednisolone 5 mg TABLET",
+        "code": "51181708000001",
+        "quantity": "20 Tablet",
+        "comment": "Take 2 Tablet 2 Times Daily After Breakfast and Dinner",
+        "note": "(ยาลดการอักเสบ รับประทานหลังอาหารทันที)",
+        "noteEn": "(Antiinflammation, Take After Meal Immediately )",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "2",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Meiact Tablet (200 mg)",
+        "code": "51101583000003",
+        "quantity": "14 Tablet",
+        "comment": "Take 1 Tablet 2 Times Daily After Breakfast and Dinner",
+        "note": "ยาฆ่าเชื้อ (ทานติดต่อกันจนยาหมด)",
+        "noteEn": "Antibiotic (Take until finished)",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "1",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Bilaxten TABLET (20 mg) @",
+        "code": "51018060124004",
+        "quantity": "20 Tablet",
+        "comment": "Take 1 Tablet 2 Times Daily Morning and Evening",
+        "note": "ยาแก้แพ้-ลดน้ำมูก-แก้คัน, (ควรทานก่อนอาหาร 1 ชม. หรือ หลังอาหาร 2 ชม.)",
+        "noteEn": "For Allergy-running Nose-itching, (Take 1 hour before meals or 2 hours after meals)",
+        "route": "Orally",
+        "frequency": "2 Times Daily Morning and Evening",
+        "frequencyTh": "วันละ 2 ครั้ง เช้า เย็น",
+        "dosage": "1",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Montelukast 5 mg chewable TABLET",
+        "code": "51161515000009",
+        "quantity": "10 Tablet",
+        "comment": "Chew Before Swallowing 1 Tablet Once Daily After Breakfast",
+        "note": "เคี้ยวให้ละเอียดก่อนกลืน รับประทานตามแพทย์สั่ง",
+        "noteEn": "Chew thoroughly before swallowing; take as prescribed.",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      }
+    ],
+    "allMeds": 8,
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 4 ตุลาคม 2569 เวลา 08:50 น.\tที่แผนก Pediatrics well กับ ศศิกานต์ ซื่อศิริสวัสดิ์, พญ. หมายเหตุ ติดตามเรื่องผื่น",
+    "reconcileMeds": [],
+    "hasReconcile": false,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "live"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1790320979.4842768
+    }
+  ],
+  "createdAt": 1790320978.677927,
+  "displayContext": {
+    "patientName": "MISS PICHAYAPA  RUNGWANICHAKUL",
+    "hn": "48-18-017060",
+    "patientId": "48-18-017060",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "422",
+    "doctor": "",
+    "diagnosis": "Urticaria, Gastroenteritis and colitis of unspecified origin, Volume depletion",
+    "pharmacistName": "ปัทมพร ศรีกัลป์, ภญ"
+  },
+  "error": null,
+  "updatedAt": 1790320979.4842768
+}

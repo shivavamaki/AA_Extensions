@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<title>HM Process Queue — Dashboard</title>
-<link rel="stylesheet" href="/static/hmq/page-hmq-dashboard.css?v=20260922-perf1">
+<title>HM Master — Process Queue</title>
+<link rel="stylesheet" href="/static/hmq/page-hmq-dashboard.css?v=20260925-activity2">
 </head>
 <body>
 
@@ -14,7 +14,7 @@
   <a href="/" style="color:inherit">Server home</a>
   <span class="hmqd-header-icon">📋</span>
   <div class="hmqd-header-text">
-    <div class="hmqd-title">HM Process Queue — Dashboard</div>
+    <div class="hmqd-title">HM Master — Process Queue</div>
     <div class="hmqd-subtitle">Cross-workstation queue history · read-only</div>
   </div>
   <span class="hmqd-total-badge" id="hmqd-total-badge">0 cases</span>
@@ -22,18 +22,18 @@
 
 <div class="hmqd-tabs" role="tablist">
   <button class="hmqd-tab is-active" id="hmqd-tab-board" role="tab"
-          aria-selected="true" aria-controls="hmqd-body" data-tab="board">📋 Queue board</button>
+          aria-selected="true" aria-controls="hmqd-body" data-tab="board">▦ HM Master</button>
   <button class="hmqd-tab" id="hmqd-tab-stats" role="tab"
           aria-selected="false" aria-controls="hmqd-stats" data-tab="stats">📊 Statistics</button>
 </div>
 
 <div class="hmqd-toolbar">
   <div class="hmqd-field">
-    <label>From</label>
+    <label for="hmqd-from">From</label>
     <input type="date" id="hmqd-from">
   </div>
   <div class="hmqd-field">
-    <label>To</label>
+    <label for="hmqd-to">To</label>
     <input type="date" id="hmqd-to">
   </div>
   <div class="hmqd-quick-ranges">
@@ -42,7 +42,7 @@
     <button class="hmqd-btn" data-range="30">Last 30 days</button>
   </div>
   <div class="hmqd-field">
-    <label>Search HN / Name</label>
+    <label for="hmqd-search">Search HN / Name / Room</label>
     <input type="search" id="hmqd-search" placeholder="e.g. 48-25-011535">
   </div>
   <button class="hmqd-btn hmqd-btn-primary" id="hmqd-refresh">↻ Refresh</button>
@@ -77,6 +77,6 @@
   </div>
 </div>
 
-<script src="/static/hmq/page-hmq-dashboard.js?v=20260922-perf1"></script>
+<script src="/static/hmq/page-hmq-dashboard.js?v=20260925-activity2"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-"""Validated Home Medication report cache. Never stores session credentials."""
+"""Scoped Home Medication snapshots with freshness metadata; no session credentials."""
 import hashlib
 import json
 import os
@@ -12,18 +12,20 @@ RETENTION_DAYS = 4
 THAILAND = timezone(timedelta(hours=7))
 _lock = threading.RLock()
 _workers = set()
-VERSION = 1
+VERSION = 2
+FRESH_SECONDS = 60
 
 def identity(context):
     patient, visit = context.get('patientuid'), context.get('patientvisituid')
     if not isinstance(patient, str) or not isinstance(visit, str) or not patient or not visit:
         return None
-    return hashlib.sha256((patient + '|' + visit).encode()).hexdigest()
+    scope = [context.get(k, '') for k in ('organisationuid', 'parentorguid', 'roleuid')]
+    return hashlib.sha256(json.dumps([patient, visit, 'home-med-ipd', *scope]).encode()).hexdigest()
 
 def fingerprint(data):
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
 
-def load(directory, context, data, now=None):
+def load(directory, context, data=None, now=None):
     key = identity(context)
     if not key:
         return None
@@ -32,11 +34,18 @@ def load(directory, context, data, now=None):
         age = (thai_date(time.time() if now is None else now) - thai_date(record['savedAt'])).days
         if record.get('version') != VERSION or not 0 <= age < RETENTION_DAYS:
             return None
-        if record.get('fingerprint') != fingerprint(data):
+        if data is not None and record.get('fingerprint') != fingerprint(data):
             return None
         result = record.get('result')
-        return result if isinstance(result, dict) and result.get('ok') else None
-    except (OSError, ValueError, KeyError, TypeError):
+        if not isinstance(result, dict) or not result.get('ok'):
+            return None
+        seconds = (time.time() if now is None else now) - record['savedAt']
+        if seconds < 0:
+            return None
+        result['cacheSavedAt'] = record['savedAt']
+        result['cacheStatus'] = 'fresh-cache' if seconds < FRESH_SECONDS else 'stale-cache'
+        return result
+    except (OSError, ValueError, KeyError, TypeError, OverflowError):
         return None
 
 def save(directory, context, data, result, now=None):

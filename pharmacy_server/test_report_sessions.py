@@ -97,3 +97,17 @@ class SessionsTest(unittest.TestCase):
             for d in docs:self.ready(d)
 
 if __name__=='__main__': unittest.main()
+
+
+class ReportErrorTests(unittest.TestCase):
+    def test_proxy_error_has_actionable_message(self):
+        import urllib.error
+        from report_sessions import report_error_message
+        message = report_error_message(urllib.error.URLError('Tunnel connection failed: 407 Proxy Authorization Required'))
+        self.assertIn('proxy authentication', message)
+        self.assertIn('407', message)
+        self.assertNotIn('session expired', message)
+
+    def test_unknown_error_does_not_expose_details(self):
+        from report_sessions import report_error_message
+        self.assertNotIn('secret', report_error_message(ValueError('secret')))

@@ -5,8 +5,21 @@ import re
 import secrets
 import threading
 import time
+import urllib.error
 from hm_report_cache import thai_date, next_cleanup, RETENTION_DAYS
 from pathlib import Path
+
+
+def report_error_message(exc):
+    """Expose actionable categories without leaking upstream data or credentials."""
+    if ((isinstance(exc, urllib.error.HTTPError) and exc.code == 407) or
+            (isinstance(exc, urllib.error.URLError) and '407' in str(exc.reason))):
+        return 'Server proxy authentication required (407). Sign in to the hospital proxy on the pharmacy server or contact IT, then retry.'
+    if isinstance(exc, urllib.error.HTTPError) and exc.code in (401, 403):
+        return 'ArcusAir session expired or access denied. Reopen the patient in ArcusAir and retry.'
+    if isinstance(exc, TimeoutError):
+        return 'ArcusAir request timed out. Please retry or reopen the patient in ArcusAir.'
+    return 'Report build failed; check the pharmacy server connection and retry'
 
 
 class SessionError(Exception):
@@ -131,7 +144,7 @@ class ReportSessions:
             self.validate(doc['request'], context)
             if key in self.active:
                 raise SessionError(409, 'Report build already in progress')
-            return self.start(doc, context)
+            return self.start(doc, dict(context, _hmForceLive=True))
 
     def start(self, doc, context):
         if not self.slots.acquire(blocking=False):
@@ -161,11 +174,11 @@ class ReportSessions:
                     current['revision'] += 1
                     current['history'].append(dict(revision=current['revision'], action='build', at=time.time()))
                     self.persist(current)
-            except Exception:
+            except Exception as exc:
                 with self.lock:
                     current = self.read(doc['owner'], key)
                     current['status'] = 'error'
-                    current['error'] = 'Report build failed; check Arcus session and retry'
+                    current['error'] = report_error_message(exc)
                     current['revision'] += 1
                     self.persist(current)
             finally:

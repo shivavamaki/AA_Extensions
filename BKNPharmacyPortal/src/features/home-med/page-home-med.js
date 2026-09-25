@@ -563,7 +563,9 @@ let _meds = [];
 // language dropdown just re-runs the same offline engine for that language;
 // anything the offline data doesn't cover stays as-is until curated in the
 // Pattern / Text-Replacement editor.
-let _currentLang = "th";
+let _currentLang = "th"; // Primary language stays Thai.
+let _secondLang = "";
+let _translationRun = 0;
 // Retained for API compatibility only — the engine is offline on every path now.
 let _offlineOnly = true;
 
@@ -1110,12 +1112,131 @@ function _initTranslate() {
   if (root) HMTranslate.init(root, { glossary: window.MEDICAL_GLOSSARY || {} });
 }
 
-async function _applyTranslate(lang, offlineOnly = false) {
-  if (typeof HMTranslate === "undefined") return;
+// Translate detached text only: never translate headers, names, meal cards,
+// or the editable source model. Secondary text is display-only.
+async function _hmTranslateText(text, lang, frequencyTh = "") {
+  if (!text || typeof HMTranslate === "undefined") return text || "";
+  const root = document.createElement("div");
+  if (frequencyTh && lang === "th") root.setAttribute("data-freq-th", frequencyTh);
+  root.textContent = text;
+  HMTranslate.init(root, {glossary: window.MEDICAL_GLOSSARY || {}});
+  await HMTranslate.translate(root, lang, {offlineOnly: true});
+  return root.textContent;
+}
+
+// Medication DB owns the Lao patient-label text. Match the exact English
+// phrase so a patient's extra administration note is never replaced by it.
+function _hmLaoPatientInstruction(text) {
+  if (typeof _medDbByCode === "undefined" || !_medDbByCode) return "";
+  const keyOf = value => String(value || "").trim().replace(/\s+/g, " ").toLowerCase();
+  if (_hmLaoPatientInstruction.database !== _medDbByCode) {
+    const index = new Map();
+    for (const med of Object.values(_medDbByCode)) {
+      for (const ins of med.instructions || []) {
+        if (ins.type !== "Patient Instruction" || !ins.LO || ins.LO_status === "missing") continue;
+        if (ins.LO_source_EN !== undefined && keyOf(ins.LO_source_EN) !== keyOf(ins.EN)) continue;
+        const key = keyOf(ins.EN);
+        if (!key) continue;
+        if (index.has(key) && index.get(key) !== ins.LO) index.set(key, "");
+        else if (!index.has(key)) index.set(key, ins.LO);
+      }
+    }
+    _hmLaoPatientInstruction.database = _medDbByCode;
+    _hmLaoPatientInstruction.index = index;
+  }
+  return _hmLaoPatientInstruction.index.get(keyOf(text)) || "";
+}
+
+// noteEn can contain Thai administration notes, despite its name. Translate
+// each line independently; never present unchanged Thai as another language.
+async function _hmSecondaryText(text, lang) {
+  const phrases = {
+    "ทานเฉพาะเวลาวิงเวียนศีรษะ": "Take only when dizzy.",
+    "ทานต่อเนื่องทุกวัน รักษาอาการวิงเวียนศีรษะ เพิ่มการไหลเวียนเลือดในสมอง": "Take every day to treat dizziness and improve blood circulation in the brain.",
+    "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ": "Take as prescribed; swallow with water.",
+    "วิตามินบำรุง": "Vitamin supplement.",
+    "วันจันทร์": "Monday", "วันอังคาร": "Tuesday", "วันพุธ": "Wednesday",
+    "วันพฤหัสบดี": "Thursday", "วันศุกร์": "Friday", "วันเสาร์": "Saturday", "วันอาทิตย์": "Sunday"
+  };
+  const output = [];
+  let missing = false;
+  for (const raw of (text || "").split(/\r?\n/)) {
+    if (!raw.trim()) continue;
+    let source = raw.trim().replace(/\s+/g, " ");
+    // Exact phrases only; unknown clinical free text is never guessed.
+    if (/[ก-๙]/.test(source)) {
+      source = phrases[source] || source;
+      if (/[ก-๙]/.test(source)) { missing = true; continue; }
+    }
+    // English source already IS the English translation. In particular, do
+    // not normalize away punctuation/duration from curated patient notes.
+    const storedLao = lang === "lo" ? _hmLaoPatientInstruction(source) : "";
+    const result = storedLao || (lang === "en" ? source : await _hmTranslateText(source, lang));
+    if (!result || /[ก-๙]/.test(result) || (lang !== "en" && result === source)) {
+      missing = true;
+    } else output.push(result);
+  }
+  if (missing) output.push("[ยังไม่มีคำแปลออฟไลน์บางข้อความ — โปรดตรวจสอบข้อความภาษาไทย]");
+  return output.join("\n");
+}
+
+function _hmQuantity(text, secondLang) {
+  const thaiUnits = {"เม็ด":"tablet", "แคปซูล":"capsule", "ขวด":"bottle", "หลอด":"tube", "ซอง":"sachet", "กล่อง":"box", "แผง":"pack", "แพ็ค":"pack", "แพ็ก":"pack", "มล.":"ml", "มล":"ml", "ชิ้น":"piece", "หยด":"drop", "ครั้ง":"spray"};
+  const match = text.trim().match(/^(\d+(?:\.\d+)?)\s*(.+)$/);
+  const source = match && thaiUnits[match[2]] ? `${match[1]} ${thaiUnits[match[2]]}` : text;
+  const translate = window.matchQtyNoLabel;
+  const thai = typeof translate === "function" ? translate(source, "th") || text : text;
+  const other = secondLang && typeof translate === "function" ? translate(source, secondLang) : "";
+  // Only the unit is appended; preserve the original quantity and number.
+  const unit = other ? other.replace(/^\s*[\d.,/]+\s*/, "").trim() : "";
+  const thaiUnit = thai.replace(/^\s*[\d.,/]+\s*/, "").trim();
+  return {thai, unit: unit && unit !== thaiUnit ? unit : ""};
+}
+
+async function _applyTranslate() {
   const root = _translateRoot();
   if (!root) return;
-  HMTranslate.restore();
-  if (lang) await HMTranslate.translate(root, lang, { offlineOnly });
+  const run = ++_translationRun;
+  const secondLang = _secondLang;
+  for (const row of root.querySelectorAll("tr.med-row")) {
+    const med = _meds[Number(row.dataset.index)];
+    if (!med) continue;
+    const primary = row.querySelector(".instruction-text");
+    const thai = med.instructionEdited ? med.instruction :
+      await _hmTranslateText(med.instruction || "", "th", med.frequencyTh);
+    const translated = secondLang ? await _hmSecondaryText(med.instruction || "", secondLang) : "";
+    const noteSource = med.noteEn || med.note || "";
+    const translatedNote = secondLang && noteSource ? await _hmSecondaryText(noteSource, secondLang) : "";
+    if (run !== _translationRun || !row.isConnected) return;
+    row.querySelectorAll(".instruction-secondary, .note-secondary, .qty-secondary").forEach(el => el.remove());
+    primary.textContent = thai;
+    primary.lang = "th";
+    if (secondLang && translated) {
+      const line = document.createElement("div");
+      line.className = "instruction-secondary";
+      line.lang = secondLang;
+      line.dir = secondLang === "ar" ? "rtl" : "auto";
+      line.textContent = translated;
+      row.querySelector(".instruction-card").append(line);
+    }
+    if (secondLang && translatedNote && translatedNote !== (med.note || "")) {
+      const note = document.createElement("div");
+      note.className = "comment note-secondary";
+      note.lang = secondLang;
+      note.dir = secondLang === "ar" ? "rtl" : "auto";
+      note.textContent = translatedNote;
+      row.querySelector(".note-line").after(note);
+    }
+    const quantity = _hmQuantity(med.quantity || "", secondLang);
+    row.querySelector(".qty-main").textContent = quantity.thai;
+    if (quantity.unit) {
+      const unit = document.createElement("span");
+      unit.className = "qty-secondary";
+      unit.lang = secondLang;
+      unit.textContent = ` (${quantity.unit})`;
+      row.querySelector(".qty-main").after(unit);
+    }
+  }
 }
 
 /** Build the trailing add-medicine row with a search box + suggestion list. */
@@ -1151,6 +1272,7 @@ function _commitField(index, field, value) {
   // A manual note edit overrides both languages so switching lang keeps it.
   if (field === "note") _meds[index].noteEn = clean;
   _persist();
+  if (field === "instruction" || field === "quantity" || field === "note") void _applyTranslate();
 }
 
 function _removeMed(index) {
@@ -1547,20 +1669,28 @@ async function fetchAndRender() {
   // Both IPD and OPD fetch getallorderitem by patientvisituid.
   const _hasCtx = _context && _context.patientvisituid;
   if (!_hasCtx) {
-    if (tbody) { tbody.innerHTML = ""; _appendNoData(tbody, "No patient context. Open from the Discharge (IPD) or OPD dispense view."); }
+    if (tbody) { tbody.querySelectorAll("tr:not(.col-head-row)").forEach((tr) => tr.remove()); _appendNoData(tbody, "No patient context. Open from the Discharge (IPD) or OPD dispense view."); }
     return;
   }
   if (!window.BKNData || !window.BKNData.serverFetch) {
-    if (tbody) { tbody.innerHTML = ""; _appendNoData(tbody, "BKNData unavailable (shared-data-client.js not loaded)."); }
+    if (tbody) { tbody.querySelectorAll("tr:not(.col-head-row)").forEach((tr) => tr.remove()); _appendNoData(tbody, "BKNData unavailable (shared-data-client.js not loaded)."); }
     return;
   }
   if (!_context.incusToken && !window.HMHosted) {
     _setStatus("❌ ไม่พบ session (incus-token) — เปิดผู้ป่วยบน ArcusAir แล้วลองใหม่");
-    if (tbody) { tbody.innerHTML = ""; _appendNoData(tbody, "ไม่พบ ArcusAir session — เปิดหน้าผู้ป่วยบน ArcusAir ก่อน แล้วกดปุ่มซ้ำ"); }
+    if (tbody) { tbody.querySelectorAll("tr:not(.col-head-row)").forEach((tr) => tr.remove()); _appendNoData(tbody, "ไม่พบ ArcusAir session — เปิดหน้าผู้ป่วยบน ArcusAir ก่อน แล้วกดปุ่มซ้ำ"); }
     return;
   }
 
   _setStatus("⏳ กำลังดึงรายการยากลับบ้าน...");
+  populateHeader(null, _context);
+  renderDiagnosis(_context.diagnosis);
+  if (tbody) { tbody.querySelectorAll("tr:not(.col-head-row)").forEach((tr) => tr.remove()); _appendNoData(tbody, _isOpd ? "กำลังโหลดรายการยา…" : "กำลังโหลดรายการยา — อาจใช้เวลาประมาณ 28 วินาที"); }
+  const earlyHn = _context.hn || _context.patientId || "";
+  if (!_isOpd) {
+    if (earlyHn) void fetchAndRenderChecklist(earlyHn).catch(console.error);
+    void fetchAndRenderReconcile().catch(console.error);
+  }
   const loadStarted = performance.now();
   const dependencies = Promise.all([_loadMedicationDatabase(), _loadPatternOverrides()]);
   const revertFlag = sessionStorage.getItem('hm:revert');
@@ -1570,15 +1700,29 @@ async function fetchAndRender() {
   // Fetch meds from ArcusAir: IPD → getallorderitem; OPD → pharmacy/dispense/search.
   const _endpoint = _isOpd ? "/api/report/home-med-opd" : "/api/report/home-med-api";
   let resp = null;
+  let requestTimer;
+  const requestContext = _context;
+  const progressTimer = setInterval(() => {
+    if (_context !== requestContext) return;
+    const seconds = Math.round((performance.now() - loadStarted) / 1000);
+    _setStatus(`⏳ กำลังโหลดรายการยาจาก ArcusAir… ${seconds} วินาที (หากไม่สำเร็จ กรุณาลองใหม่)`);
+  }, 1000);
   try {
-    resp = await window.BKNData.serverFetch(_endpoint, {
+    resp = await Promise.race([window.BKNData.serverFetch(_endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ context: _context, forceLive: !!revertFlag }),
-    });
+    }), new Promise((_, reject) => {
+      requestTimer = setTimeout(() => reject(new Error("ArcusAir request timed out. Please retry or reopen the patient in ArcusAir.")), _isOpd ? 180000 : 35000);
+    })]);
   } catch (e) {
+    resp = {ok: false, error: e.message};
     console.error("[home-med] serverFetch threw:", e);
+  } finally {
+    clearInterval(progressTimer);
+    clearTimeout(requestTimer);
   }
+  if (_context !== requestContext) return;
 
   console.log("[home-med] server response:", resp);
   window.__HM_RESP__ = resp;  // inspect in console: window.__HM_RESP__
@@ -1587,7 +1731,7 @@ async function fetchAndRender() {
     const err = (resp && resp.json && resp.json.error) || (resp && resp.error) || `HTTP ${resp && resp.status}`;
     _setStatus("❌ ดึงรายการยาไม่สำเร็จ: " + err);
     if (tbody) {
-      tbody.innerHTML = "";
+      tbody.querySelectorAll("tr:not(.col-head-row)").forEach((tr) => tr.remove());
       _appendNoData(tbody, "ดึงรายการยาจาก ArcusAir ไม่สำเร็จ: " + err);
     }
     return;
@@ -1603,6 +1747,7 @@ async function fetchAndRender() {
   // If the Revert button was clicked, clear the flag and skip the cache so the
   // fresh ArcusAir data is used unconditionally.
   const [saved] = await Promise.all([savedPromise, dependencies]);
+  if (_context !== requestContext) return;
   if (saved && (saved.length || window.HMHosted)) {
     // Fresh server continuity signal, by code — seeds cached meds saved before this
     // field existed. A cache that DOES carry `continuity` is a pharmacist pick and
@@ -1670,8 +1815,21 @@ async function fetchAndRender() {
     if (_ta && _ta.value !== _pharmNote) _ta.value = _pharmNote || "";
   } else {
     const checklistHn = (data.patient && data.patient.hn) || (_context && (_context.hn || _context.patientId)) || "";
-    fetchAndRenderChecklist(checklistHn);  // best-effort, non-blocking
-    fetchAndRenderReconcile();
+    if (!earlyHn && checklistHn) void fetchAndRenderChecklist(checklistHn).catch(console.error);
+  }
+  if (data.cacheSavedAt) {
+    let cacheNotice = document.getElementById("hmCacheNotice");
+    if (!cacheNotice) {
+      cacheNotice = document.createElement("div");
+      cacheNotice.id = "hmCacheNotice";
+      cacheNotice.setAttribute("role", "status");
+      document.querySelector("#medTable").before(cacheNotice);
+    }
+    const savedAt = new Date(data.cacheSavedAt * 1000).toLocaleString("th-TH");
+    cacheNotice.textContent = `ข้อมูลจากแคช ณ ${savedAt}` +
+      (data.cacheStatus === "stale-cache" ? " — อาจมีการเปลี่ยนแปลง กรุณาเปิดรายงานอีกครั้งเพื่อดูข้อมูลที่อัปเดต" : "");
+  } else {
+    document.getElementById("hmCacheNotice")?.remove();
   }
   await renderMeds();
   window.__HM_PERF__ = {reportMs:Math.round(reportReadyMs), readyMs:Math.round(performance.now()-loadStarted)};
@@ -2298,7 +2456,8 @@ function _fontSizePx(mode) { return mode === "small" ? "12px" : mode === "large"
 function _pictureSizeMm(mode) { return mode === "small" ? "16mm" : mode === "large" ? "24mm" : "20mm"; }
 
 function applyPrintSettings(settings) {
-  const cfg = { ...PRINT_CONTROL_DEFAULTS, ...(settings || {}) };
+  const cfg = { ...PRINT_CONTROL_DEFAULTS, ...(settings || {}),
+    fontSizeMode: "normal", pictureSizeMode: _secondLang ? "large" : "normal" };
   const root = document.documentElement;
   const body = document.body;
   root.style.setProperty("--screen-scale", cfg.previewScale);
@@ -2322,8 +2481,8 @@ function currentPrintSettingsFromControls() {
   return {
     marginMm: c.printMargin?.value || PRINT_CONTROL_DEFAULTS.marginMm,
     previewScale: c.previewScale?.value || PRINT_CONTROL_DEFAULTS.previewScale,
-    fontSizeMode: c.fontSizeMode?.value || PRINT_CONTROL_DEFAULTS.fontSizeMode,
-    pictureSizeMode: c.pictureSizeMode?.value || PRINT_CONTROL_DEFAULTS.pictureSizeMode,
+    fontSizeMode: "normal",
+    pictureSizeMode: _secondLang ? "large" : "normal",
     compactMode: !!c.compactMode?.checked,
     includeMealCard: !!c.includeMealCard?.checked,
   };
@@ -2572,22 +2731,11 @@ window.addEventListener("beforeprint", updatePageCounterTotal);
 function bindLangControl() {
   const sel = document.getElementById("lang");
   if (!sel) return;
-  // Reflect the default language (Thai) in the dropdown.
-  sel.value = _currentLang;
+  sel.value = _secondLang;
   sel.addEventListener("change", async (e) => {
-    _currentLang = e.target.value || "";
-    _offlineOnly = false;   // no-op now (engine is always offline); kept for compat
-    // Note-line uses the curated TH/EN Patient Instruction directly (it is
-    // data-no-translate), so swap it explicitly rather than via the engine.
-    _applyNoteLang();
-    const fetchEl = document.getElementById("fetchStatus");
-    if (_currentLang && fetchEl) fetchEl.textContent = "⏳ กำลังแปล…";
-    await _applyTranslate(_currentLang, false);
-    // Swap the ยาเดิม / Own medicines badge label in place. Deliberately NOT a
-    // full renderMeds() — that would discard any contenteditable edit the
-    // pharmacist has in progress when they flip the language.
-    _applyOwnMedLang();
-    if (fetchEl) fetchEl.textContent = _currentLang ? "✅ แปลแล้ว" : "";
+    _secondLang = ["th", "tl", "bn"].includes(e.target.value) ? "" : e.target.value || "";
+    applyPrintSettings(currentPrintSettingsFromControls());
+    await _applyTranslate();
   });
 }
 
@@ -2629,7 +2777,7 @@ function _payloadKeyOf(msg) {
 
 function _applyContextAndRender(msg) {
   if (!msg || msg.type !== _MSG_TYPE) return;
-  const key = _payloadKeyOf(msg);
+  const key = _payloadKeyOf(msg) + (msg.renderAttempt ? `|${msg.renderAttempt}` : "");
   if (key && key === _lastRenderKey) return;   // same sheet already building/built
   _lastRenderKey = key;
   const boundary = HMReportBoundary.fromLegacy(msg);
