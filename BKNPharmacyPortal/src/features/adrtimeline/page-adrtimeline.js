@@ -11,43 +11,55 @@ let _rangeOverride = null; /* { start: Date, end: Date } — set by date range p
 let _persistTimer  = null; /* debounce ADR timeline saves to server */
 
 /* ── BKN server persistence (debounced) ──────────────────────────────────── */
-async function _bknServerUrl() {
-  return new Promise(resolve => {
-    try { chrome.storage.local.get(["bknks.serverUrl"], r => resolve((r && r["bknks.serverUrl"]) || "")); }
-    catch (_) { resolve(""); }
-  });
+let _pendingAdrSave = null;
+let _adrSaveQueue = Promise.resolve();
+function _showAdrSaveError(message) {
+  let status = document.getElementById('mj-save-status');
+  if (!status) {
+    status = document.createElement('div');
+    status.id = 'mj-save-status';
+    status.setAttribute('role', 'alert');
+    document.body.prepend(status);
+  }
+  status.textContent = message;
+  status.hidden = !message;
 }
-async function _bknServerFetch(path, opts) {
-  opts = opts || {};
-  const base = (await _bknServerUrl()).replace(/\/$/, "");
-  if (!base) return { ok: false };
-  const url = base + (path.startsWith("/") ? path : "/" + path);
-  return new Promise(resolve => {
+function _flushAdrTimelineSave() {
+  clearTimeout(_persistTimer);
+  const pending = _pendingAdrSave;
+  if (!pending) return _adrSaveQueue;
+  _pendingAdrSave = null;
+  _adrSaveQueue = _adrSaveQueue.then(async () => {
     try {
-      chrome.runtime.sendMessage({
-        type: "BKN_SERVER_PROXY", url,
-        method: opts.method || "GET", headers: opts.headers || {},
-        body: opts.body !== undefined ? opts.body : null,
-      }, resp => resolve(resp || { ok: false }));
-    } catch (_) { resolve({ ok: false }); }
+      if (!window.BKNData?.saveAdrTimeline ||
+          !await window.BKNData.saveAdrTimeline(pending.patientuid, pending.payload)) {
+        throw new Error('Save was not confirmed');
+      }
+      if (_journeyData === pending.journey) _showAdrSaveError('');
+    } catch (_) {
+      if (_journeyData === pending.journey) {
+        _showAdrSaveError('ADR Timeline changes were not saved. Check the pharmacy server and retry your edit before closing this page.');
+      }
+    }
   });
+  return _adrSaveQueue;
 }
 function _persistAdrTimeline() {
   if (!_journeyData) return;
   const ctx = _journeyData.patientContext || {};
   if (!ctx.patientuid) return;
   clearTimeout(_persistTimer);
-  _persistTimer = setTimeout(() => {
-    const payload = {
+  // Capture identity and values together; a reused tab may switch patients
+  // before the debounce expires or an earlier save completes.
+  _pendingAdrSave = {
+    patientuid: ctx.patientuid, journey: _journeyData,
+    payload: deepClone({
       customEvents:      _journeyData.customEvents      || [],
       customMedications: _journeyData.customMedications || [],
       adrEvents:         _adrEvents(_journeyData),
-    };
-    _bknServerFetch(`/api/patients/${encodeURIComponent(ctx.patientuid)}/adr-timeline`, {
-      method: "PUT", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    }).catch(() => {});
-  }, 600);
+    }),
+  };
+  _persistTimer = setTimeout(_flushAdrTimelineSave, 600);
 }
 
 /* ── Utilities ──────────────────────────────────────────────────────────── */
@@ -1164,10 +1176,10 @@ function wireInteractivity(journeyData) {
 }
 
 /* ── renderMedicationJourney ────────────────────────────────────────────── */
-function renderMedicationJourney(journeyData) {
+function renderMedicationJourney(journeyData, persist = true) {
   _journeyData = journeyData;
   /* Persist any changes (customEvents, customMedications, adrEvent) to server */
-  _persistAdrTimeline();
+  if (persist) _persistAdrTimeline();
   const root = document.getElementById("mj-root");
   if (!root) return;
 
@@ -1329,12 +1341,23 @@ ${buildMedSectionEdit("mj-sec-prn",    "🔔","ยาใช้เมื่อม
 /* ── Bootstrap ──────────────────────────────────────────────────────────── */
 document.addEventListener("DOMContentLoaded", async function () {
   const key = "payload_medicationJourney";
+  let receivedMessage = false;
+  function receive(journey) {
+    void _flushAdrTimelineSave();
+    _editSnapshot = null;
+    _rangeOverride = null;
+    _showAdrSaveError('');
+    // Receiving server data is not an edit and must never overwrite it.
+    renderMedicationJourney(journey, false);
+  }
+  chrome.runtime.onMessage.addListener(function(msg) {
+    if (msg?.type !== 'OPEN_MEDICATION_JOURNEY' || !msg.journey) return;
+    receivedMessage = true;
+    receive(msg.journey);
+  });
   try {
     const result  = await new Promise(r => chrome.storage.session.get(key,r));
     const payload = result && result[key];
-    if (payload && payload.journey) { renderMedicationJourney(payload.journey); return; }
+    if (!receivedMessage && payload?.journey) receive(payload.journey);
   } catch(_) {}
-  chrome.runtime.onMessage.addListener(function(msg) {
-    if (msg && msg.journey) renderMedicationJourney(msg.journey);
-  });
 });

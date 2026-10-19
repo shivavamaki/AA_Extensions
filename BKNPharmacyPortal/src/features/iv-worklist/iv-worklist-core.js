@@ -45,12 +45,23 @@
    * there it is enforced. A stale script must never be able to skip the
    * second check on a high-alert drug.
    */
-  function transitionError(row, to) {
+  function transitionError(row, to, now = Date.now()) {
     if (!row) return 'No record';
     const from = row.status;
     if (from === to) return '';
     if (!canTransition(from, to)) {
       return `Cannot go ${LABEL[from]?.en || from} → ${LABEL[to]?.en || to}`;
+    }
+    if (to === 'checked' || (to === 'sent' && from === 'checked')) {
+      const prep = String(row.preparedBy || '').trim().toLowerCase();
+      const check = String(row.checkedBy || '').trim().toLowerCase();
+      if (!prep || !check) return 'Select preparer and checker';
+      if (prep === check) return 'Checker must differ from the preparer';
+    }
+    if (to === 'sent') {
+      const expiry = Date.parse(row.expiresAt);
+      if (!Number.isFinite(expiry)) return 'Valid preparation expiry required before sending';
+      if (expiry <= now) return 'Expired dose cannot be sent';
     }
     if (to === 'sent' && from === 'preparing' && row.drug && row.drug.had) {
       return 'High-alert drug — needs a second-person check first';
@@ -69,7 +80,7 @@
    * whether a bag is still good.
    */
   function computeExpiry(preparedAtISO, stabilityHours) {
-    if (!preparedAtISO || !(stabilityHours > 0)) return null;
+    if (!preparedAtISO || !Number.isFinite(Number(stabilityHours)) || !(stabilityHours > 0)) return null;
     const t = new Date(preparedAtISO).getTime();
     if (!isFinite(t)) return null;
     return new Date(t + stabilityHours * 3600e3).toISOString();
@@ -119,6 +130,11 @@
     }
     if (s === 'now') return 'now';
     return past ? s + ' ago' : 'in ' + s;
+  }
+
+  function slotTime(slot) {
+    const match = String(slot || '').match(/^(\d{2}):(\d{2})(?::(\d{2}))?$/);
+    return match ? match[1] + ':' + match[2] + ':' + (match[3] || '00') : '—';
   }
 
   function hhmm(iso) {
@@ -330,8 +346,18 @@
    */
   function groupByPatient(rows, now) {
     const m = new Map();
+    const admissions = new Map();
+    for (const row of rows || []) {
+      if (!row.visitNo || !row.hn || !row.patientvisituid) continue;
+      const key=row.hn+'::'+row.visitNo;
+      if (!admissions.has(key)) admissions.set(key,new Set());
+      admissions.get(key).add(row.patientvisituid);
+    }
     (rows || []).forEach(r => {
-      const k = r.patientvisituid || r.hn || r.name;
+      const admission=r.hn && r.visitNo ? r.hn+'::'+r.visitNo : '';
+      const known=admissions.get(admission);
+      const k = r.patientvisituid || (known?.size===1 ? [...known][0] : '') ||
+        (admission ? 'admission:'+admission : r.hn || 'row:'+r.id);
       if (!m.has(k)) {
         m.set(k, {
           key: k, hn: r.hn, name: r.name, ward: r.ward, room: r.room,
@@ -339,7 +365,9 @@
           rows: [],
         });
       }
-      m.get(k).rows.push(r);
+      const card=m.get(k);
+      if(r.patientvisituid&&!card.patientvisituid){card.patientvisituid=r.patientvisituid;card.patientuid=r.patientuid;}
+      card.rows.push(r);
     });
 
     const cards = [...m.values()];
@@ -361,6 +389,20 @@
       c.nextSlot = (c.rows.find(r => ['ordered', 'pending', 'preparing', 'checked'].indexOf(r.status) !== -1) || {}).slot || '';
     });
     return cards;
+  }
+
+  function dailyDuplicatePairs(rows) {
+    const daily=row=>/every\s*24\s*hours?|once\s*daily|^od$|^daily$/i.test(row.drug?.freq||'');
+    const active=(rows||[]).filter(row=>!row.removedAt&&!['sent','cancelled','returned'].includes(row.status));
+    const pairs=[];
+    for(const card of groupByPatient(active,Date.now())) {
+      for(const duplicate of card.rows.filter(row=>String(row.orderItemId||'').startsWith('emar:')&&!row.preparedAt&&['ordered','pending'].includes(row.status)&&daily(row))) {
+        const matches=card.rows.filter(row=>!String(row.orderItemId||'').startsWith('emar:')&&daily(row)&&
+          row.drug?.name?.trim().toLowerCase()===duplicate.drug?.name?.trim().toLowerCase()&&row.drug?.dose===duplicate.drug?.dose);
+        if(matches.length===1)pairs.push({primary:matches[0],duplicate});
+      }
+    }
+    return pairs;
   }
 
   /** Ward groups → patient cards, rooms in numeric order. The default view. */
@@ -432,10 +474,10 @@
     FLOW, TERMINAL, NEXT, LABEL, PRIORITY_RANK, URGENT_MS,
     canTransition, transitionError,
     computeExpiry, expiryState, dueState,
-    relTime, hhmm,
+    relTime, hhmm, slotTime,
     compareRows, sortRows, groupByStatus, groupByWard,
     compareRoom, compareWard, groupByWardRoom, applyFilters, facets,
-    groupByPatient, groupByWardPatient, progress, newCaseIds,
+    groupByPatient, groupByWardPatient, dailyDuplicatePairs, progress, newCaseIds,
     summarise, turnaroundMinutes, median, hourlyLoad,
   };
 

@@ -2,6 +2,8 @@
 import re
 import json
 import threading
+import copy
+import uuid
 from datetime import datetime, timedelta, timezone
 import iv_worklist
 
@@ -21,7 +23,7 @@ def instant(value):
     except (ValueError, TypeError):
         return None
 
-def candidates(raw, patient, find_preset, date):
+def candidates(raw, patient, find_preset, date, tracked_order_ids=(), tracked_names=()):
     output = []
     seen = set()
     for item in raw.get('orderitems') or []:
@@ -41,13 +43,18 @@ def candidates(raw, patient, find_preset, date):
         name = order.get('orderitemname') or ''
         code = order.get('chargecode') or first(order.get('orderitemuid')).get('code') or ''
         preset = find_preset(code, name)
-        if not (preset and str(preset.get('type')).upper() == 'ATB') and not ATB.search(name):
+        tracked = (order.get('_id') or item.get('_id')) in tracked_order_ids or name.strip().casefold() in tracked_names
+        if not tracked and not (preset and str(preset.get('type')).upper() == 'ATB') and not ATB.search(name):
             continue
         start, end = instant(order.get('startdate')), instant(order.get('enddate'))
         if start and start.date().isoformat() > date or end and end.date().isoformat() < date:
             continue
         frequency = first(order.get('frequencyuid'))
-        timings = frequency.get('timings') or []
+        # eMAR edits override the frequency master without changing it.
+        overrides = order.get('overridefreqtimings') or []
+        timings = [entry.get('timing') for entry in overrides if isinstance(entry, dict)] if overrides else frequency.get('timings') or []
+        if overrides and (len(timings) != len(overrides) or any(instant(value) is None for value in timings)):
+            raise ValueError('Invalid eMAR administration timing override; checking incomplete')
         reason = ''
         if frequency.get('type') != 'EXACT TIME' or not timings:
             reason = 'No scheduled administration times (PRN or incomplete schedule)'
@@ -84,6 +91,9 @@ def prepare_import(rows, existing, user):
     output, skipped = [], 0
     seen = set()
     for incoming in rows:
+        if any(iv_worklist.superseded_daily_slot(current, incoming) for current in existing):
+            skipped += 1
+            continue
         identity = (incoming.get('patientvisituid'), incoming.get('orderItemId'), incoming.get('date'), str(incoming.get('slot') or '')[:5])
         if identity in seen:
             skipped += 1
@@ -93,8 +103,7 @@ def prepare_import(rows, existing, user):
         if not matches:
             matches = [r for r in existing if str(r.get('orderItemId', '')).startswith('emar:') and r.get('hn') == incoming.get('hn') and
                 r.get('visitNo') == incoming.get('visitNo') and r.get('slot', '')[:5] == incoming.get('slot', '')[:5] and
-                (r.get('drug', {}).get('code') == incoming['drug'].get('code') and incoming['drug'].get('code') or
-                 r.get('drug', {}).get('name', '').strip().casefold() == incoming['drug']['name'].strip().casefold())]
+                iv_worklist.same_drug(r, incoming)]
         if len(matches) > 1:
             skipped += 1
             continue
@@ -167,7 +176,7 @@ def scan_cache(data_dir, date, organisation, visit, value=None, write=None):
             return stored.get(key)
         # Keep only fields needed to rebuild preview/rows, not full patient API payloads.
         fields = ('_id','isactive','isdiluent','statusuid','routeuid','orderitemname','chargecode',
-                  'orderitemuid','startdate','enddate','frequencyuid','dosage','dosageUOM')
+                  'orderitemuid','startdate','enddate','frequencyuid','overridefreqtimings','dosage','dosageUOM')
         items = []
         for item in value:
             order = item.get('patientorderitems') or {}
@@ -178,3 +187,98 @@ def scan_cache(data_dir, date, organisation, visit, value=None, write=None):
         path.parent.mkdir(parents=True, exist_ok=True)
         write(path, stored)
         return result
+
+
+def record_order_alerts(data_dir, patient, orders, atomic_write_json, date):
+    """Persist read-only Arcus differences; never modify queued dose facts/status."""
+    with iv_worklist._lock:
+        rows = iv_worklist.load_day(data_dir, date)
+        groups = {}
+        for row in rows:
+            same_visit = (row.get('patientvisituid') == patient['patientvisituid'] or
+                (row.get('visitNo') and row.get('visitNo') == patient.get('visitNo') and row.get('hn') == patient.get('hn')))
+            if same_visit and not row.get('removedAt') and row.get('status') not in ('cancelled','returned'):
+                identity=row.get('orderItemId')
+                if str(identity).startswith('emar:'):
+                    matches=[order for order in orders if order['name'].strip().casefold()==(row.get('drug') or {}).get('name','').strip().casefold()]
+                    if len(matches)==1: identity=matches[0]['orderItemId']
+                groups.setdefault(identity, []).append(row)
+        by_id = {order['orderItemId']: order for order in orders}
+        created = 0
+        for identity, group in groups.items():
+            if not identity:
+                continue
+            anchor = sorted(group, key=lambda row: row['id'])[0]
+            order = by_id.get(identity)
+            if not order and str(identity).startswith('emar:'):
+                matches = [item for item in orders if item['name'].strip().casefold() == (anchor.get('drug') or {}).get('name','').strip().casefold()]
+                if len(matches) == 1:
+                    order = matches[0]
+                elif len(matches) > 1:
+                    continue  # Ambiguous eMAR identity is not evidence of a change.
+            drug = anchor.get('drug') or {}
+            observed = [row for row in group if row.get('arcusObserved')]
+            previous = max(observed,key=lambda row:row.get('arcusCheckedAt') or '') if observed else anchor
+            baseline = previous.get('arcusObserved') or {
+                'active': True, 'slots': sorted({str(row.get('slot') or '')[:5] for row in group}),
+                'dose': drug.get('dose',''), 'frequency': drug.get('freq',''),
+                'medicine': drug.get('name',''), 'review': '',
+                'room': anchor.get('room',''), 'ward': anchor.get('ward',''), 'onBedBoard':True,
+            }
+            current = dict(baseline, active=bool(order), room=patient.get('room') or baseline['room'],
+                           ward=patient.get('ward') or baseline['ward'],onBedBoard=not patient.get('rosterMissing'))
+            if order:
+                current.update(slots=sorted(order.get('slots') or []), dose=order.get('dose',''),
+                    frequency=order.get('frequency',''), medicine=order.get('name',''), review=order.get('reason',''))
+            labels = {'active':'Order no longer active / not found in active IV orders',
+                'slots':'Administration time changed', 'dose':'Dose changed',
+                'frequency':'Frequency changed', 'medicine':'Medicine changed',
+                'review':'Order requires review', 'room':'Room changed', 'ward':'Ward changed',
+                'onBedBoard':'Admission no longer on current Bed Board — review discharge/transfer'}
+            for key, label in labels.items():
+                if (key not in ('active','room','ward','onBedBoard') and not order) or baseline.get(key) == current.get(key):
+                    continue
+                if key == 'active' and current[key]:
+                    label = 'Order active again'
+                if key == 'onBedBoard' and current[key]:
+                    label = 'Admission returned to current Bed Board'
+                anchor.setdefault('orderAlerts', []).append({
+                    'id': uuid.uuid4().hex, 'type': key, 'label': label,
+                    'from': copy.deepcopy(baseline.get(key)), 'to': copy.deepcopy(current.get(key)),
+                    'ts': iv_worklist._now_iso(), 'source': 'ArcusAir',
+                })
+                created += 1
+            for member in group:
+                member['arcusObserved'] = copy.deepcopy(current)
+                member['arcusCheckedAt'] = iv_worklist._now_iso()
+        if groups:
+            anchor = sorted((row for group in groups.values() for row in group), key=lambda row: row['id'])[0]
+            known = set(anchor.get('arcusKnownOrders') or groups.keys())
+            queued_names = {(row.get('drug') or {}).get('name','').strip().casefold()
+                for group in groups.values() for row in group if str(row.get('orderItemId','')).startswith('emar:')}
+            for order in orders:
+                if order['orderItemId'] not in known and order.get('name','').strip().casefold() not in queued_names:
+                    anchor.setdefault('orderAlerts',[]).append({
+                        'id':uuid.uuid4().hex,'type':'newOrder','label':'Active IV order not in queue',
+                        'from':None,'to':order['name']+' · '+', '.join(order.get('slots') or []),
+                        'ts':iv_worklist._now_iso(),'source':'ArcusAir'})
+                    created += 1
+            anchor['arcusKnownOrders'] = sorted(set(by_id) | {identity for identity in groups if identity})
+        if groups:
+            anchor.setdefault('arcusCheckLog', []).append({'ts':iv_worklist._now_iso(), 'ok':True, 'alerts':created})
+        iv_worklist.save_day(data_dir,date,rows,atomic_write_json)
+        return created
+
+
+def record_check_failure(data_dir, patient, atomic_write_json, date):
+    """Keep failed checks visible in dashboard history without claiming coverage."""
+    with iv_worklist._lock:
+        rows = iv_worklist.load_day(data_dir, date)
+        matching = [row for row in rows if not row.get('removedAt') and
+            (row.get('patientvisituid') == patient.get('patientvisituid') or
+             (row.get('visitNo') and row.get('visitNo') == patient.get('visitNo') and row.get('hn') == patient.get('hn')))]
+        if matching:
+            anchor = min(matching, key=lambda row:row['id'])
+            anchor.setdefault('arcusCheckLog', []).append({'ts':iv_worklist._now_iso(), 'ok':False,
+                'error':'Could not verify current orders; session expired or response incomplete'})
+            iv_worklist.save_day(data_dir,date,rows,atomic_write_json)

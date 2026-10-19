@@ -9,7 +9,7 @@
   style.textContent = "md-dialog{display:block;position:fixed;top:20px;left:20px;width:400px;padding:20px;background:white;z-index:999999}md-select,md-select-value,md-option{display:block;min-height:28px;padding:6px}.md-select-menu-container{position:fixed;top:150px;left:30px;width:250px;z-index:1000000;background:white}button{min-width:75px;min-height:30px}";
   document.head.appendChild(style);
   fixture.reset = (scenario = {}) => {
-    fixture.scenario = scenario;
+    fixture.scenario = {autoOnce: true, ...scenario};
     fixture.allocateClicks = fixture.saves = fixture.optionClicks = fixture.closes = 0;
     document.querySelectorAll("md-dialog,.md-select-menu-container").forEach(el => el.remove());
     location.hash = workbench;
@@ -19,7 +19,7 @@
     fixture.searches = 0;
     host.querySelector("#searchdispense").onclick = () => {
       fixture.searches++;
-      if (fixture.scenario.autoOnce && fixture.searches > 1) shared.state.stopRequested = true;
+      if (fixture.scenario.stopOnSearch || (fixture.scenario.autoOnce && fixture.searches > 1)) shared.state.stopRequested = true;
     };
     host.querySelector("#fixture-row").onclick = () => {
       if (fixture.scenario.infoRow) setTimeout(fixture.openInfoAlert, 100);

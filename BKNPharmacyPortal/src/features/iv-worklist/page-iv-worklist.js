@@ -28,6 +28,23 @@
     collapsedWards: new Set(),
   };
 
+  const committed = new Map();
+  const dirty = new Set();
+  const rowEpochs = new Map();
+  const transitioning = new Set();
+  let editEpoch = 0, saving = 0, loading = false, writeQueue = Promise.resolve();
+  let globalMixTime = null, printing = false;
+  const clone = value => JSON.parse(JSON.stringify(value));
+  function rememberRows() {
+    committed.clear();
+    state.rows.forEach(row => committed.set(row.id, clone(row)));
+  }
+  function editingDrawer() {
+    const drawer = document.getElementById('ivw-drawer');
+    return !!drawer?.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  }
+  function markDirty(row) { dirty.add(row.id); editEpoch++; rowEpochs.set(row.id, (rowEpochs.get(row.id) || 0) + 1); }
+
   const $ = id => document.getElementById(id);
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -48,17 +65,28 @@
   /** Bangkok-local date — the server keys a day's file on the ward's date, so
    *  a UTC-derived string would ask for the wrong file after 17:00 local. */
   function todayStr() {
-    const d = new Date();
-    return d.getFullYear() + '-' +
-           String(d.getMonth() + 1).padStart(2, '0') + '-' +
-           String(d.getDate()).padStart(2, '0');
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).format(new Date());
   }
 
   /* Route through BKNData when the portal's client is present (it knows the
      server URL and carries auth); fall back to a same-origin fetch. */
   async function api(path, opts) {
     if (window.BKNData && window.BKNData.serverFetch) {
-      return window.BKNData.serverFetch(path, opts);
+      let action;
+      try { action = JSON.parse(opts?.body || '{}').action; } catch (_) {}
+      if (['resolve-duplicate','reschedule','acknowledge-order-alert','acknowledge-queue-notice'].includes(action)) {
+        const capabilities=await window.BKNData.serverFetch('/api/iv-worklist/capabilities');
+        if (!capabilities.ok || !capabilities.json?.actions?.includes(action)) {
+          return {ok:false,status:426,json:{error:'The running pharmacy server has not loaded this IV update. Restart the Python pharmacy server, then reload this page. No dose was changed.'}};
+        }
+      }
+      const response=await window.BKNData.serverFetch(path, opts);
+      if(action && response.json?.error==='Unknown status') {
+        return {...response,json:{error:'The running pharmacy server does not support this IV action. Restart the Python pharmacy server, then reload this page. No dose was changed.'}};
+      }
+      return response;
     }
     /* Reached only if shared-data-client.js failed to load. This page is served
        from chrome-extension://, so a bare fetch('/api/...') resolves against the
@@ -140,7 +168,7 @@
     const slots = $('ivw-f-slots');
     slots.textContent = '';
     fc.slots.forEach(s => slots.appendChild(
-      chip(s + ':00', state.f.slots.includes(s),
+      chip(C.slotTime(s), state.f.slots.includes(s),
            () => { toggle(state.f.slots, s); renderFilters(); render(); })));
 
     const wards = $('ivw-f-wards');
@@ -169,7 +197,7 @@
   /** Human summary of the active filters — printed on the send report. */
   function filterText() {
     const p = [];
-    if (state.f.slots.length)    p.push('เวลา ' + state.f.slots.map(s => s + ':00').join(', '));
+    if (state.f.slots.length)    p.push('เวลา ' + state.f.slots.map(C.slotTime).join(', '));
     if (state.f.wards.length)    p.push(state.f.wards.join(', '));
     if (state.f.drugs.length)    p.push(state.f.drugs.join(', '));
     if (state.f.statuses.length) p.push(state.f.statuses.map(s => C.LABEL[s].en).join(', '));
@@ -198,8 +226,8 @@
     // Detected name is a hint, never a lock — the person who mixed the bag is
     // often not the account logged into this workstation.
     if (U.state.detected) p.title = 'ตรวจพบจาก ArcusAir: ' + U.state.detected;
-    p.addEventListener('change', () => { U.setPreparedBy(p.value); render(); });
-    c.addEventListener('change', () => { U.setCheckedBy(c.value); render(); });
+    p.onchange = () => { U.setPreparedBy(p.value); render(); };
+    c.onchange = () => { U.setCheckedBy(c.value); render(); };
   }
 
   // ── Progress ──────────────────────────────────────────────────────────────
@@ -243,9 +271,129 @@
 
   // ── New-case alert ────────────────────────────────────────────────────────
 
+  const observedRows = new Map();
+  const localAlerts = new Map();
+  const dismissedAlerts = new Set();
+  function notice(key, row, label, detail = '') {
+    if (!dismissedAlerts.has(key) && !row.queueAlertAcknowledgements?.[key]) localAlerts.set(key, {rowId:row.id,label,detail});
+  }
   function announceNew(rows) {
-    rows.forEach(row => state.knownIds.add(row.id));
-    state.firstLoad = false;
+    const fields = row => ({slot: String(row.slot || '').slice(0,5), dueAt:row.dueAt,
+      dose:row.drug?.dose, frequency:row.drug?.freq, medicine:row.drug?.name,
+      ward:row.ward, room:row.room, status:row.status, removedAt:row.removedAt});
+    const labels = {slot:'Administration time changed',dueAt:'Dose due time changed',
+      dose:'Dose changed',frequency:'Frequency changed',medicine:'Medicine changed',
+      ward:'Ward changed',room:'Room changed',status:'Queue status changed',removedAt:'Removed from queue'};
+    for (const row of rows) {
+      const value=fields(row), previous=observedRows.get(row.id);
+      if (!state.firstLoad && !previous && !row.removedAt) notice(row.id+':new',row,'New dose added');
+      if (previous) for (const [key,label] of Object.entries(labels)) {
+        if (!(key==='dueAt'&&previous.slot!==value.slot) && !(key==='status'&&value[key]==='cancelled') && previous[key] !== value[key] && (value[key] || previous[key]))
+          notice(row.id+':'+key+':'+JSON.stringify([previous[key],value[key],row.updatedAt || '']),row,label,String(previous[key] || '—')+' → '+String(value[key] || '—'));
+      }
+      observedRows.set(row.id,value);
+      state.knownIds.add(row.id);
+    }
+    state.firstLoad=false;
+  }
+
+  function renderAlerts() {
+    const host=$('ivw-order-alert-list');
+    if (!host) return;
+    const now=Date.now();
+    for (const row of state.rows) {
+      if (row.removedAt || ['cancelled','returned','sent'].includes(row.status)) continue;
+      const expiry=C.expiryState(row,now);
+      if (expiry==='expired' || expiry==='soon') notice(row.id+':expiry:'+row.expiresAt+':'+expiry,row,
+        expiry==='expired'?'Prepared dose expired':'Prepared dose expiring soon');
+      if (C.dueState(row,now)==='late') notice(row.id+':overdue:'+row.dueAt,row,'Dose overdue',C.slotTime(row.slot));
+    }
+    host.replaceChildren();
+    const show=(row,label,detail,onAck,alertId='') => {
+      const line=el('div','ivw-order-alert');
+      if(alertId)line.dataset.alertId=alertId;
+      line.append(el('span','',[row.ward,row.room,row.hn,row.drug?.name,label,detail].filter(Boolean).join(' · ')));
+      const button=el('button','ivw-btn ivw-btn-sm','Acknowledge');
+      button.addEventListener('click',async()=>{button.disabled=true;try{await onAck();renderAlerts();}catch(error){alert(error.message);button.disabled=false;}});
+      line.append(button);host.append(line);
+    };
+    const sourceGroups=new Map();
+    for (const row of state.rows) for (const event of row.orderAlerts || []) {
+      const admission=row.patientvisituid || row.visitNo || row.hn;
+      let identity=row.orderItemId || row.id;
+      if(String(identity).startsWith('emar:')) {
+        const realIds=new Set(state.rows.filter(item=>item.patientvisituid===row.patientvisituid && item.drug?.name===row.drug?.name && item.orderItemId && !String(item.orderItemId).startsWith('emar:')).map(item=>item.orderItemId));
+        if(realIds.size===1)identity=[...realIds][0];
+      }
+      const scope=['room','ward','onBedBoard'].includes(event.type)?'admission':identity;
+      const key=JSON.stringify([row.date,admission,scope,event.type,event.from,event.to]);
+      if(!sourceGroups.has(key))sourceGroups.set(key,[]);
+      sourceGroups.get(key).push({row,event});
+    }
+    for (const entries of sourceGroups.values()) {
+      entries.sort((a,b)=>(Date.parse(b.event.ts)||0)-(Date.parse(a.event.ts)||0));
+      const {row,event}=entries[0];
+      if (entries.some(item=>item.event.acknowledgedAt && Date.parse(item.event.acknowledgedAt)>= (Date.parse(event.ts)||0))) continue;
+      const format=value=>Array.isArray(value)?value.join(', '):String(value ?? '—');
+      show(row,event.label,format(event.from)+' → '+format(event.to),async()=>{
+        const user=U.state.preparedBy||U.state.detected;
+        if(!user)throw Error('Enter your staff name in Controls before acknowledging');
+        editEpoch++;
+        for (const item of entries) {
+        const response=await api('/api/iv-worklist/'+encodeURIComponent(item.row.id),{
+          method:'PUT',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({action:'acknowledge-order-alert',alertId:item.event.id,date:item.row.date,user})});
+        if(!response.ok)throw Error(response.json?.error||'Could not acknowledge alert');
+        // Only update this event: do not overwrite an unsaved dose draft.
+        editEpoch++;
+        const saved=response.json?.orderAlerts?.find(entry=>entry.id===item.event.id);
+        if(!saved?.acknowledgedAt)throw Error('Acknowledgement was not confirmed by the server');
+        Object.assign(item.event,saved);
+        const liveEvent=state.rows.find(row=>row.id===item.row.id)?.orderAlerts?.find(entry=>entry.id===item.event.id);if(liveEvent)Object.assign(liveEvent,saved);
+        const baseline=committed.get(item.row.id)?.orderAlerts?.find(entry=>entry.id===item.event.id);if(baseline)Object.assign(baseline,saved);
+        }
+      },event.id);
+    }
+    for (const row of state.rows) if (!row.removedAt && row.status==='cancelled' && !row.cancellationAcknowledgedAt) {
+      show(row,'Order cancelled','Review cancellation before preparing',async()=>{
+        const user=U.state.preparedBy||U.state.detected;
+        if(!user)throw Error('Enter your staff name in Controls before acknowledging');
+        const response=await api('/api/iv-worklist/'+encodeURIComponent(row.id),{method:'PUT',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({action:'acknowledge-cancellation',date:row.date,user})});
+        if(!response.ok)throw Error(response.json?.error||'Could not acknowledge cancellation');
+        editEpoch++;
+        row.cancellationAcknowledgedAt=response.json.cancellationAcknowledgedAt;
+        row.cancellationAcknowledgedBy=response.json.cancellationAcknowledgedBy;
+        const current=state.rows.find(item=>item.id===row.id);
+        if(current)Object.assign(current,{cancellationAcknowledgedAt:row.cancellationAcknowledgedAt,cancellationAcknowledgedBy:row.cancellationAcknowledgedBy});
+      });
+    }
+    for (const [key,event] of localAlerts) {
+      const row=state.rows.find(item=>item.id===event.rowId);
+      if(!row || row.queueAlertAcknowledgements?.[key])continue;
+      // The persistent source event owns its acknowledgement; do not add a
+      // second page-local notification for the same observed change.
+      if((row.orderAlerts || []).some(source=>source.label===event.label &&
+        (Array.isArray(source.from)?source.from.join(', '):String(source.from ?? '—'))+' → '+
+        (Array.isArray(source.to)?source.to.join(', '):String(source.to ?? '—'))===event.detail))continue;
+      const obsolete=key.includes(':expiry:') ? row.removedAt || !key.startsWith(row.id+':expiry:'+row.expiresAt+':') || ['cancelled','returned','sent'].includes(row.status) || C.expiryState(row,now)==='none' ||
+        (key.endsWith(':soon')&&C.expiryState(row,now)!=='soon') : key.includes(':overdue:') && (row.removedAt || ['cancelled','returned','sent'].includes(row.status) || C.dueState(row,now)!=='late' || key!==row.id+':overdue:'+row.dueAt);
+      if(obsolete)continue;
+      show(row,event.label,event.detail,async()=>{
+        const user=U.state.preparedBy||U.state.detected;
+        if(!user)throw Error('Enter your staff name in Controls before acknowledging');
+        editEpoch++;
+        const response=await api('/api/iv-worklist/'+encodeURIComponent(row.id),{method:'PUT',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({action:'acknowledge-queue-notice',noticeKey:key,label:event.label,date:row.date,user})});
+        if(!response.ok || !response.json?.queueAlertAcknowledgements?.[key]?.acknowledgedAt)throw Error(response.json?.error || 'Acknowledgement was not saved');
+        editEpoch++;
+        row.queueAlertAcknowledgements=response.json.queueAlertAcknowledgements;
+        const current=state.rows.find(item=>item.id===row.id);if(current)current.queueAlertAcknowledgements=clone(row.queueAlertAcknowledgements);
+        const baseline=committed.get(row.id);if(baseline)baseline.queueAlertAcknowledgements=clone(row.queueAlertAcknowledgements);
+        dismissedAlerts.add(key);localAlerts.delete(key);
+      });
+    }
+    $('ivw-alert-count').textContent='Alerts · '+host.children.length;
   }
 
   function setBanner(message) {
@@ -277,7 +425,7 @@
           method:'PUT', headers:{'Content-Type':'application/json'},
           body:JSON.stringify({action:'remove',user,date:row.date})});
         if (!response.ok) throw Error(response.json?.error || response.error || 'Could not remove dose');
-        Object.assign(row,response.json); renderFilters(); render();
+        Object.assign(row,response.json); committed.set(row.id, clone(row)); renderFilters(); render();
       } catch(error) {alert(error.message);button.disabled=false;}
     });
     return button;
@@ -296,7 +444,7 @@
     if (r.status === 'sent') n.classList.add('is-done');
     if (r.status === 'cancelled') n.classList.add('is-cancelled');
 
-    const slot = el('span', 'ivw-slot', (r.slot || '--') + ':00');
+    const slot = el('span', 'ivw-slot', C.slotTime(r.slot));
     if (due === 'late') slot.classList.add('is-late');
     else if (due === 'due') slot.classList.add('is-due');
     n.appendChild(slot);
@@ -307,6 +455,13 @@
     // what the sticker prints are the same string.
     main.appendChild(el('div', 'ivw-dose-sub',
       [d.solvent, d.freq].filter(Boolean).join('  ·  ')));
+    const timeAlert = (r.orderAlerts || []).filter(event => event.type === 'slots' && !event.acknowledgedAt).at(-1);
+    if (timeAlert) {
+      const warning = el('div', 'ivw-dose-sub', '⚠ ArcusAir time changed: ' + (timeAlert.from || []).join(', ') + ' → ' + (timeAlert.to || []).join(', ') + ' · Review required');
+      warning.style.color = '#a34b00';
+      warning.setAttribute('role', 'alert');
+      main.appendChild(warning);
+    }
     n.appendChild(main);
 
     const tags = el('div', 'ivw-tags');
@@ -346,12 +501,32 @@
     head.appendChild(badges);
     box.appendChild(head);
 
+    for (const {primary,duplicate} of C.dailyDuplicatePairs(c.rows)) {
+      const warning=el('div','ivw-duplicate-warning','Possible duplicate daily dose: '+C.slotTime(primary.slot)+' / '+C.slotTime(duplicate.slot));
+      const resolve=el('button','ivw-btn ivw-btn-sm','Use '+String(duplicate.slot).slice(0,5)+' on existing dose');
+      resolve.addEventListener('dblclick',event=>event.stopPropagation());
+      resolve.addEventListener('click',async event=>{
+        event.stopPropagation();
+        const user=U.state.preparedBy||U.state.detected;
+        if(!user){alert('Enter your staff name in Controls first');return;}
+        if(!confirm('Use '+duplicate.slot+' on the existing dose and remove its manual duplicate? Existing preparation, signatures and notes will be kept.'))return;
+        resolve.disabled=true;
+        try{
+          const response=await api('/api/iv-worklist/'+encodeURIComponent(primary.id),{
+            method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'resolve-duplicate',duplicateId:duplicate.id,user,date:primary.date})});
+          if(!response.ok)throw Error(response.json?.error||'Could not resolve duplicate');
+          await reload();
+        }catch(error){alert(error.message);resolve.disabled=false;}
+      });
+      warning.append(resolve);box.append(warning);
+    }
+
     const doses = el('div', 'ivw-doses');
     c.rows.forEach(r => doses.appendChild(doseRow(r, now)));
     box.appendChild(doses);
 
     // Whole-patient printing: every bag for this admission on one action.
-    box.addEventListener('dblclick', () => S.printIpd(c.rows));
+    box.addEventListener('dblclick', () => void printRows(c.rows, 'ipd'));
     return box;
   }
 
@@ -376,13 +551,11 @@
       const allRows = g.cards.reduce((a, c) => a.concat(c.rows), []);
       const bLbl = el('button', 'ivw-btn ivw-btn-sm', '🏷 Labels');
       bLbl.title = 'Print patient + prep stickers for every dose in this filtered department group';
-      bLbl.addEventListener('click', e => { e.stopPropagation(); S.printBoth(allRows); });
+      bLbl.addEventListener('click', e => { e.stopPropagation(); void printRows(allRows, 'both'); });
       const bRep = el('button', 'ivw-btn ivw-btn-sm', '🖨 Send sheet');
       bRep.addEventListener('click', e => {
         e.stopPropagation();
-        const ready = allRows.filter(r => ['checked', 'sent'].indexOf(r.status) !== -1);
-        S.printReport(C.groupByWardRoom(ready.length ? ready : allRows, now),
-                      { filterText: g.ward + '  ·  ' + filterText() });
+        void printSendReport(g.ward);
       });
       bar.appendChild(bLbl); bar.appendChild(bRep);
       h.appendChild(bar);
@@ -413,7 +586,7 @@
     const top = el('div', 'ivw-card-top');
     top.appendChild(el('span', 'ivw-room', row.room));
     top.appendChild(el('span', 'ivw-card-drug', row.drug ? row.drug.name : '—'));
-    const d = el('span', 'ivw-card-due', (row.slot || '--') + ':00');
+    const d = el('span', 'ivw-card-due', C.slotTime(row.slot));
     if (due === 'late') d.classList.add('is-late');
     top.appendChild(d);
     n.appendChild(top);
@@ -500,6 +673,7 @@
   }
 
   function render() {
+    renderAlerts();
     const now = Date.now();
     const changeView = ['cancelled', 'moves', 'removed'].includes(state.view);
     const activeRows = state.rows.filter(row => !row.removedAt);
@@ -527,7 +701,7 @@
     else if (state.view === 'board') renderBoard(rows, now);
     else renderChanges(rows);
 
-    if (state.selectedId) fillDrawer(state.selectedId, now);
+    if (state.selectedId && !editingDrawer() && !dirty.size && !saving) fillDrawer(state.selectedId, now);
   }
 
   // ── Drawer ────────────────────────────────────────────────────────────────
@@ -557,43 +731,24 @@
     $('ivw-d-pt').textContent   = r.name || '—';
     $('ivw-d-hn').textContent   = r.hn || '—';
     $('ivw-d-room').textContent = (r.ward || '') + '  ·  ' + (r.room || '');
-    $('ivw-d-slot').textContent = (r.slot || '--') + ':00';
+    $('ivw-d-slot').textContent = C.slotTime(r.slot);
     $('ivw-d-dose').textContent = d.dose || '—';
     // diluent + mix time are inputs now — filled in wireDoseInputs()
     $('ivw-d-freq').textContent = d.freq || '—';
     $('ivw-d-due').textContent  = C.hhmm(r.dueAt) + '  (' + C.relTime(r.dueAt, now) + ')';
     wireDoseInputs(r, now);
 
-    /* Per-dose signing, defaulting to the header pickers.
-     *
-     * The default must be written onto the ROW, not just into the input: the
-     * sticker is built from the row, so a name that only ever lived in the
-     * header printed as "Prep.: —" even though the field on screen showed it.
-     * Whatever the pharmacist can see in the box is what the label must carry. */
     const dp = $('ivw-d-prep-by'), dc = $('ivw-d-check-by');
-    let dirtySigners = false;
-    if (!r.preparedBy && U.state.preparedBy) { r.preparedBy = U.state.preparedBy; dirtySigners = true; }
-    if (!r.checkedBy  && U.state.checkedBy)  { r.checkedBy  = U.state.checkedBy;  dirtySigners = true; }
     dp.value = r.preparedBy || '';
-    dc.value = r.checkedBy  || '';
-    // Repaint the label as the names are typed: Prep./Check are printed on the
-    // sticker, so the preview must show what will actually come out.
-    dp.oninput  = () => { r.preparedBy = dp.value.trim(); refreshSignHint(r); paintSticker(r); };
-    dc.oninput  = () => { r.checkedBy  = dc.value.trim(); refreshSignHint(r); paintSticker(r); };
-    // Persist on blur, not per keystroke — one write per correction.
-    dp.onchange = () => saveFields(r, { preparedBy: dp.value.trim() });
-    dc.onchange = () => saveFields(r, { checkedBy:  dc.value.trim() });
+    dc.value = r.checkedBy || '';
+    dp.placeholder = U.state.preparedBy || 'Preparer';
+    dc.placeholder = U.state.checkedBy || 'Checker';
+    dp.oninput = () => { markDirty(r); r.preparedBy = dp.value.trim(); refreshSignHint(r); paintSticker(r); };
+    dc.oninput = () => { markDirty(r); r.checkedBy = dc.value.trim(); refreshSignHint(r); paintSticker(r); };
+    dp.onchange = () => void saveFields(r, { preparedBy: dp.value.trim() });
+    dc.onchange = () => void saveFields(r, { checkedBy: dc.value.trim() });
     refreshSignHint(r);
-    // wireDoseInputs() painted the label before these defaults were applied,
-    // so repaint now that preparedBy / checkedBy are on the row.
     paintSticker(r);
-    // Persist a default the moment it is adopted, so the name survives a reload
-    // and other workstations see who prepared the bag — not just this screen.
-    if (dirtySigners && !r.removedAt) saveFields(r, { preparedBy: r.preparedBy, checkedBy: r.checkedBy });
-
-    // Preview is painted by paintSticker(), called from wireDoseInputs() and
-    // again whenever a signer name changes — painting it here as well would
-    // render a stale copy AFTER those handlers had already drawn the current one.
 
     const audit = $('ivw-d-audit');
     audit.textContent = '';
@@ -605,14 +760,9 @@
     });
     if (!audit.childNodes.length) audit.appendChild(el('li', null, 'No activity yet'));
 
-    // Printing stamps the bag first: a label with no preparer and no mix time
-    // is useless on a ward, so the click both records and prints.
-    /* Printing does NOT change the status. Coupling the two meant a print
-       silently pushed the dose to `preparing` through two server round-trips,
-       and a refused transition stopped the label printing at all. The
-       pharmacist advances the status with the buttons below when they mean to. */
-    $('ivw-d-print-ipd').onclick   = () => S.printIpd([r]);
-    $('ivw-d-print-small').onclick = () => S.printSmall([r]);
+    // Printing reads confirmed server values and does not advance the status.
+    $('ivw-d-print-ipd').onclick   = () => void printRows([r], 'ipd');
+    $('ivw-d-print-small').onclick = () => void printRows([r], 'small');
 
     renderActions(r);
     $('ivw-drawer').querySelectorAll('input, textarea, #ivw-d-mix-now, #ivw-d-print-ipd, #ivw-d-print-small').forEach(control => { control.disabled = !!r.removedAt; });
@@ -684,12 +834,13 @@
     const note = $('ivw-d-note-in');
     if (/^Added from eMAR$/i.test((r.note || '').trim())) r.note = '';
     note.value = r.note || '';
-    note.oninput = () => { r.note = note.value; paintSticker(r); };
+    note.oninput = () => { markDirty(r); r.note = note.value; paintSticker(r); };
     note.onchange = () => saveFields(r, {note: note.value});
 
 
     sol.value = d.solvent || '';
     sol.oninput = () => {
+      markDirty(r);
       d.solvent = sol.value.trim();
       paintSticker(r);
     };
@@ -697,6 +848,7 @@
 
     mix.value = toLocalInput(r.preparedAt);
     const applyMix = () => {
+      markDirty(r);
       r.preparedAt = fromLocalInput(mix.value);
       r.expiresAt = r.preparedAt
         ? C.computeExpiry(r.preparedAt, d.stabilityHours)
@@ -746,7 +898,7 @@
     blocked.classList.remove('is-shown');
 
     (C.NEXT[r.status] || []).forEach(to => {
-      const err = C.transitionError(r, to);
+      const err = C.transitionError({...r, preparedBy: r.preparedBy || U.state.preparedBy, checkedBy: r.checkedBy || U.state.checkedBy}, to);
       const b = el('button', 'ivw-btn' + (to === 'cancelled' ? '' : ' ivw-btn-primary'),
                    C.LABEL[to].icon + ' ' + C.LABEL[to].en);
       if (err) {
@@ -755,7 +907,16 @@
         blocked.textContent = '⚠ ' + err;   // say why, or it's a support call
         blocked.classList.add('is-shown');
       } else {
-        b.addEventListener('click', () => transition(r.id, to));
+        b.addEventListener('click', () => {
+          b.disabled = true; b.textContent = 'Saving…';
+          void transition(r.id, to).finally(() => {
+            const current = state.rows.find(row => row.id === r.id);
+            if (b.isConnected && current && state.selectedId === r.id) {
+              renderActions(current);
+              if (!current.removedAt) $('ivw-d-actions').append(removeButton(current));
+            }
+          });
+        });
       }
       wrap.appendChild(b);
     });
@@ -779,56 +940,177 @@
    * pre-checks purely to grey out a button; it never writes the record.
    */
   async function transition(id, to) {
+    if (transitioning.has(id)) return;
+    transitioning.add(id);
+    await writeQueue;
+    if (dirty.size) { transitioning.delete(id); alert('Save the dose edits before changing status'); return; }
     const r = state.rows.find(x => x.id === id);
-    if (!r) return;
-
-    const res = await api('/api/iv-worklist/' + encodeURIComponent(id), {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        status: to,
-        date: r.date,
-        user: U.state.preparedBy || U.state.detected || 'Unknown',
-        preparedBy: r.preparedBy || U.state.preparedBy || '',
-        checkedBy:  r.checkedBy  || U.state.checkedBy  || '',
-      }),
-    });
-
-    if (!res.ok) {
-      // 409 carries the clinical reason (HAD needs a check, same person, …),
-      // which is exactly what the pharmacist needs to see.
-      const msg = (res.json && res.json.error) || ('HTTP ' + res.status);
-      alert(msg);
-      return;
-    }
-    Object.assign(r, res.json);
-    render();
+    if (!r) { transitioning.delete(id); return; }
+    saving++;
+    try {
+      const res = await api('/api/iv-worklist/' + encodeURIComponent(id), {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: to, date: r.date,
+          user: (to === 'checked' ? U.state.checkedBy : U.state.preparedBy) || U.state.detected || 'Unknown',
+          preparedBy: r.preparedBy || U.state.preparedBy || '',
+          checkedBy: r.checkedBy || U.state.checkedBy || '',
+        }),
+      });
+      if (!res.ok || !res.json?.id) throw Error(res.json?.error || 'HTTP ' + res.status);
+      Object.assign(r, res.json); committed.set(id, clone(r));
+    } catch (error) { setBanner('Status was not saved: ' + error.message); alert(error.message); }
+    finally { saving--; transitioning.delete(id); if (!dirty.size && !saving) render(); }
   }
 
   /** Persist a hand-typed correction (preparer, checker, note). */
-  async function saveFields(r, fields) {
-    const res = await api('/api/iv-worklist/' + encodeURIComponent(r.id), {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ date: r.date, fields }),
+  function saveFields(r, fields) {
+    const epoch = rowEpochs.get(r.id) || 0;
+    saving++;
+    const task = writeQueue.then(async () => {
+      try {
+        const res = await api('/api/iv-worklist/' + encodeURIComponent(r.id), {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ date: r.date, fields, user: U.state.preparedBy || U.state.detected || 'Unknown' }),
+        });
+        if (!res.ok || !res.json?.id) throw Error(res.json?.error || 'Save failed: HTTP ' + res.status);
+        committed.set(r.id, clone(res.json));
+        if (epoch === (rowEpochs.get(r.id) || 0)) { Object.assign(r, res.json); dirty.delete(r.id); }
+        return true;
+      } catch (error) {
+        if (epoch === (rowEpochs.get(r.id) || 0) && committed.has(r.id)) {
+          Object.assign(r, clone(committed.get(r.id))); dirty.delete(r.id);
+        }
+        setBanner('Changes were not saved: ' + error.message);
+        alert('Changes were not saved: ' + error.message);
+        return false;
+      } finally {
+        saving--;
+        if (!printing && !editingDrawer() && !dirty.size && !saving) render();
+      }
     });
-    if (res.ok && res.json) Object.assign(r, res.json);
+    writeQueue = task.then(() => undefined);
+    return task;
   }
 
-  // ── Send report (all wards currently in view) ──────────────────────────────
-
-  function printSendReport() {
-    const now = Date.now();
-    let rows = C.applyFilters(state.rows.filter(row => !row.removedAt), state.f);
-    // The sheet is a delivery record: only what is actually going out on this
-    // round belongs on it, so drop what is still being made or already gone.
-    rows = rows.filter(r => ['checked', 'sent'].indexOf(r.status) !== -1);
-    const groups = C.groupByWardRoom(rows, now);
-    if (!groups.length) {
-      alert('ไม่มีรายการพร้อมส่ง · Nothing is ready to send under these filters.');
-      return;
+  // Always print current server rows. A global mix time only supplies missing
+  // mix times; it is saved and the server expiry returned before printing.
+  async function printRows(selected, kind, meta = {}) {
+    if (printing) return;
+    printing = true;
+    const printButtons = [...document.querySelectorAll('#ivw-print-report, #ivw-d-print-ipd, #ivw-d-print-small, .ivw-wardbar button')].map(button => ({button, disabled: button.disabled, text: button.textContent}));
+    for (const {button} of printButtons) { button.disabled = true; button.setAttribute('aria-busy', 'true'); button.textContent = 'Preparing print…'; }
+    try {
+      await writeQueue;
+      if (dirty.size) throw Error('Finish saving the dose edits before printing');
+      const latest = await loadRows();
+      const ids = new Set(selected.map(row => row.id));
+      if(C.dailyDuplicatePairs(latest).some(pair=>ids.has(pair.primary.id)||ids.has(pair.duplicate.id))) throw Error('Resolve the duplicate daily dose before printing');
+      let rows = latest.filter(row => ids.has(row.id) && !row.removedAt);
+      rows = rows.filter(row => !['cancelled', 'returned'].includes(row.status));
+      if(kind==='report' && meta.selectedWards)rows=rows.filter(row=>meta.selectedWards.includes(row.ward || 'Unspecified ward'));
+      if (kind === 'report') rows = rows.filter(row => row.status === 'sent' || (row.status === 'checked' && !C.transitionError(row, 'sent')));
+      if (!rows.length) throw Error(kind === 'report' ? 'Nothing is ready to send under these filters.' : 'No active doses to print');
+      if (kind === 'report') {
+        const sent=rows.filter(row=>row.status==='sent');
+        if(sent.length && !confirm(sent.length+' selected dose(s) are already sent. Print them again?'))return;
+        const pending=rows.filter(row=>row.status!=='sent');
+        const user=U.state.preparedBy || U.state.detected;
+        if(pending.length && !user)throw Error('Enter your staff name in Controls before confirming dispatch');
+        for(const row of pending) {
+          const result=await api('/api/iv-worklist/'+encodeURIComponent(row.id),{method:'PUT',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({date:row.date,status:'sent',user})});
+          if(!result.ok || result.json?.status!=='sent')throw Error('Dispatch stopped: '+(result.json?.error || 'Could not mark dose sent')+'. Refresh the queue before retrying.');
+          Object.assign(row,result.json);
+          const current=state.rows.find(item=>item.id===row.id);if(current)Object.assign(current,result.json);
+          committed.set(row.id,clone(row));
+        }
+      }
+      if (kind !== 'report' && globalMixTime) {
+        for (const row of rows) {
+          if (!row.preparedAt && row.status !== 'sent') {
+            if (!(await saveFields(row, { preparedAt: globalMixTime }))) return;
+          }
+        }
+      }
+      if (dirty.size) throw Error('Dose edits changed during printing; save and retry');
+      if (kind === 'report') S.printReport(C.groupByWardRoom(rows, Date.now()), meta);
+      else if (kind === 'both') S.printBoth(rows);
+      else if (kind === 'small') S.printSmall(rows);
+      else S.printIpd(rows);
+      await reload();
+    } catch (error) {
+      if(kind==='report')await reload();
+      setBanner(error.message); alert(error.message);
     }
-    S.printReport(groups, { filterText: filterText() });
+    finally {
+      printing = false;
+      for (const {button, disabled, text} of printButtons) { button.disabled = disabled; button.textContent = text; button.removeAttribute('aria-busy'); }
+    }
+  }
+
+  async function printSendReport(initialWard) {
+    if(document.getElementById('ivw-report-dialog') || printing)return;
+    const dialog=el('dialog','ivw-report-dialog');dialog.id='ivw-report-dialog';
+    dialog.setAttribute('aria-labelledby','ivw-report-title');
+    const title=el('h2',null,'Send report · Select wards');title.id='ivw-report-title';dialog.appendChild(title);
+    dialog.appendChild(el('p',null,'Print confirms dispatch and marks checked doses as sent. Browser print cancellation cannot undo dispatch. Already sent doses can be reprinted.'));
+    const list=el('div','ivw-report-wards');dialog.appendChild(list);
+    const summary=el('p',null,'Loading available wards…');summary.setAttribute('role','status');dialog.appendChild(summary);
+    const preview=el('div','ivw-report-preview');dialog.appendChild(preview);
+    const actions=el('div','ivw-report-actions');
+    const cancel=el('button','ivw-btn','Cancel'),print=el('button','ivw-btn ivw-btn-primary','Print & mark sent');print.disabled=true;
+    cancel.onclick=()=>dialog.close();actions.append(cancel,print);dialog.appendChild(actions);
+    dialog.addEventListener('close',()=>dialog.remove());document.body.appendChild(dialog);dialog.showModal();
+    try {
+      const latest=await loadRows();if(!dialog.isConnected)return;
+      const rows=C.applyFilters(latest.filter(row=>!row.removedAt && (row.status==='sent' || (row.status==='checked' && !C.transitionError(row,'sent')))),state.f);
+      const wards=[...new Set(rows.map(row=>row.ward || 'Unspecified ward'))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+      const selected=new Set(),selectedDoses=new Set(),wardInputs=new Map(),doseInputs=new Map();
+      if(typeof initialWard==='string' && wards.includes(initialWard)) {
+        selected.add(initialWard);
+        rows.filter(row=>(row.ward || 'Unspecified ward')===initialWard).forEach(row=>selectedDoses.add(row.id));
+      }
+      function selection(){return rows.filter(row=>selectedDoses.has(row.id) && selected.has(row.ward || 'Unspecified ward'));}
+      function update() {
+        const chosen=selection();const sent=chosen.filter(row=>row.status==='sent').length;
+        summary.textContent=wards.length?chosen.length+' doses selected · '+sent+' already sent'+(sent?' · Reprint confirmation will be requested.':''):'No ready or sent doses under the current filters.';
+        print.disabled=!chosen.length;
+        for(const [ward,input] of wardInputs) {
+          const wardRows=rows.filter(row=>(row.ward || 'Unspecified ward')===ward);
+          const count=wardRows.filter(row=>selectedDoses.has(row.id)).length;
+          input.checked=count===wardRows.length;
+          input.indeterminate=count>0 && count<wardRows.length;
+        }
+        for(const row of rows) {
+          const input=doseInputs.get(row.id);
+          input.checked=selectedDoses.has(row.id);
+          input.parentElement.hidden=!selected.has(row.ward || 'Unspecified ward');
+        }
+      }
+      for(const ward of wards) {
+        const label=el('label');const input=el('input');input.type='checkbox';input.value=ward;
+        const wardRows=rows.filter(row=>(row.ward || 'Unspecified ward')===ward);
+        label.append(input,document.createTextNode(' '+ward+' · '+wardRows.length+' doses · '+wardRows.filter(row=>row.status==='sent').length+' sent'));
+        input.onchange=()=>{
+          if(input.checked){selected.add(ward);wardRows.forEach(row=>selectedDoses.add(row.id));}
+          else {selected.delete(ward);wardRows.forEach(row=>selectedDoses.delete(row.id));}
+          update();
+        };
+        wardInputs.set(ward,input);list.appendChild(label);
+      }
+      rows.sort((a,b)=>String(a.ward).localeCompare(String(b.ward),'en',{numeric:true}) || String(a.room).localeCompare(String(b.room),'en',{numeric:true}) || String(a.slot).localeCompare(String(b.slot))).forEach(row=>{
+        const label=el('label','ivw-report-dose'),input=el('input');input.type='checkbox';input.value=row.id;input.dataset.doseId=row.id;
+        label.append(input,document.createTextNode(' '+[row.ward,row.room,row.hn,row.name,row.drug?.name,C.slotTime(row.slot),row.status==='sent'?'✓ SENT · '+(row.sentBy || 'Unrecorded')+' · '+(row.sentAt?new Date(row.sentAt).toLocaleString('en-GB',{timeZone:'Asia/Bangkok'}):'time unrecorded'):'Ready to send'].filter(Boolean).join(' · ')));
+        input.onchange=()=>{input.checked?selectedDoses.add(row.id):selectedDoses.delete(row.id);update();};
+        doseInputs.set(row.id,input);preview.appendChild(label);
+      });
+      print.onclick=async()=>{
+        print.disabled=true;cancel.disabled=true;print.textContent='Preparing report…';
+        try {await printRows(selection(),'report',{selectedWards:[...selected],filterText:[...selected].join(', ')+' · '+filterText()});}
+        finally {if(dialog.isConnected)dialog.close();}
+      };
+      update();
+    } catch(error) {summary.textContent='Could not load wards: '+error.message;}
   }
 
   // ── Wiring ────────────────────────────────────────────────────────────────
@@ -840,22 +1122,38 @@
   }
 
   async function reload() {
+    if (loading) return;
+    if (saving) { await writeQueue; if (saving) return; }
+    loading = true;
+    const refreshButton = $('ivw-refresh');
+    refreshButton.disabled = true; refreshButton.textContent = 'Refreshing…';
+    const epoch = editEpoch;
     try {
-      state.rows = await loadRows();
+      const rows = await loadRows();
+      if (!Array.isArray(rows)) throw Error('Invalid queue response');
+      if (epoch !== editEpoch || saving) return;
+      if (dirty.size || editingDrawer()) {
+        // Source alerts must still arrive while someone is editing a dose.
+        // Merge only alert metadata, never the draft's order/preparation fields.
+        for (const row of state.rows) {
+          const current=rows.find(item=>item.id===row.id);
+          if(!current)continue;
+          for(const key of ['queueAlertAcknowledgements','orderAlerts','arcusCheckedAt','cancellationAcknowledgedAt','cancellationAcknowledgedBy']) {
+            if(key in current){row[key]=clone(current[key]);const baseline=committed.get(row.id);if(baseline)baseline[key]=clone(current[key]);}
+          }
+        }
+        renderAlerts();
+        return;
+      }
+      state.rows = rows;
+      rememberRows();
       setBanner('');
-    } catch (e) {
-      state.rows = [];
-      console.error('[iv-worklist] load failed', e);
-      // An empty board and an unreachable server look identical on screen.
-      // Never let a connection failure masquerade as "nothing to prepare".
-      setBanner(window.BKNData
-        ? 'ต่อ Server ไม่ได้ · Cannot reach the pharmacy server — check it is running.'
-        : 'โหลดไม่ครบ · shared-data-client.js did not load; reload the extension.');
-    }
-    announceNew(state.rows);
-    renderFilters();
-    fillDiluentList();
-    render();
+      announceNew(state.rows);
+      renderFilters(); fillDiluentList(); render();
+    } catch (error) {
+      console.error('[iv-worklist] load failed', error);
+      setBanner('Queue could not refresh; displayed data may be out of date. ' + error.message);
+    } finally { loading = false; refreshButton.disabled = false; refreshButton.textContent = '↻ Refresh'; }
   }
 
   function toggleFilters(open) {
@@ -863,6 +1161,8 @@
     $('ivw-filters').classList.toggle('is-collapsed', !state.filtersOpen);
     $('ivw-filters-toggle').setAttribute('aria-expanded', String(state.filtersOpen));
   }
+
+  window.IVQueueMonitor = { rows: () => state.rows.map(clone), refresh: reload };
 
   document.addEventListener('DOMContentLoaded', async function () {
     const controls = $('ivw-controls-panel');
@@ -888,9 +1188,10 @@
     const v = root_version();
     if (v) $('ivw-ver').textContent = v.label;
 
-    await U.init();
-    fillStaffList();
+    // Optional identity requests must not delay wiring the queue controls.
+    const userReady = U.init();
     wireUserBoxes();
+    void userReady.then(() => { fillStaffList(); wireUserBoxes(); if (!dirty.size && !editingDrawer()) render(); });
 
     $('ivw-filters-toggle').addEventListener('click', () => toggleFilters());
     toggleFilters(false);
@@ -915,14 +1216,14 @@
     $('ivw-medicine-filter').addEventListener('change', event => { state.f.drugs = event.target.value ? [event.target.value] : []; renderFilters(); render(); });
     function applyGlobalMix() {
       const value = $('ivw-global-mixed').value;
-      S.setMixTime(value ? fromLocalInput(value) : null);
+      globalMixTime = value ? fromLocalInput(value) : null;
       const selected = state.rows.find(row => row.id === state.selectedId);
       if (selected) paintSticker(selected);
     }
     $('ivw-global-mixed').addEventListener('change', applyGlobalMix);
     $('ivw-global-mixed-now').addEventListener('click', () => { $('ivw-global-mixed').value = toLocalInput(new Date().toISOString()); applyGlobalMix(); });
     $('ivw-global-mixed-clear').addEventListener('click', () => { $('ivw-global-mixed').value = ''; applyGlobalMix(); });
-    $('ivw-print-report').addEventListener('click', printSendReport);
+    $('ivw-print-report').addEventListener('click', () => void printSendReport());
     $('ivw-d-close').addEventListener('click', closeDrawer);
     $('ivw-drawer-back').addEventListener('click', closeDrawer);
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
@@ -930,7 +1231,8 @@
     tickClock();
     setInterval(tickClock, 10e3);
     // Expiry and lateness are time-derived: a board left open must age itself.
-    setInterval(render, 30e3);
+    setInterval(() => { if (!document.hidden) { void reload(); } }, 30e3);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) void reload(); });
 
     reload();
   });

@@ -8,6 +8,13 @@
   'use strict';
 
   const C = window.IVWorklistCore;
+  const D = window.IVDashboardCore;
+  let requestEpoch = 0;
+  const bangkokDay = date => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(date);
+  function timestamp(value) {
+    if (!value || !Number.isFinite(Date.parse(value))) return '—';
+    return new Date(value).toLocaleString('en-GB',{timeZone:'Asia/Bangkok',hour12:false});
+  }
 
   const state = { days: 7, rows: [] };
 
@@ -33,8 +40,8 @@
 
   async function loadRange(days) {
     const to = new Date();
-    const from = new Date(to.getTime() - days * 86400e3);
-    const q = `from=${from.toISOString().slice(0, 10)}&to=${to.toISOString().slice(0, 10)}`;
+    const from = new Date(to.getTime() - (days - 1) * 86400e3);
+    const q = `from=${bangkokDay(from)}&to=${bangkokDay(to)}`;
     const r = await api('/api/iv-worklist?' + q);
     if (!r.ok) throw new Error('range ' + r.status);
     return r.json;
@@ -96,7 +103,7 @@
 
   function renderDrugs(rows) {
     const m = new Map();
-    rows.forEach(r => {
+    rows.filter(r => r.preparedAt && !r.removedAt).forEach(r => {
       const n = r.drug && r.drug.name;
       if (!n) return;
       if (!m.has(n)) m.set(n, { n: 0, had: !!(r.drug && r.drug.had) });
@@ -146,23 +153,69 @@
          v => v + ' doses');
   }
 
+  function tableRows(id, values) {
+    const host=$(id);host.replaceChildren();
+    for(const valuesRow of values) {const tr=el('tr');for(const value of valuesRow)tr.appendChild(el('td',null,value));host.appendChild(tr);}
+    if(!values.length) {const td=el('td',null,'No records in this period');td.colSpan=10;host.appendChild(el('tr')).appendChild(td);}
+  }
+  const locationText = row => (row.ward || '—')+' / '+(row.room || '—');
+  const doseText = row => [row.hn,row.name,row.drug?.name,row.date,C.slotTime(row.slot)].filter(Boolean).join(' · ');
+  function renderDetails() {
+    tableRows('ivd-users',D.workload(state.rows).map(user=>[user.name,...D.stages.map(stage=>user[stage[0]]),user.acknowledgements]));
+    tableRows('ivd-acknowledgements',D.acknowledgements(state.rows).map(event=>[locationText(event.row),doseText(event.row),event.action,event.user,timestamp(event.ts)]));
+    tableRows('ivd-log',D.activity(state.rows).map(event=>[timestamp(event.ts),locationText(event.row),doseText(event.row),event.user || 'Unrecorded',event.action]));
+    const host=$('ivd-tracking');
+    const openWards=new Set([...host.querySelectorAll('details[open]')].map(node=>node.dataset.ward));
+    const first=!host.childNodes.length;host.replaceChildren();
+    const groups=new Map();for(const row of D.tracking(state.rows)){const ward=row.ward || 'Unspecified ward';if(!groups.has(ward))groups.set(ward,[]);groups.get(ward).push(row);}
+    for(const [ward,rows] of groups) {
+      const detail=el('details');detail.dataset.ward=ward;detail.open=first || openWards.has(ward);
+      detail.appendChild(el('summary',null,ward+' · '+rows.length+' doses'));
+      const wrap=el('div','ivd-scroll'),table=el('table','ivd-table ivd-tracking-table');
+      const header=el('tr');for(const title of ['Room','Patient / Dose','Current status',...D.stages.map(stage=>stage[0]),'Last ArcusAir check'])header.appendChild(el('th',null,title));
+      table.appendChild(el('thead')).appendChild(header);const body=el('tbody');table.appendChild(body);
+      for(const row of rows) {
+        const tr=el('tr');
+        const terminal=(row.auditLog || []).filter(event=>['Cancelled','Returned','Removed from IV queue'].includes(event.action)).at(-1);
+        const current=(row.removedAt?'Removed · ':'')+(C.LABEL[row.status]?.en || row.status)+(terminal?'\n'+timestamp(terminal.ts)+'\n'+(terminal.user || 'Unrecorded'):'');
+        const cells=[row.room || '—',doseText(row),current];
+        for(const stage of D.stages){const event=D.process(row,stage);cells.push(event.ts?timestamp(event.ts)+'\n'+event.user:'—');}
+        cells.push(timestamp(row.arcusCheckedAt));
+        for(const value of cells)tr.appendChild(el('td','ivd-stage',value));body.appendChild(tr);
+      }
+      wrap.appendChild(table);detail.appendChild(wrap);host.appendChild(detail);
+    }
+    if(!groups.size)host.appendChild(el('p',null,'No doses in this period'));
+  }
+
   function render() {
-    renderHeadline(state.rows);
-    renderHours(state.rows);
-    renderDrugs(state.rows);
-    renderWards(state.rows);
-    renderDaily(state.rows);
-    $('ivd-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+    const active = state.rows.filter(row => !row.removedAt);
+    renderHeadline(active);
+    renderHours(active);
+    renderDrugs(active);
+    renderWards(active);
+    renderDaily(active);
+    $('ivd-accepted').textContent=active.filter(row=>D.process(row,D.stages[0]).ts).length;
+    $('ivd-checked').textContent=active.filter(row=>D.process(row,D.stages[2]).ts).length;
+    $('ivd-sent').textContent=active.filter(row=>D.process(row,D.stages[3]).ts).length;
+    $('ivd-ack-count').textContent=D.acknowledgements(state.rows).filter(event=>event.kind==='acknowledgement').length;
+    $('ivd-alert-count').textContent=active.reduce((sum,row)=>sum+(row.orderAlerts || []).filter(event=>!event.acknowledgedAt).length,0);
+    renderDetails();
+    $('ivd-updated').textContent = 'Updated ' + timestamp(new Date().toISOString());
   }
 
   async function reload() {
+    const epoch=++requestEpoch;
+    $('ivd-refresh').disabled=true;$('ivd-updated').textContent='Loading…';
     try {
-      state.rows = await loadRange(state.days);
-    } catch (e) {
-      state.rows = [];
-      console.error('[iv-dashboard] load failed', e);
-    }
-    render();
+      const rows=await loadRange(state.days);
+      if(epoch!==requestEpoch)return;
+      if(!Array.isArray(rows))throw Error('Invalid dashboard response');
+      state.rows=rows;render();
+    } catch(error) {
+      if(epoch!==requestEpoch)return;
+      $('ivd-updated').textContent='Refresh failed; displayed data may be out of date. '+error.message;
+    } finally {if(epoch===requestEpoch)$('ivd-refresh').disabled=false;}
   }
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -174,6 +227,9 @@
       state.days = Number(b.dataset.days) || 7;
       reload();
     });
+    $('ivd-refresh').addEventListener('click',reload);
+    setInterval(()=>{if(!document.hidden)void reload();},30000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)void reload();});
     reload();
   });
 })();

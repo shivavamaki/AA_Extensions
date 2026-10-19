@@ -4,6 +4,15 @@
 > Serves KPI data, knowledge sharing content, pharmacy drug/staff master lists, and two ArcusAir-facing workflow trackers (HM Process, HM Process Queue).  
 > **No admin rights or `pip install` required** — uses only Python standard library.
 
+### IV and OPD data integrity
+
+- IV duplicate matching requires the normalized medicine name as well as compatible codes. Shared non-formulary codes such as `011001` do not identify a medicine on their own.
+- Explicit once-daily administration-time corrections survive later scans and direct syncs. A different source time for that corrected order is skipped for review; multi-dose schedules and new days are unaffected. Existing correction audit entries remain recognized.
+- A missing IV day starts empty. An existing queue that cannot be read or parsed aborts the operation instead of being rebuilt over workflow history. Direct IV reads/writes return an error so staff can check server storage and retry.
+- OPD additions, updates, and completion share a transaction lock. HTTP submission also holds it across duplicate checking and saving, preserving simultaneous submissions and completion updates.
+
+Regression checks (from `pharmacy_server`): `python -B -m unittest test_server_review_regressions`. These use synthetic records and temporary storage.
+
 ![Python](https://img.shields.io/badge/python-3.6%2B-blue)
 ![License](https://img.shields.io/badge/license-Internal-grey)
 
@@ -445,3 +454,12 @@ Dashboard API:
 Reload the extension to expose its new button. **Restart the Python pharmacy server to activate the new API**; the page disables saves until that API is available. No historical patient/queue records are migrated or changed.
 
 Synthetic validation: `python -m unittest discover -s pharmacy_server -p test_medication_preparation.py` and `node pharmacy_server/test_medication_preparation_browser.cjs`.
+
+
+### One server process per port (2026-10-19)
+
+On Windows the HTTP server now uses SO_EXCLUSIVEADDRUSE with address reuse disabled. A second process cannot bind the same address/port, including when the first process is an older version using SO_REUSEADDR. This prevents a new server console from appearing while requests still reach an older process.
+
+The IV capability check is available at GET /api/iv-worklist/capabilities. A healthy response is HTTP 200 and includes resolve-duplicate, reschedule, acknowledge-order-alert, and orderMonitoring. Health/ping alone does not establish that the IV update is active. Stop the existing server before starting its replacement; do not leave multiple copies running on port 8765.
+
+Regression: python -m unittest discover -s pharmacy_server -p test_server_single_instance.py. These tests bind temporary local ports and do not access production queue files.

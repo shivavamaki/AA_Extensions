@@ -57,11 +57,12 @@
   let globalMixTime = null;
   function labelRow(row) {
     if (!globalMixTime) return row;
-    const stability = Number(row.drug?.stabilityHours);
-    if (!Number.isFinite(stability) || stability <= 0) throw new Error('Missing stability rule for ' + (row.drug?.name || 'medicine'));
-    return {...row, preparedAt: globalMixTime,
-      expiresAt: new Date(Date.parse(globalMixTime) + stability * 3600000).toISOString()};
+    // Global mix time is a default for unprepared doses, never a label-only
+    // replacement for a stored preparation/expiry. The page persists it first.
+    if (!row.preparedAt) throw new Error('Save the mix time before printing');
+    return row;
   }
+
   function setMixTime(value) {
     if (value && !Number.isFinite(Date.parse(value))) throw new Error('Invalid global mix time');
     globalMixTime = value ? new Date(value).toISOString() : null;
@@ -155,7 +156,7 @@
         <td class="c">${esc(String(r.slot || '').slice(0,5))}:00</td>
         <td class="c">${r.drug.had ? '<b class="had">HAD</b>' : ''}</td>
         <td class="c">${esc(fmtDatetime(r.expiresAt))}</td>
-        <td class="sig"></td>
+        <td class="sig">${r.status === 'sent' ? 'Sent · ' + esc(r.sentBy || 'Unrecorded') + '<br>' + esc(fmtDatetime(r.sentAt)) : 'Ready to send'}</td>
       </tr>`).join('')}`).join('');
 
     const total = groups.reduce((n, g) => n + g.rows.length, 0);
@@ -176,7 +177,7 @@
     <thead><tr>
       <th>ห้อง<br>Room</th><th>HN / ชื่อ</th><th>ยา · Drug</th>
       <th>เวลา<br>Time</th><th></th><th>หมดอายุ<br>Expires</th>
-      <th>ผู้รับ · Received by</th>
+      <th>Dispatch / ผู้รับ · Received by</th>
     </tr></thead>
     <tbody>${rowsHtml}</tbody>
   </table>
@@ -221,16 +222,24 @@
 
     const d = f.contentDocument;
     d.open();
+    const fontUrl = new URL('../../assets/fonts/Sarabun-Regular.ttf', document.baseURI).href;
     d.write(`<!DOCTYPE html><html><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700;800&display=swap">
+<style>@font-face{font-family:Sarabun;src:url("${fontUrl}") format("truetype");font-weight:100 900;font-display:swap}</style>
 <style>${css}</style></head><body>${bodyHTML}</body></html>`);
     d.close();
 
     // Wait for the webfont before printing, or the first label prints in a
     // fallback face and the sticker is the wrong width.
-    const go = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (_) {} };
-    if (d.fonts && d.fonts.ready) d.fonts.ready.then(() => setTimeout(go, 60));
-    else setTimeout(go, 400);
+    let started = false;
+    const go = () => {
+      if (started) return;
+      started = true;
+      try { f.contentWindow.focus(); f.contentWindow.print(); } catch (_) {}
+    };
+    // A stalled font request must never leave the print button waiting forever.
+    const deadline = setTimeout(go, 1500);
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(() => { clearTimeout(deadline); setTimeout(go, 60); });
+    else { clearTimeout(deadline); setTimeout(go, 400); }
   }
 
   root.IVSticker = {

@@ -62,8 +62,11 @@
   function syncOverrideControls() {
     const override = window.ArcusAutoOverride;
     const enabled = !!override?.isEnabled();
-    const toggle = document.querySelector("#arcus-auto-override");
-    if (toggle) toggle.checked = enabled;
+    const mode = document.querySelector("#arcus-override-mode");
+    if (mode) {
+      mode.value = enabled ? "auto" : state.settings.waitManualOverride ? "manual" : "off";
+      mode.disabled = state.isRunning || !!override?.state.busy;
+    }
     setAutoOverrideState(enabled ? (override.state.suspended ? "paused" : "on") : "off");
     const reason = document.querySelector("#arcus-override-reason");
     if (reason) {
@@ -75,8 +78,7 @@
   }
 
   function syncManualState() {
-    const el = document.querySelector("#arcus-manual-state");
-    if (el) el.textContent = state.settings.waitManualOverride ? "on" : "off";
+    syncOverrideControls();
   }
 
   window.addEventListener("arcus-override:state", syncOverrideControls);
@@ -151,28 +153,19 @@
     const allocateBtn = document.querySelector("#arcus-btn-allocate");
     const dispenseBtn = document.querySelector("#arcus-btn-dispense");
     const stopBtn = document.querySelector("#arcus-btn-stop");
-    const waitOverride = document.querySelector("#arcus-manual-override");
-    const modeSelect = document.querySelector("#arcus-mode-select");
-    const pharmacyTypeSelect = document.querySelector("#arcus-pharmacy-type");
     const filterBoxes = document.querySelectorAll(".arcus-order-type-check");
 
     if (allocateBtn) allocateBtn.disabled = running;
     if (dispenseBtn) dispenseBtn.disabled = running;
     if (stopBtn) stopBtn.disabled = !running;
-    if (waitOverride) waitOverride.disabled = running;
     const billingCondition = document.querySelector("#arcus-require-billing");
     if (billingCondition) billingCondition.disabled = running;
     syncOverrideControls();
     syncManualState();
-    if (modeSelect) modeSelect.disabled = running;
-    if (pharmacyTypeSelect) pharmacyTypeSelect.disabled = running;
     filterBoxes.forEach((box) => (box.disabled = running));
   }
 
   function savePanelState(panel) {
-    const waitOverrideEl = document.querySelector("#arcus-manual-override");
-    const modeSelectEl = document.querySelector("#arcus-mode-select");
-    const pharmacyTypeEl = document.querySelector("#arcus-pharmacy-type");
     const minimized = panel.classList.contains("is-minimized");
     const rowFilters = readSelectedFilters(panel);
 
@@ -190,10 +183,10 @@
         width: panel.style.width || "",
         rowFilter: rowFilters.includes("all") ? "all" : rowFilters[0] || "all",
         rowFilters,
-        waitManualOverride: !!waitOverrideEl?.checked,
+        waitManualOverride: state.settings.waitManualOverride,
         requireBillingCompleted: state.settings.requireBillingCompleted,
-        automationMode: modeSelectEl?.value || state.settings.automationMode || "auto",
-        pharmacyType: pharmacyTypeEl?.value || state.settings.pharmacyType || "auto",
+        automationMode: "auto",
+        pharmacyType: "auto",
       },
       });
     } catch (_) {
@@ -202,32 +195,46 @@
   }
 
   function updateLocationLabel(panel) {
-    const label = panel.querySelector("#arcus-location-detected");
-    if (!label) return;
     const detected = detectPharmacyType();
-    label.textContent = detected ? `detected: ${detected}` : "not detected";
+    const label = panel.querySelector("#arcus-location-detected");
+    const text = window.ArcusShared.getSelectedStoreLabel() || (detected === "outpatient" ? "Outpatient" : detected === "inpatient" ? "Inpatient" : "Not detected");
+    if (label && label.textContent !== text) label.textContent = text;
+    const conditions = panel.querySelector("#arcus-row-conditions");
+    if (conditions) conditions.hidden = detected !== "outpatient";
+    const type = getEffectivePharmacyType();
+    if (panel.dataset.pharmacyType !== type && !state.isRunning) {
+      panel.dataset.pharmacyType = type;
+      renderOrderTypeSection(panel, state.settings.rowFilters);
+    }
   }
+
+  // Headings can appear after the workbench or change without recreating it.
+  let locationUpdatePending = false;
+  new MutationObserver(() => {
+    if (locationUpdatePending) return;
+    locationUpdatePending = true;
+    setTimeout(() => {
+      locationUpdatePending = false;
+      const panel = document.querySelector("#arcus-auto-panel");
+      if (panel) updateLocationLabel(panel);
+    }, 100);
+  }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["aria-label"] });
 
   function restorePanelState(panel) {
     try {
       window.ArcusTabSettings?.get(PANEL_STORAGE_KEY, (data) => {
       const saved = data?.[PANEL_STORAGE_KEY];
+      state.settings.automationMode = "auto";
       state.settings.requireBillingCompleted = saved?.requireBillingCompleted !== false;
       const billing = panel.querySelector("#arcus-require-billing");
       if (billing) billing.checked = state.settings.requireBillingCompleted;
-      const waitOverrideEl = panel.querySelector("#arcus-manual-override");
-      const modeSelectEl = panel.querySelector("#arcus-mode-select");
-      const pharmacyTypeEl = panel.querySelector("#arcus-pharmacy-type");
 
       updateLocationLabel(panel);
 
       if (!saved) {
-        if (pharmacyTypeEl) pharmacyTypeEl.value = state.settings.pharmacyType || "auto";
         renderOrderTypeSection(panel, state.settings.rowFilters || [state.settings.rowFilter || "all"]);
         state.settings.waitManualOverride = true;
-        if (waitOverrideEl) waitOverrideEl.checked = true;
         syncManualState();
-        if (modeSelectEl) modeSelectEl.value = state.settings.automationMode || "auto";
         return;
       }
 
@@ -238,12 +245,9 @@
       // Use the current compact width instead of stale saved widths.
 
       state.settings.waitManualOverride = saved.waitManualOverride !== false;
-      if (saved.automationMode) state.settings.automationMode = saved.automationMode;
-      if (saved.pharmacyType) state.settings.pharmacyType = saved.pharmacyType;
-      if (waitOverrideEl) waitOverrideEl.checked = state.settings.waitManualOverride;
+      state.settings.automationMode = "auto";
+      state.settings.pharmacyType = "auto";
       syncManualState();
-      if (modeSelectEl) modeSelectEl.value = state.settings.automationMode || "auto";
-      if (pharmacyTypeEl) pharmacyTypeEl.value = state.settings.pharmacyType || "auto";
 
       renderOrderTypeSection(panel, normalizeSelectedFilters(saved.rowFilters || saved.rowFilter || "all"));
 
@@ -376,16 +380,13 @@
 
     const minimizeBtn = panel.querySelector("#arcus-btn-minimize");
     const closeBtn = panel.querySelector("#arcus-btn-close");
-    const waitOverride = panel.querySelector("#arcus-manual-override");
-    const modeSelect = panel.querySelector("#arcus-mode-select");
-    const pharmacyTypeSelect = panel.querySelector("#arcus-pharmacy-type");
     const turboToggle = panel.querySelector("#arcus-turbo");
-    const overrideToggle = panel.querySelector("#arcus-auto-override");
+    const overrideMode = panel.querySelector("#arcus-override-mode");
 
-    if (overrideToggle) {
+    if (overrideMode) {
       const AutoOverride = window.ArcusAutoOverride;
       const live = AutoOverride?.isEnabled?.() || false;
-      overrideToggle.checked = live;
+      syncOverrideControls();
       const reasonInput = panel.querySelector("#arcus-override-reason");
       if (reasonInput) {
         setReasonValue(reasonInput, AutoOverride?.state.reason || "Medically needed");
@@ -401,28 +402,22 @@
       }
       setAutoOverrideState(live ? "on" : "off");
 
-      overrideToggle.addEventListener("change", () => {
-        if (!AutoOverride) {
-          overrideToggle.checked = false;
-          setAutoOverrideState("unavailable", "auto-override module not loaded");
+      overrideMode.addEventListener("change", () => {
+        if (!AutoOverride || state.isRunning || AutoOverride.state.busy) {
+          syncOverrideControls();
           return;
         }
-
-        // This dismisses clinical alerts without a pharmacist reading them, so
-        // it is confirmed every time it is switched on.
-        if (overrideToggle.checked) {
+        const requested = overrideMode.value;
+        if (requested === "auto" && !AutoOverride.isEnabled()) {
           const accepted = window.confirm(
             "Use \"" + AutoOverride.state.reason + "\" and save override dialogs automatically?\nAllergy alerts still require manual review."
           );
-          if (!accepted) {
-            overrideToggle.checked = false;
-            setAutoOverrideState("off");
-            return;
-          }
+          if (!accepted) { syncOverrideControls(); return; }
         }
-
-        AutoOverride.setEnabled(overrideToggle.checked);
-        setAutoOverrideState(overrideToggle.checked ? "on" : "off");
+        if (requested !== "auto") state.settings.waitManualOverride = requested === "manual";
+        AutoOverride.setEnabled(requested === "auto");
+        savePanelState(panel);
+        syncOverrideControls();
       });
     }
 
@@ -536,38 +531,6 @@
       savePanelState(panel);
     });
 
-    waitOverride?.addEventListener("change", () => {
-      state.settings.waitManualOverride = waitOverride.checked;
-      syncManualState();
-      pushLog("info", `Manual override wait `, "Settings");
-      savePanelState(panel);
-    });
-
-    modeSelect?.addEventListener("change", () => {
-      state.settings.automationMode = modeSelect.value || "auto";
-      const label = state.settings.automationMode === "auto"
-        ? "Auto mode: refresh search and process by status"
-        : "Semi-auto mode: selected order type only";
-      setStep("Mode changed", label);
-      pushLog("info", label, "Settings");
-      savePanelState(panel);
-    });
-
-    pharmacyTypeSelect?.addEventListener("change", () => {
-      state.settings.pharmacyType = pharmacyTypeSelect.value || "auto";
-      updateLocationLabel(panel);
-      renderOrderTypeSection(panel, state.settings.rowFilters);
-      const type = pharmacyTypeSelect.value;
-      const label = type === "outpatient"
-        ? "Outpatient: order O* or E*"
-        : type === "inpatient"
-          ? "Inpatient: order I*"
-          : `Auto-detect: ${detectPharmacyType() || "not detected"} (order ${detectPharmacyType() === "outpatient" ? "O* or E*" : "I*"})`;
-      setStep("Location changed", label);
-      pushLog("info", `Location set to ${type}`, "Settings");
-      savePanelState(panel);
-    });
-
     window.addEventListener("resize", () => {
       if (panel.classList.contains("arcus-menu-panel")) return;
       const rect = panel.getBoundingClientRect();
@@ -601,24 +564,9 @@
 
       <div id="arcus-auto-body" class="arcus-panel-body compact-body">
         <div class="arcus-settings-grid">
-        <div class="field-group compact-field">
-          <label class="section-title" for="arcus-mode-select">Mode</label>
-          <select id="arcus-mode-select" class="select compact-select">
-            <option value="auto">Auto refresh</option>
-            <option value="semi">Selected orders</option>
-          </select>
-        </div>
-
-        <div class="field-group compact-field">
-          <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-            <span>Location</span>
-            <span id="arcus-location-detected" style="font-size:10px;color:#607d8b;font-weight:500;text-transform:none;letter-spacing:0;"></span>
-          </div>
-          <select id="arcus-pharmacy-type" class="select compact-select">
-            <option value="auto">Auto</option>
-            <option value="inpatient">Inpatient</option>
-            <option value="outpatient">Outpatient</option>
-          </select>
+        <div class="field-group compact-field arcus-location-field">
+          <div class="section-title">Location</div>
+          <div id="arcus-location-detected" class="compact-select" role="status">Not detected</div>
         </div>
 
         </div>
@@ -632,26 +580,22 @@
           </div>
         </div>
 
+        <div id="arcus-row-conditions" hidden>
         <div class="section-title">Conditions</div>
         <label class="checkbox-line compact-check" title="Skip rows without the Billing Completed icon before Allocate or Dispense.">
           <input id="arcus-require-billing" type="checkbox" checked />
           <span>Billing completed</span>
         </label>
+        </div>
 
-        <label class="checkbox-line compact-check" title="Wait for manual override when Auto override is off. Auto override takes priority when enabled.">
-          <input id="arcus-manual-override" type="checkbox" checked />
-          <span>Wait manual override</span><span id="arcus-manual-state" class="arcus-turbo-state">on</span>
-        </label>
-
-        <label class="checkbox-line compact-check" title="Uses Chrome DevTools Protocol for trusted clicks and network-idle waits. Chrome shows a debugging banner while active.">
-          <input id="arcus-turbo" type="checkbox" />
-          <span>Turbo mode <span id="arcus-turbo-state" class="arcus-turbo-state">off</span></span>
-        </label>
-
-        <label class="checkbox-line compact-check" title="Selects the pharmacy override reason and saves the alert dialog automatically. Drug allergy alerts are never handled automatically - the run pauses for a pharmacist.">
-          <input id="arcus-auto-override" type="checkbox" />
-          <span>Auto override <span id="arcus-auto-override-state" class="arcus-turbo-state">off</span></span>
-        </label>
+        <div class="field-group compact-field">
+          <label class="section-title" for="arcus-override-mode">Override <span id="arcus-auto-override-state" class="arcus-turbo-state">off</span></label>
+          <select id="arcus-override-mode" class="select compact-select" title="Manual waits for review; Automatic saves the selected reason. Allergy alerts require manual review. No wait leaves overrides for review without waiting.">
+            <option value="manual">Manual</option>
+            <option value="auto">Automatic</option>
+            <option value="off">No wait</option>
+          </select>
+        </div>
 
         <div id="arcus-override-reason-row" class="arcus-reason-row">
         <label class="field-label" for="arcus-override-reason">Reason</label>
@@ -679,6 +623,10 @@
         </div>
 
         <details class="arcus-tools"><summary>Tools</summary>
+        <label class="checkbox-line compact-check" title="Uses Chrome DevTools Protocol for trusted clicks and network-idle waits. Chrome shows a debugging banner while active.">
+          <input id="arcus-turbo" type="checkbox" />
+          <span>Turbo mode <span id="arcus-turbo-state" class="arcus-turbo-state">off</span></span>
+        </label>
         <div class="btn-row compact-buttons">
           <button id="arcus-btn-record" class="btn" title="Record what you click, so automation steps can be built from real selectors and timings instead of guesses. Patient identifiers are redacted.">Record</button>
           <button id="arcus-btn-export-rec" class="btn" title="Copy the recording to the clipboard as JSON">Export</button>

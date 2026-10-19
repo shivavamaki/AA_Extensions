@@ -103,3 +103,21 @@ Regression coverage includes a saved override requiring final Allocate and an un
 ## Billing completed row condition (2026-10-19)
 
 Conditions > Billing completed is enabled by default and saved per tab. Allocate and Dispense, in Auto refresh and Selected orders modes, require an md-icon with aria-label="Billing Completed" and class icon-allocate-bill inside the candidate row. aria-hidden="true" is normal for this decorative icon and does not disqualify it. Missing icons skip the row; skipped rows do not increment Done/OK/Fail. Auto refresh keeps searching if no eligible rows exist. Turn the condition off to restore unrestricted billing eligibility. Controls are locked during runs. When this condition is enabled, snapshot matching requires exact text rather than falling back to a potentially different row index.
+
+## Combined Override control (2026-10-19)
+
+The panel now uses one Override selector: Manual (wait for pharmacist review), Automatic (save the configured reason, with allergy exclusions), or No wait (automatic handling disabled and no manual wait). No wait preserves the previous both-off setting; it does not bypass protected dialogs. Existing per-tab automatic-enable and manual-wait preferences restore the corresponding selection. Entering Automatic still requests confirmation; cancellation restores the prior selection. The selector and reason are locked during a run or active override handling. Turbo is now inside the collapsed Tools section alongside Record/Export and retains its existing connection behavior.
+
+## Automatic location and outpatient billing (2026-10-19)
+
+Location is now a read-only detected value (Inpatient, Outpatient, or Not detected). Old manual location preferences no longer override detection. Page heading/route detection drives order types and order-number matching; late heading rendering and location changes refresh the panel automatically. The existing inpatient fallback remains for undetected pages while the display explicitly says Not detected.
+
+Billing completed is shown and enforced only for detected outpatient workflows. Inpatient rows bypass the billing icon requirement. The per-tab billing preference is retained while hidden and restored on returning to outpatient.
+
+## Selected Store location label (2026-10-19)
+
+Location displays the full selected store code/name from md-select#storeid, preferring md-select-value .md-text and falling back to its Store: aria-label. The selected store also takes priority for inpatient/outpatient classification; heading and URL detection remain fallbacks. Selected text and aria-label changes update the display and outpatient billing visibility. Removed the legacy display:none rule and placed Location across the panel width with wrapping.
+
+## Auto refresh only (2026-10-19)
+
+Removed the Mode selector and the selected-orders runner. Allocate and Dispense always use Auto refresh, ignoring old saved semi mode. Existing status, location, order-type, billing, and override gates remain. Auto refresh continues searching until Stop, a terminal error, or the existing 500-loop limit. Synthetic allocation scenarios now run through the real auto-refresh entry point and stop after their fixture order.

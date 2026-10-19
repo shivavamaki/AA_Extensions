@@ -56,7 +56,9 @@
       if (root.BKNData && root.BKNData.serverFetch) {
         const r = await root.BKNData.serverFetch('/api/auth/me');
         if (r && r.ok && r.json) return r.json.name || r.json.username || '';
+        return ''; // A missing session is normal; never retry against the extension origin.
       }
+      if (!/^https?:$/.test(root.location?.protocol || '')) return '';
       const r = await fetch('/api/auth/me');
       if (r.ok) { const j = await r.json(); return j.name || j.username || ''; }
     } catch (_) {}
@@ -68,18 +70,21 @@
       const r = root.BKNData && root.BKNData.serverFetch
         ? await root.BKNData.serverFetch('/api/iv-staff')
         : await fetch('/api/iv-staff');
-      const j = r.json !== undefined ? r.json : await r.json();
+      const j = typeof r.json === 'function' ? await r.json() : r.json;
       if (Array.isArray(j) && j.length) return j;
     } catch (_) {}
     return root.IV_STAFF_FALLBACK || [];
   }
 
   async function init() {
-    state.staff = await loadStaff();
-    state.detected = detectFromArcus() || await detectFromPortal();
+    state.preparedBy = lsGet(LS_PREP);
+    state.checkedBy = lsGet(LS_CHECK);
+    const [staff, detected] = await Promise.all([loadStaff(), detectFromArcus() || detectFromPortal()]);
+    state.staff = staff;
+    state.detected = detected;
     // A remembered choice always wins over detection — the person chose it.
-    state.preparedBy = lsGet(LS_PREP) || state.detected || '';
-    state.checkedBy  = lsGet(LS_CHECK) || '';
+    state.preparedBy = state.preparedBy || lsGet(LS_PREP) || state.detected || '';
+    state.checkedBy  = state.checkedBy || lsGet(LS_CHECK) || '';
     return state;
   }
 

@@ -229,7 +229,19 @@
 
   async function api(path, opts) {
     if (window.BKNData && window.BKNData.serverFetch) {
-      return window.BKNData.serverFetch(path, opts);
+      let action;
+      try { action = JSON.parse(opts?.body || '{}').action; } catch (_) {}
+      if (['resolve-duplicate','reschedule','acknowledge-order-alert'].includes(action)) {
+        const capabilities=await window.BKNData.serverFetch('/api/iv-worklist/capabilities');
+        if (!capabilities.ok || !capabilities.json?.actions?.includes(action)) {
+          return {ok:false,status:426,json:{error:'The running pharmacy server has not loaded this IV update. Restart the Python pharmacy server, then reload this page. No dose was changed.'}};
+        }
+      }
+      const response=await window.BKNData.serverFetch(path, opts);
+      if(action && response.json?.error==='Unknown status') {
+        return {...response,json:{error:'The running pharmacy server does not support this IV action. Restart the Python pharmacy server, then reload this page. No dose was changed.'}};
+      }
+      return response;
     }
     return { ok: false, status: 0, error: 'Extension connection unavailable. Reload the extension, then refresh this ArcusAir tab.' };
   }
@@ -254,9 +266,9 @@
     if (!Array.isArray(r.json)) throw new Error('Unexpected IV worklist response');
     const key = drug.toLowerCase();
     return r.json.find(row =>
-      row.hn === pt.hn &&
-      row.slot === slot &&
-      key.indexOf(String((row.drug || {}).name || '').toLowerCase()) !== -1) || null;
+      row.hn === pt.hn && row.visitNo === pt.visitNo &&
+      String(row.slot || '').slice(0,5) === String(slot || '').slice(0,5) &&
+      String((row.drug || {}).name || '').trim().toLowerCase() === key.trim()) || null;
   }
 
   async function addCase(payload) {
@@ -301,6 +313,7 @@
         ? 'อ่าน HN ไม่ได้ · Found the banner but could not read the HN — please report this'
         : 'ไม่พบแถบข้อมูลผู้ป่วย · No patient banner on this page', 'err');
     }
+    if (!pt.visitNo) return toast('Admission number is missing — reopen the patient before adding an IV dose', 'err');
     if (!ord.drug) return toast('ไม่พบชื่อยา · No drug name in the dialog', 'err');
     if (!slot)   return toast('ไม่พบเวลาให้ยา · No administration time set', 'err');
 
@@ -322,6 +335,20 @@
     try {
       const dup = await findExisting(pt, ord.drug, slot);
       if (dup) {
+        const normalize = value => String(value || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        const changes = [
+          ['Dose', dup.drug?.dose, ord.dose],
+          ['Frequency', dup.drug?.freq, ord.freq],
+          ['Route', dup.drug?.route, ord.route],
+        ].filter(([, queued, current]) => normalize(queued) !== normalize(current));
+        if (changes.length) {
+          const message = 'IV order details changed. Review the existing dose in IV Queue before preparing or sending.\n' +
+            changes.map(([label, queued, current]) => `${label}: queued ${queued || 'not recorded'} → eMAR ${current || 'not recorded'}`).join('\n') +
+            '\nNo dose was added or updated. Existing preparation details were preserved.';
+          alert(message);
+          toast('Order changed — review the existing IV Queue dose. No update was made.', 'err');
+          return;
+        }
         if (pt.room && (dup.room !== pt.room || (pt.ward && dup.ward !== pt.ward))) {
           const updated = await addCase({...dup, room: pt.room, ward: pt.ward || dup.ward});
           if (!updated.ok) throw new Error(updated.error || updated.json?.error || 'Could not update room');
@@ -360,7 +387,16 @@
       });
 
       if (res.ok) toast(`เพิ่มลงคิว IV แล้ว · Added: ${ord.drug} ${slot}`, 'ok');
-      else throw new Error(res.error || res.json?.error || 'Server returned HTTP ' + res.status);
+      else if (res.status === 409 && res.json?.conflicts?.length === 1 && res.json.conflicts[0].existingIds.length === 1) {
+        const conflict=res.json.conflicts[0];
+        if (!confirm('This daily dose is already queued at '+conflict.existingSlot+'. Update that existing dose to '+slot+' instead? Existing preparation details will be kept.')) return;
+        const user=String(document.querySelector('.headUserDetBtn span.ng-binding')?.textContent||'').trim();
+        if(!user)throw Error('Could not identify your staff name. Resolve the time in IV Queue Controls.');
+        const saved=await api('/api/iv-worklist/'+encodeURIComponent(conflict.existingIds[0]),{
+          method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'reschedule',slot,expectedSlot:conflict.existingSlot,user,date:todayStr()})});
+        if(!saved.ok)throw Error(saved.json?.error||'Could not update existing dose');
+        toast('Updated existing dose to '+slot+' — no extra dose added','ok');
+      } else throw new Error(res.error || res.json?.error || 'Server returned HTTP ' + res.status);
     } catch (e) {
       console.log(LOG, 'add failed', e);
       const reason = /context invalidated|receiving end|message port|connection unavailable/i.test(String(e.message))

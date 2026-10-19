@@ -2,6 +2,7 @@
   'use strict';
 
   const $ = id => document.getElementById(id);
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // ── Stage definitions ──────────────────────────────────────────
   const STAGES = [
@@ -363,6 +364,7 @@
 
     document.querySelectorAll('.stage-tab').forEach(button => {
       button.classList.toggle('active', button.dataset.stage === id);
+      button.setAttribute('aria-pressed', String(button.dataset.stage === id));
     });
 
     const stage = getStage();
@@ -385,6 +387,7 @@
   function tickRotate(now) {
     const fill = $('autoRotateFill');
     if (!fill) return;
+    if (motionPreference.matches) { fill.style.width = '0%'; return; }
 
     if (now < state.pauseUntil) {
       const pauseStarted = state.pauseUntil - PAUSE_MS;
@@ -491,6 +494,8 @@
       }
 
       setText('miniScene', `Server offline: ${error.message || error}`);
+      $('miniScene')?.classList.add('is-error');
+      setText('lastUpdated', 'Connection lost. Displayed values may be out of date. Retrying…');
     } finally {
       window.setTimeout(poll, 4000);
     }
@@ -499,6 +504,7 @@
   function renderStatus(data) {
     const ok = Boolean(data.ok);
     const recent = data.recent || [];
+    setText('lastUpdated', 'Updated ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit'}));
 
     setText('serverUrl', data.url || location.origin);
     setText('uptime', fmtUp(data.uptimeSec));
@@ -556,10 +562,11 @@
     drawSparkline();
     renderRequests(recent);
 
-    if (ok && state.mood === 'smile') {
-      setText('miniScene', 'Running smoothly! Keep going!');
+    $('miniScene')?.classList.toggle('is-error', !ok);
+    if (ok) {
+      setText('miniScene', 'Server is responding. Services and activity update automatically.');
     } else if (!ok) {
-      setText('miniScene', 'Server degraded — check Endpoint Health!');
+      setText('miniScene', 'Some services need attention. Check Service health for details.');
     }
   }
 
@@ -639,11 +646,11 @@
 
     const header = `
       <div class="request-head">
-        <span>TIME</span>
-        <span>METHOD</span>
-        <span>PATH</span>
-        <span>STATUS</span>
-        <span class="rsize">SIZE</span>
+        <span>Time</span>
+        <span>Method</span>
+        <span>Path</span>
+        <span>Status</span>
+        <span class="rsize">Size</span>
       </div>
     `;
 
@@ -660,8 +667,8 @@
         </div>
       `;
     }).join('') || `
-      <div class="request-row">
-        <span>No requests yet</span>
+      <div class="request-empty">
+        <span>${state.filter === 'errors' ? 'No errors in recent requests.' : 'No requests yet. New activity will appear here.'}</span>
       </div>
     `;
 
@@ -866,7 +873,7 @@
     }
 
     _drawMaprang(context, width, height, now) {
-      const speed = 0.0025 + state.pulse * 0.0003;
+      const speed = motionPreference.matches ? 0 : 0.0025 + state.pulse * 0.0003;
       this.charX += speed * this.charDir;
 
       if (this.charX > 0.87 || this.charX < 0.13) {
@@ -880,6 +887,7 @@
       if (state.mood === 'jump') frameName = 'jump';
       else if (state.mood === 'wave') frameName = 'wave';
       else if (state.mood === 'happy') frameName = 'happy';
+      if (motionPreference.matches) frameName = 'idle';
 
       const source = sheetPixels.frames[frameName];
       if (!source) return;
@@ -897,6 +905,7 @@
         extraY = Math.sin(now / 500) * height * 0.012;
       }
 
+      if (motionPreference.matches) extraY = 0;
       const drawX = this.charX * width;
       const drawY = groundY + extraY;
 
@@ -983,6 +992,7 @@
 
       document.querySelectorAll('.filter-btn').forEach(filterButton => {
         filterButton.classList.toggle('active', filterButton === button);
+        filterButton.setAttribute('aria-pressed', String(filterButton === button));
       });
 
       if (state.status) {
@@ -1026,6 +1036,7 @@
 
   // ── Boot ───────────────────────────────────────────────────────
   function boot() {
+    document.querySelectorAll('.filter-btn').forEach(button => button.setAttribute('aria-pressed', String(button.classList.contains('active'))));
     const stageElement = $('pixiStage');
     if (!stageElement) {
       console.error('[Dashboard] Cannot start: #pixiStage was not found.');

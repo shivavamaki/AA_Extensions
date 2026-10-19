@@ -310,7 +310,7 @@
   }
 
   function meetsRowConditions(row) {
-    return !state.settings.requireBillingCompleted || !!row?.querySelector(
+    return getEffectivePharmacyType() !== "outpatient" || !state.settings.requireBillingCompleted || !!row?.querySelector(
       'md-icon[aria-label="Billing Completed"].icon-allocate-bill'
     );
   }
@@ -418,7 +418,7 @@
     const targetText = snapshot.text || "";
     const exact = rows.find((row) => getRowKeyFromText(textOf(row)) === targetText);
     if (exact) return exact;
-    if (state.settings.requireBillingCompleted) return null;
+    if (getEffectivePharmacyType() === "outpatient" && state.settings.requireBillingCompleted) return null;
 
     const contains = rows.find((row) => {
       const txt = textOf(row);
@@ -1080,7 +1080,21 @@
     return "unknown";
   }
 
+  function getSelectedStoreLabel() {
+    const store = document.querySelector('md-select#storeid[ng-model="vm.storeid"]')
+      || document.querySelector('md-select#storeid');
+    if (!store) return "";
+    const selected = store.querySelector("md-select-value .md-text")
+      || store.querySelector("md-select-value .ng-binding");
+    const text = String(selected?.textContent || "").replace(/\s+/g, " ").trim();
+    if (text) return text;
+    return String(store.getAttribute("aria-label") || "").replace(/^Store:\s*/i, "").trim();
+  }
+
   function detectPharmacyType() {
+    const store = getSelectedStoreLabel().toUpperCase();
+    if (store.includes("OUTPATIENT") || store.includes("PHARMACY FLOOR 2")) return "outpatient";
+    if (store.includes("INPATIENT")) return "inpatient";
     const selectors = [
       "body > div.full-height.ng-scope.layout-row > div > md-toolbar > div > div",
       "md-toolbar .font-size-14-imp.ng-binding",
@@ -1108,8 +1122,6 @@
   }
 
   function getEffectivePharmacyType() {
-    const override = state.settings.pharmacyType;
-    if (override && override !== "auto") return override;
     return detectPharmacyType() || "inpatient";
   }
 
@@ -1183,6 +1195,7 @@
     PHARMACY_TYPE_KEY,
     OPD_ORDER_FILTERS,
     detectPharmacyType,
+    getSelectedStoreLabel,
     getEffectivePharmacyType,
     isValidOrderNo,
     getOpdRowTypeFromEl,

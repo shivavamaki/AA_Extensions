@@ -31,6 +31,10 @@ A 📊 timeline page showing a patient's drug and ADR history across an admissio
 
 Custom events and manual meds auto-save (debounced ~600ms) via `BKNData.saveAdrTimeline` → **`PUT /api/patients/{puid}/adr-timeline`**, reloaded on next open.
 
+The loader restores the `adrEvents` array, with legacy `adrEvent` migration retained. Opening a timeline does not write it back. Reused tabs listen for subsequent patient payloads and ignore an initial storage response if a newer message has arrived. Pending edits are captured with their patient identity and saved in order, including when switching patients.
+
+The page loads the shared data client, including its default/configured server handling. A refused or failed save displays a persistent error above the timeline; retry the edit after connectivity is restored before closing the page.
+
 See [`../../shared/README.md`](../../shared/README.md) for `BKNData`.
 
 ## Gotchas

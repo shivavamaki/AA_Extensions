@@ -142,6 +142,7 @@ import threading
 import random
 import unicodedata
 import math
+from functools import wraps
 from datetime import datetime, timezone, timedelta
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
@@ -1022,6 +1023,18 @@ def _load_opd_queue_day(date_str):
             pass
     return []
 
+_OPD_QUEUE_LOCK = threading.RLock()
+
+
+def _opd_queue_transaction(function):
+    @wraps(function)
+    def locked(*args, **kwargs):
+        with _OPD_QUEUE_LOCK:
+            return function(*args, **kwargs)
+    return locked
+
+
+@_opd_queue_transaction
 def add_opd_queue_case(case):
     """Append a case to today's OPD queue file (atomic). Returns the stored case
     (with id/createdAt/status filled). Also appends a log line."""
@@ -1070,6 +1083,7 @@ def find_opd_queue_for_visit(hn, visit_id='', patientvisituid=''):
             match = c   # keep the last (newest, since appended in order)
     return (match, today) if match else (None, None)
 
+@_opd_queue_transaction
 def update_opd_queue_case(case_id, body):
     """Overwrite an existing queued case's meds/note/etc (re-send). Keeps id,
     createdAt, status; bumps resentAt. Returns the updated case or None."""
@@ -1094,6 +1108,7 @@ def update_opd_queue_case(case_id, body):
             return c
     return None
 
+@_opd_queue_transaction
 def complete_opd_queue_case(case_id, user=''):
     """Mark a queued case 'completed' (idempotent). Searches today then recent
     days. Returns the updated case, or None if not found."""
@@ -3800,6 +3815,14 @@ class _QuietHTTPServer(ThreadingHTTPServer):
     """ThreadingHTTPServer that doesn't print a traceback when a client closes
     the connection mid-response (common with the dashboard poller / browsers)."""
     daemon_threads = True
+    # Windows SO_REUSEADDR permits two HTTP servers to bind the same port,
+    # routing requests to an older process even after another copy starts.
+    allow_reuse_address = os.name != 'nt'
+
+    def server_bind(self):
+        if os.name == 'nt':
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        return super().server_bind()
 
     def handle_error(self, request, client_address):
         exc = sys.exc_info()[1]
@@ -3809,6 +3832,16 @@ class _QuietHTTPServer(ThreadingHTTPServer):
 
 
 # ── HTTP handler ───────────────────────────────────────────────
+def _iv_queue_read_errors(function):
+    @wraps(function)
+    def handle(self, *args, **kwargs):
+        try:
+            return function(self, *args, **kwargs)
+        except iv_worklist.QueueReadError:
+            self.send_json(503, {'error': 'IV queue could not be read. Existing data was not changed; check server storage and retry.'})
+    return handle
+
+
 class Handler(BaseHTTPRequestHandler):
 
     def handle_one_request(self):
@@ -4326,6 +4359,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(503, {'error': 'Preparation log storage unavailable; retry the same scan'})
         return True
 
+    @_iv_queue_read_errors
     def do_GET(self):
         if self._serve_iv_presets(): return
         if self._handle_medication_preparation(): return
@@ -4454,6 +4488,12 @@ class Handler(BaseHTTPRequestHandler):
         # ── API ────────────────────────────────────────────────
         if clean in ('/api/health', '/api/server-status'):
             self.send_json(200, {**dashboard_status(), 'serverVersion': SERVER_VERSION, 'extensionVersion': _ext_manifest_version()})
+            return
+
+        if clean == '/api/iv-worklist/capabilities':
+            self.send_json(200, {'version': 1, 'actions': ['reschedule', 'resolve-duplicate',
+                'acknowledge-order-alert', 'acknowledge-queue-notice', 'acknowledge-cancellation', 'remove'],
+                'orderMonitoring': True, 'expiryValidation': True})
             return
 
         # ArcusAir upstream call monitoring (counts, latency, error rate).
@@ -4692,6 +4732,7 @@ class Handler(BaseHTTPRequestHandler):
             shutil.copyfileobj(f, self.wfile)
 
     # PUT — full day doc OR single section OR rx collection OR user
+    @_iv_queue_read_errors
     def do_PUT(self):
         if self._handle_report_session(): return
         rtype, key, extra = self.parse_route()
@@ -5030,12 +5071,24 @@ class Handler(BaseHTTPRequestHandler):
             if body.get('action') == 'remove':
                 row, err = iv_worklist.remove_from_queue(
                     IV_WORKLIST_DIR.parent, key, body.get('user'), _atomic_write_json, date)
+            elif body.get('action') == 'reschedule':
+                row, err = iv_worklist.reschedule_dose(IV_WORKLIST_DIR.parent, key, body.get('slot'), body.get('expectedSlot'), body.get('user'), _atomic_write_json, date)
+            elif body.get('action') == 'resolve-duplicate':
+                row, err = iv_worklist.reconcile_duplicate(IV_WORKLIST_DIR.parent, key, body.get('duplicateId'), body.get('user'), _atomic_write_json, date)
+            elif body.get('action') == 'acknowledge-queue-notice':
+                row, err = iv_worklist.acknowledge_queue_notice(IV_WORKLIST_DIR.parent, key,
+                    body.get('noticeKey'), body.get('label'), body.get('user'), _atomic_write_json, body.get('date'))
+            elif body.get('action') == 'acknowledge-order-alert':
+                row, err = iv_worklist.acknowledge_order_alert(
+                    IV_WORKLIST_DIR.parent, key, body.get('alertId'), body.get('user'), _atomic_write_json, date)
             elif body.get('action') == 'acknowledge-cancellation':
                 row, err = iv_worklist.acknowledge_cancellation(
                     IV_WORKLIST_DIR.parent, key, body.get('user'), _atomic_write_json, date)
+            elif body.get('action'):
+                self.send_json(400, {'error': 'Unsupported IV action: ' + str(body['action'])}); return
             elif body.get('fields'):
                 row, err = iv_worklist.patch_fields(
-                    IV_WORKLIST_DIR.parent, key, body['fields'], _atomic_write_json, date)
+                    IV_WORKLIST_DIR.parent, key, body['fields'], _atomic_write_json, date, actor=body.get('user'))
             else:
                 to = (body.get('status') or '').strip()
                 if to not in iv_worklist.FLOW + iv_worklist.TERMINAL:
@@ -5125,6 +5178,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(404, {'error': 'Not found'})
 
     # POST — login / logout / create user / append med error
+    @_iv_queue_read_errors
     def do_POST(self):
         if self._handle_medication_preparation(): return
         if self._handle_report_session(): return
@@ -5219,28 +5273,29 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(400, {'error': 'hn is required'}); return
             if not isinstance(meds, list) or not meds:
                 self.send_json(400, {'error': 'meds (non-empty list) is required'}); return
-            # Duplicate guard: same visit already sent today?
-            existing, _day = find_opd_queue_for_visit(
-                hn, body.get('visitId'), body.get('patientvisituid'))
-            force = bool(body.get('force'))
-            if existing and not force:
-                self.send_json(409, {
-                    'error': 'duplicate',
-                    'completed': existing.get('status') == 'completed',
-                    'existing': existing,
-                }); return
-            if existing and force:
-                if existing.get('status') == 'completed':
-                    # Already dispensed — a re-send must not silently reopen it;
-                    # the client is told to contact the dispensing zone. But if the
-                    # pharmacist still forces, add a NEW case so nothing is lost.
-                    stored = add_opd_queue_case(body)
-                    self.send_json(201, {'ok': True, 'case': stored, 'note': 'was-completed'}); return
-                updated = update_opd_queue_case(existing.get('id'), body)
-                if updated:
-                    self.send_json(200, {'ok': True, 'case': updated, 'updated': True}); return
-            stored = add_opd_queue_case(body)
-            self.send_json(201, {'ok': True, 'case': stored}); return
+            with _OPD_QUEUE_LOCK:
+                # Duplicate guard: same visit already sent today?
+                existing, _day = find_opd_queue_for_visit(
+                    hn, body.get('visitId'), body.get('patientvisituid'))
+                force = bool(body.get('force'))
+                if existing and not force:
+                    self.send_json(409, {
+                        'error': 'duplicate',
+                        'completed': existing.get('status') == 'completed',
+                        'existing': existing,
+                    }); return
+                if existing and force:
+                    if existing.get('status') == 'completed':
+                        # Already dispensed — a re-send must not silently reopen it;
+                        # the client is told to contact the dispensing zone. But if the
+                        # pharmacist still forces, add a NEW case so nothing is lost.
+                        stored = add_opd_queue_case(body)
+                        self.send_json(201, {'ok': True, 'case': stored, 'note': 'was-completed'}); return
+                    updated = update_opd_queue_case(existing.get('id'), body)
+                    if updated:
+                        self.send_json(200, {'ok': True, 'case': updated, 'updated': True}); return
+                stored = add_opd_queue_case(body)
+                self.send_json(201, {'ok': True, 'case': stored}); return
 
         if rtype == 'iv-atb-roster':
             ctx = body.get('ctx') or {}
@@ -5276,7 +5331,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(400, {'error': 'Admission number required'}); return
             patient.update(patientuid=ctx['patientuid'], patientvisituid=ctx['patientvisituid'])
             try:
-                cached = None if body.get('force') or body.get('apply') else iv_atb_scan.scan_cache(
+                cached = None if body.get('force') or body.get('apply') or body.get('monitor') else iv_atb_scan.scan_cache(
                     IV_WORKLIST_DIR.parent, _bangkok_today(), ctx['organisationuid'], ctx['patientvisituid'])
                 items = list(cached['orderitems']) if cached else []
                 if not cached:
@@ -5306,9 +5361,39 @@ class Handler(BaseHTTPRequestHandler):
                     matches = [v for v in iv_worklist._load_prep_db(IV_WORKLIST_DIR.parent)['by_code'].values()
                                if normalize(v.get('itemName')) == normalize(name)]
                     return matches[0] if len(matches) == 1 else None
-                orders = iv_atb_scan.candidates({'orderitems': items}, patient, preset, _bangkok_today())
+                tracked = [row for row in iv_worklist.load_day(IV_WORKLIST_DIR.parent, _bangkok_today())
+                    if body.get('monitor') and (row.get('patientvisituid') == patient['patientvisituid'] or
+                    (row.get('visitNo') == patient.get('visitNo') and row.get('hn') == patient.get('hn')))]
+                if body.get('monitor'):
+                    # The list projection may omit eMAR overrides. Fetch saved order
+                    # detail rather than assuming the frequency master's time is current.
+                    tracked_ids = {row.get('orderItemId') for row in tracked}
+                    tracked_names = {(row.get('drug') or {}).get('name', '').strip().casefold() for row in tracked}
+                    for item in items:
+                        order = item.get('patientorderitems') or {}
+                        if (order.get('_id') not in tracked_ids and
+                                order.get('orderitemname', '').strip().casefold() not in tracked_names):
+                            continue
+                        if 'overridefreqtimings' in order:
+                            continue
+                        detail = _arcus_post_json(ARCUS_BASE + '/ordermanagement/patientorder/getpatientorderitem', ctx, {
+                            'patientuid': ctx['patientuid'], 'patientvisituid': ctx['patientvisituid'],
+                            'patientorderuid': item.get('_id'), 'patientorderitemuid': order.get('_id')}, retries=0, timeout=15)
+                        saved = detail.get('patientorderitem')
+                        if not isinstance(saved, dict) or saved.get('_id') != order.get('_id'):
+                            raise ValueError('Saved administration timings could not be verified')
+                        order['overridefreqtimings'] = saved.get('overridefreqtimings') or []
+                orders = iv_atb_scan.candidates({'orderitems': items}, patient, preset, _bangkok_today(),
+                    tracked_order_ids={row.get('orderItemId') for row in tracked},
+                    tracked_names={(row.get('drug') or {}).get('name','').strip().casefold() for row in tracked})
                 fetched = cached or iv_atb_scan.scan_cache(IV_WORKLIST_DIR.parent, _bangkok_today(),
                     ctx['organisationuid'], ctx['patientvisituid'], items, _atomic_write_json)
+                if body.get('monitor'):
+                    if body.get('apply'):
+                        self.send_json(400, {'error': 'Monitoring cannot import orders'}); return
+                    alerts = iv_atb_scan.record_order_alerts(IV_WORKLIST_DIR.parent, patient, orders, _atomic_write_json, _bangkok_today())
+                    self.send_json(200, {'alerts': alerts, 'checkedAt': iv_worklist._now_iso()})
+                    return
                 if body.get('apply') is True:
                     user = str(body.get('user') or '').strip()
                     selected = body.get('selected')
@@ -5330,6 +5415,11 @@ class Handler(BaseHTTPRequestHandler):
                         order.pop('rows', None)
                     self.send_json(200, {'orders': orders, 'cached': cached is not None, 'fetchedAt': fetched['fetchedAt']})
             except Exception as error:
+                if body.get('monitor'):
+                    try:
+                        iv_atb_scan.record_check_failure(IV_WORKLIST_DIR.parent, patient, _atomic_write_json, _bangkok_today())
+                    except Exception:
+                        pass  # Preserve the original upstream failure response.
                 _record_request('POST', '/api/iv-worklist/scan-patient', 'err')
                 self.send_json(502, {'error': 'Could not read current ArcusAir orders. Session may have expired, or the response was incomplete.'})
             return
@@ -5346,7 +5436,7 @@ class Handler(BaseHTTPRequestHandler):
             res = iv_worklist.sync_doses(
                 IV_WORKLIST_DIR.parent, rows, _atomic_write_json,
                 (body.get('date') or '').strip() or None, additive=body.get('additive') is True)
-            self.send_json(200, res); return
+            self.send_json(409 if res.get('error') else 200, res); return
 
         # ── HMQ: add a new case to today's queue ────────────────
         if rtype == 'hmq-list':

@@ -1,5 +1,7 @@
 # IV Worklist & Dashboard (`iv-worklist`)
 
+When adding from eMAR, an existing dose with changed dose, frequency, or route triggers an explicit review warning showing queued and current values. No dose is added or updated in that case; review the existing IV Queue entry before preparing or sending. Whitespace and case differences alone do not trigger the warning. Existing preparation details remain intact.
+
 Run queue for IV medicines the pharmacy **prepares** for IPD patients —
 antibiotics first, then any admixture. One record per *preparation*, not per
 patient: a patient on q6h Meropenem generates four rows a day, and each is
@@ -328,3 +330,60 @@ ArcusAir dialogs that Angular rebuilds.
 ## Server-hosted presets (3.63.1)
 
 IV Presets runs at `/iv-presets` on the configured pharmacy server. Open it from the extension popup or IV Worklist. The legacy extension editor redirects to the server. Preset data remains in `data/rx/iv-prep-db.json`; hosted edits use the existing server authentication. Server assets reuse the extension source files.
+
+
+## Queue safety corrections — 2026-10-19
+
+Implemented the eight findings from the IV queue review:
+
+- Server and UI refuse sending expired doses or doses without a valid expiry. Checked doses must still have a distinct named preparer/checker when sent.
+- Same-status requests are idempotent and cannot replace signatures or reset preparation/check timestamps. Signer corrections after checking are validated together and correction fields/actors are recorded in the audit log.
+- A global mix time is now a default for unprepared doses. Before labels print, missing mix times are saved through the API and the returned server expiry is used. Existing preparation/expiry values survive reprints. Failed saves stop that print job. Starting preparation preserves an already explicitly saved mix time.
+- The visible board fetches fresh server rows every 30 seconds and when the tab becomes visible. Overlapping fetches are blocked, active edits/writes are protected, and a refresh failure retains existing rows with a stale-data warning.
+- Ward and global send sheets share one ready-only print path. No fallback to all ward doses is permitted; expired/invalid checked doses are excluded. All print jobs re-read server rows and exclude cancelled, returned, and removed doses.
+- Corrections are serialized. Failed writes show an error and restore confirmed row values when there is no newer draft. Printing/status actions wait for saves and refuse unsaved drafts.
+- Opening or periodically repainting a drawer never adopts/saves header signatures. Header names are placeholders and can be used for an explicit status action.
+- Clock slots normalize optional seconds once in the ward list, board, filters, and drawer. The current-day API key uses Asia/Bangkok explicitly.
+
+Activation: restart the pharmacy Python server for validation/API changes, reload the extension, and reopen/reload IV Worklist. Existing production records are not migrated or rewritten. Invalid legacy signers/expiry must be corrected explicitly before sending.
+
+Synthetic checks (no live patient writes):
+
+```powershell
+python -m unittest discover -s pharmacy_server -p test_iv_worklist_safety.py
+python -m unittest discover -s pharmacy_server -p test_iv_atb_scan*.py
+node --test BKNPharmacyPortal/test/test-iv-labels.cjs
+node BKNPharmacyPortal/test/browser-iv-queue.cjs
+```
+
+
+## ArcusAir change alerts — 2026-10-19
+
+A visible Alerts section now sits outside collapsed controls and filters. Queue polls compare administration/due times, dose, frequency, medicine, ward/room, workflow status, removal, and new rows. Overdue doses, expiring/expired preparations, and unacknowledged cancellations are also shown. Queue-only notices can be dismissed for this open page; source-order and cancellation acknowledgements are saved on the server with the staff name.
+
+The IV Worklist checks ArcusAir every two minutes while visible, when returning to the page, or through **Check ArcusAir now**. It obtains a live session from a signed-in ArcusAir tab, reads the complete Bed Board roster, and sequentially re-fetches Continuous Orders for admissions already tracked in the queue. Daily cached scans are bypassed. Tracked non-antibiotic IV orders are included by identity/name; unrelated medicines are not imported.
+
+Successful checks record durable old/new alerts for administration schedule, dose, frequency, medicine, room/ward, active-order disappearance/reactivation, orders needing review, admissions absent from the current Bed Board, and active IV orders not yet in the queue. Prepared bags, queue dose times, statuses, notes, and signatures remain unchanged: a changed order needs explicit pharmacy review. Repeated identical observations do not create duplicate alerts; new changes after acknowledgement do. API/session/pagination failures show incomplete coverage and never imply cancellation or an all-clear result. Monitoring does not run when this page is closed/hidden and is polling, not an instant ArcusAir push.
+
+Restart the Python server and reload the extension/worklist to activate. No live patient data is changed by regression tests.
+
+Additional checks:
+
+```powershell
+python -m unittest discover -s pharmacy_server -p test_iv_order_alerts.py
+python -m unittest discover -s pharmacy_server -p test_iv_atb_scan_http.py
+node BKNPharmacyPortal/test/browser-iv-alerts.cjs
+```
+
+
+## Mixed eMAR/scan duplicate correction — 2026-10-19
+
+Patient cards now bridge a missing patientvisituid only through an unambiguous HN + admission-number mapping. A manually added row and scanned row for the same admission share one card; different admissions and legitimate multi-time doses remain separate dose records.
+
+Server sync normalizes HH:MM versus HH:MM:SS and admission fallback identity. A manual eMAR add at an existing scanned dose time reuses that scanned identity. A conflicting once-daily time returns HTTP 409 instead of adding another dose; the eMAR add can explicitly confirm a time correction on the existing dose. Existing notes, prepared drug details, mix time, expiry, and workflow are preserved.
+
+Existing scanned/manual daily conflicts show **Use [manual time] on existing dose**. Confirmation updates the scanned record's administration time and soft-removes the unprepared manual duplicate, linking its retained audit record to the original. It refuses ambiguous orders, prepared manual duplicates, terminal records, and missing staff names. Labels and preparation/sending transitions are blocked for unresolved daily scan/manual conflicts. This does not automatically delete a second dose or choose between two times from a screenshot.
+
+Restart Python and reload the extension/Arcus/IV Queue. For the reported room-410 case, review 23:59 versus 14:00 and use the explicit time-resolution control if 14:00 is the intended time. Preparation and removal history are retained.
+
+Checks: `python -m unittest discover -s pharmacy_server -p test_iv_duplicates.py`, `node --test BKNPharmacyPortal/test/test-iv-labels.cjs`, and `node BKNPharmacyPortal/test/browser-iv-duplicates.cjs` (all synthetic data).

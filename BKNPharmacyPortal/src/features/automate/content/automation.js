@@ -24,8 +24,6 @@
     isWorkbenchPage,
     isAllocatePage,
     isDispenseToDeptPage,
-    getRowSnapshots,
-    findRowBySnapshot,
     getSelectedRowFilterLabel,
     getSelectedRowFilters,
     matchesRowFilter,
@@ -173,7 +171,7 @@
   }
 
   function getAutoModeLabel() {
-    return state.settings.automationMode === "auto" ? "Auto refresh-search mode" : "Semi-auto selected-order mode";
+    return "Auto refresh-search mode";
   }
 
   async function refreshDispenseSearch() {
@@ -595,61 +593,6 @@
     return clickDispenseToDeptSaveAndHandleOverride(functionName);
   }
 
-  async function processSingleRow(snapshot, mode, functionName) {
-    for (let attempt = 1; attempt <= CONFIG.maxRetriesPerRow + 1; attempt++) {
-      if (state.stopRequested) return { ok: false, reason: "stopped" };
-
-      try {
-        setStep("Finding row", window.ArcusShared.shortText(snapshot.text, 90));
-        const row = findRowBySnapshot(snapshot);
-        if (!row) return { ok: false, skipped: true, reason: "row missing or no longer meets conditions" };
-        if (!window.ArcusShared.meetsRowConditions(row)) return { skipped: true, reason: "Billing not completed" };
-
-        setStep("Opening row", window.ArcusShared.shortText(snapshot.text, 90));
-        await waitForWorkbenchReady();
-        highlightRow(row);
-        await clickAndSettle(row, { timeoutMs: CONFIG.maxRowSettleMs });
-
-        const meta = `${functionName} • attempt ${attempt}`;
-        await settleDialogRender(1200);
-        if (findOpenDialog() && isAlertDialog()) {
-          await acknowledgeAlertRowsIfPresent(meta);
-          await closeAlertDialogIfPresent(meta);
-          if (findOpenDialog()) return { ok: false, done: true, reason: "Row alert remains open; review before allocating" };
-          // No XHR follows a dialog close; wait for the re-render, not the network.
-          await settleDomRender();
-        }
-
-        if (mode === "allocate") {
-          setStep("Finding allocate button", "Waiting for #allocatedispense");
-          const allocate = await waitForActionButton(CONFIG.actionSelectors.allocateFromWorkbench, CONFIG.maxActionWaitMs);
-          if (!allocate.ok) {
-            if (attempt <= CONFIG.maxRetriesPerRow) continue;
-            return { ok: false, reason: allocate.reason };
-          }
-          setStep("Opening allocate", "Clicked allocate button");
-          await clickAndSettle(allocate.el, { timeoutMs: CONFIG.maxSaveSettleMs });
-          const routeHit = await waitForRouteContains(CONFIG.routes.allocateDispense, CONFIG.maxRouteWaitMs);
-          if (!routeHit) {
-            if (attempt <= CONFIG.maxRetriesPerRow) continue;
-            return { ok: false, reason: "route did not change to allocatedispense" };
-          }
-          return handleAllocateFlow(functionName);
-        }
-
-        if (mode === "dispense") return handleDispenseFlow(functionName);
-        return { ok: false, reason: `unknown mode: ${mode}` };
-      } catch (error) {
-        if (attempt <= CONFIG.maxRetriesPerRow) {
-          await sleep(700);
-          continue;
-        }
-        return { ok: false, reason: error.message || "unknown error" };
-      }
-    }
-    return { ok: false, reason: "retry exhausted" };
-  }
-
   async function processAutoStatusRow({ functionName, mode, targetStatus }) {
     const found = await findFirstRowByStatusAfterRefresh(targetStatus);
     if (!found.ok) {
@@ -765,57 +708,6 @@
     }
   }
 
-  async function runSemiAutomation({ functionName, mode }) {
-    const snapshots = getRowSnapshots();
-    if (!snapshots.length) {
-      window.ArcusPanel?.setStatus(`${functionName}\nNo rows found for ${getSelectedRowFilterLabel()}.`);
-      setStep("No rows found", getSelectedRowFilterLabel());
-      return;
-    }
-
-    state.isRunning = true;
-    state.stopRequested = false;
-    state.stats = { processed: 0, success: 0, fail: 0 };
-    window.ArcusPanel?.renderStats();
-    window.ArcusPanel?.updateButtonState();
-    window.ArcusPanel?.setStatus(`${functionName}\n${getAutoModeLabel()}\nFilter: ${getSelectedRowFilterLabel()}\nFound ${snapshots.length} rows`);
-
-    try {
-      for (let i = 0; i < snapshots.length; i++) {
-        if (state.stopRequested) break;
-        const snapshot = snapshots[i];
-        window.ArcusPanel?.setStatus(`${functionName}\n${getSelectedRowFilterLabel()}\nProcessing ${i + 1}/${snapshots.length}\n${snapshot.text}`);
-        setStep(`Row ${i + 1}/${snapshots.length}`, `[${snapshot.rowType}] ${window.ArcusShared.shortText(snapshot.text, 100)}`);
-
-        const result = await processSingleRow(snapshot, mode, functionName);
-        if (result.skipped) { setStep("Row skipped", result.reason || "Row conditions not met"); continue; }
-        state.stats.processed += 1;
-        if (result.ok) {
-          state.stats.success += 1;
-          setStep("Row completed", `Success ${state.stats.success}, Fail ${state.stats.fail}`);
-        } else {
-          state.stats.fail += 1;
-          setStep("Row failed", result.reason || "unknown reason");
-        }
-        window.ArcusPanel?.renderStats();
-        await sleep(CONFIG.loopDelayMs);
-      }
-
-      if (state.stopRequested) {
-        window.ArcusPanel?.setStatus(`${functionName}\nStopped.`);
-        setStep("Stopped", `${state.stats.processed} processed`);
-      } else {
-        window.ArcusPanel?.setStatus(`${functionName}\nCompleted. Success ${state.stats.success}, Fail ${state.stats.fail}`);
-        setStep("Completed", `Success ${state.stats.success}, Fail ${state.stats.fail}`);
-      }
-    } finally {
-      state.isRunning = false;
-      state.stopRequested = false;
-      clearHighlight();
-      window.ArcusPanel?.updateButtonState();
-    }
-  }
-
   async function runAutomation({ functionName, mode }) {
     if (window.ArcusPaperless?.isActive()) { alert("Stop Paperless Checker before starting batch automation."); return; }
     await window.ArcusTabSettings.flush();
@@ -831,10 +723,8 @@
     }
 
     window.ArcusAutoOverride?.resume();
-    if (state.settings.automationMode === "auto") {
-      return runAutoStatusAutomation({ functionName, mode });
-    }
-    return runSemiAutomation({ functionName, mode });
+    state.settings.automationMode = "auto";
+    return runAutoStatusAutomation({ functionName, mode });
   }
 
   window.ArcusAutomation = { runAutomation, clearHighlight, highlightRow };

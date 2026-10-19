@@ -26,7 +26,8 @@
     <button data-days="30">30 days</button>
   </div>
   <div class="ivw-spacer"></div>
-  <span class="ivw-subtitle" id="ivd-updated"></span>
+  <span class="ivw-subtitle" id="ivd-updated" role="status"></span>
+  <button class="ivw-btn" id="ivd-refresh">↻ Refresh</button>
 </div>
 
 <div class="ivw-stats">
@@ -48,7 +49,7 @@
   </div>
   <div class="ivw-stat is-alert">
     <div class="ivw-stat-num" id="ivd-wasted">0</div>
-    <div class="ivw-stat-label">หมดอายุ/คืน · Expired + returned</div>
+    <div class="ivw-stat-label">Prepared then cancelled / returned</div>
   </div>
   <div class="ivw-stat">
     <div class="ivw-stat-num" id="ivd-had">0</div>
@@ -56,6 +57,13 @@
   </div>
 </div>
 
+<div class="ivw-stats">
+  <div class="ivw-stat"><div class="ivw-stat-num" id="ivd-accepted">0</div><div class="ivw-stat-label">Accepted doses</div></div>
+  <div class="ivw-stat"><div class="ivw-stat-num" id="ivd-checked">0</div><div class="ivw-stat-label">Second checks completed</div></div>
+  <div class="ivw-stat is-done"><div class="ivw-stat-num" id="ivd-sent">0</div><div class="ivw-stat-label">Sent to ward</div></div>
+  <div class="ivw-stat"><div class="ivw-stat-num" id="ivd-ack-count">0</div><div class="ivw-stat-label">Alerts acknowledged</div></div>
+  <div class="ivw-stat is-warn"><div class="ivw-stat-num" id="ivd-alert-count">0</div><div class="ivw-stat-label">ArcusAir alerts awaiting acknowledgement</div></div>
+</div>
 <div class="ivd-grid">
   <div class="ivd-panel">
     <h3>ปริมาณงานตามชั่วโมง · Workload by hour</h3>
@@ -89,9 +97,31 @@
   </div>
 </div>
 
+<div class="ivd-details">
+  <section class="ivd-panel">
+    <h3>Workload by user</h3>
+    <p class="ivw-subtitle">Distinct doses per process; acknowledgements count accepted alerts. One dose can involve several users.</p>
+    <div class="ivd-scroll"><table class="ivd-table"><thead><tr><th>User</th><th>Accepted</th><th>Prepared</th><th>Checked</th><th>Sent</th><th>Acknowledgements</th></tr></thead><tbody id="ivd-users"></tbody></table></div>
+  </section>
+  <section class="ivd-panel">
+    <h3>Acknowledgements and acceptance</h3>
+    <div class="ivd-scroll"><table class="ivd-table"><thead><tr><th>Ward / Room</th><th>Patient / Dose</th><th>Accepted item</th><th>User</th><th>Accepted at (Bangkok)</th></tr></thead><tbody id="ivd-acknowledgements"></tbody></table></div>
+  </section>
+  <section class="ivd-panel">
+    <h3>Process tracking · grouped by ward, sorted by room</h3>
+    <div id="ivd-tracking"></div>
+  </section>
+  <section class="ivd-panel">
+    <h3>Check and activity log</h3>
+    <p class="ivw-subtitle">Newest first · Automatic ArcusAir checks and staff actions. Full automatic check history starts with this update; older records show the last saved check.</p>
+    <div class="ivd-scroll"><table class="ivd-table"><thead><tr><th>Timestamp (Bangkok)</th><th>Ward / Room</th><th>Patient / Dose</th><th>User / Source</th><th>Process / Result</th></tr></thead><tbody id="ivd-log"></tbody></table></div>
+  </section>
+</div>
+
 <script src="../../shared/shared-data-client.js"></script>
 <script src="iv-worklist-core.js"></script>
 <script src="iv-drug-db.js"></script>
+<script src="iv-dashboard-core.js"></script>
 <script src="page-iv-dashboard.js"></script>
 </body>
 </html>

@@ -38,9 +38,9 @@
   </div>
 
   <div class="ivw-userbox ivw-global-mix">
-    <label for="ivw-global-mixed">Global mix time · All labels</label>
+    <label for="ivw-global-mixed">Default mix time · Unprepared doses</label>
     <div class="ivw-mixrow"><input type="datetime-local" id="ivw-global-mixed" class="ivw-userinput"><button type="button" id="ivw-global-mixed-now" class="ivw-btn ivw-btn-sm">Now</button><button type="button" id="ivw-global-mixed-clear" class="ivw-btn ivw-btn-sm">Clear</button></div>
-    <small>Labels only · expiry follows each medicine’s stability rule</small>
+    <small>Saved before printing · existing mix times are preserved</small>
   </div>
   <button type="button" class="ivw-btn" id="ivw-scan-atb">🔎 Scan All IV ATB</button>
   <button class="ivw-btn" id="ivw-print-report">🖨 Send report</button>
@@ -93,6 +93,14 @@
 </div>
 
 </aside>
+
+<section class="ivw-order-alerts" aria-label="IV queue alerts">
+  <div class="ivw-alert-heading"><strong id="ivw-alert-count">Alerts · 0</strong>
+    <button type="button" class="ivw-btn ivw-btn-sm" id="ivw-check-arcus">Check ArcusAir now</button>
+  </div>
+  <p id="ivw-arcus-monitor-status" role="status">ArcusAir order checking starts when a signed-in tab is available.</p>
+  <div id="ivw-order-alert-list" aria-live="polite"></div>
+</section>
 
 <section id="ivw-atb-requests" class="ivw-atb-requests" hidden aria-live="polite"></section>
 
@@ -223,6 +231,7 @@
 <script src="iv-user.js"></script>
 <script src="iv-sticker-print.js"></script>
 <script src="iv-atb-scan.js"></script>
+<script src="iv-order-monitor.js"></script>
 <script src="page-iv-worklist.js"></script>
 </body>
 </html>

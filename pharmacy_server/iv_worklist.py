@@ -23,6 +23,8 @@ range is N file reads. The folder is production-written and gitignored.
 from __future__ import annotations
 
 import json
+import copy
+import math
 import re
 import threading
 from datetime import datetime, timedelta, timezone
@@ -79,20 +81,25 @@ def safe_date(v):
 
 # ── Read / write ───────────────────────────────────────────────────────────
 
+class QueueReadError(RuntimeError):
+    """An existing day's queue could not be read safely; writes must stop."""
+
+
 def load_day(data_dir, date_str):
     """All rows for one day, or [] if the day has no file yet."""
     if not safe_date(date_str):
         return []
     p = _day_path(data_dir, date_str)
-    if not p.exists():
-        return []
     try:
         with open(p, encoding='utf-8') as f:
             rows = json.load(f)
-        return rows if isinstance(rows, list) else []
-    except (OSError, ValueError):
-        # A truncated file must not take the board down; the sync will rebuild.
+        if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+            raise ValueError('Queue must be a list of records')
+        return rows
+    except FileNotFoundError:
         return []
+    except (OSError, ValueError) as error:
+        raise QueueReadError('IV queue could not be read; existing data was not changed') from error
 
 
 def save_day(data_dir, date_str, rows, atomic_write_json):
@@ -127,13 +134,28 @@ def by_visit(data_dir, visituid, date_str=None):
 # ── Stability ──────────────────────────────────────────────────────────────
 
 def compute_expiry(prepared_iso, stability_hours):
-    if not prepared_iso or not stability_hours:
-        return None
     try:
         t = datetime.fromisoformat(prepared_iso)
-    except ValueError:
+        hours = float(stability_hours)
+        if not math.isfinite(hours) or hours <= 0:
+            return None
+        if t.tzinfo is None:
+            t = t.replace(tzinfo=TZ_BKK)
+        return (t + timedelta(hours=hours)).isoformat()
+    except (TypeError, ValueError, OverflowError):
         return None
-    return (t + timedelta(hours=float(stability_hours))).isoformat()
+
+
+def signature_error(row, checked_by=None):
+    who = (checked_by if checked_by is not None else row.get('checkedBy') or '').strip().casefold()
+    prep = (row.get('preparedBy') or '').strip().casefold()
+    if not prep:
+        return 'Pick who prepared the dose'
+    if not who:
+        return 'Pick who is checking'
+    if who == prep:
+        return 'Checker must differ from the preparer'
+    return ''
 
 
 # ── Transitions ────────────────────────────────────────────────────────────
@@ -152,14 +174,21 @@ def transition_error(row, to, checked_by=None):
     drug = row.get('drug') or {}
     if to == 'sent' and frm == 'preparing' and drug.get('had'):
         return 'High-alert drug — needs a second-person check first'
-    if to == 'checked':
-        who = (checked_by or row.get('checkedBy') or '').strip().lower()
-        prep = (row.get('preparedBy') or '').strip().lower()
-        if not who:
-            return 'Pick who is checking'
-        if prep and who == prep:
-            return 'Checker must differ from the preparer'
+    if to == 'checked' or (to == 'sent' and frm == 'checked'):
+        err = signature_error(row, checked_by)
+        if err:
+            return err
+    if to == 'sent':
+        try:
+            expiry = datetime.fromisoformat(row.get('expiresAt') or '')
+            if expiry.tzinfo is None:
+                expiry = expiry.replace(tzinfo=TZ_BKK)
+        except (TypeError, ValueError):
+            return 'Valid preparation expiry required before sending'
+        if expiry <= datetime.now(TZ_BKK):
+            return 'Expired dose cannot be sent'
     return ''
+
 
 
 def apply_transition(data_dir, row_id, to, actor, atomic_write_json,
@@ -171,19 +200,29 @@ def apply_transition(data_dir, row_id, to, actor, atomic_write_json,
         idx = next((i for i, r in enumerate(rows) if r.get('id') == row_id), -1)
         if idx < 0:
             return None, 'Not found'
-        row = rows[idx]
-
+        row = copy.deepcopy(rows[idx])
+        if row.get('removedAt'):
+            return None, 'Removed orders are read-only'
+        # Replayed requests are idempotent: never rewrite signatures or clocks.
+        if row.get('status') == to:
+            return row, ''
+        if to in ('preparing','checked','sent') and once_daily(row):
+            alias = str(row.get('orderItemId','')).startswith('emar:')
+            if any(other.get('id')!=row_id and not other.get('removedAt') and
+                   other.get('status') not in ('cancelled','returned','sent') and
+                   str(other.get('orderItemId','')).startswith('emar:')!=alias and
+                   once_daily(other) and same_admission(row,other) and same_medicine(row,other) for other in rows):
+                return None, 'Resolve the duplicate daily dose before preparation or sending'
         if prepared_by:
+            if row.get('preparedBy') and row['preparedBy'] != prepared_by:
+                return None, 'Preparer changed; refresh and use the correction field'
             row['preparedBy'] = prepared_by
-
-        # Validate the INCOMING checker against the stored preparer before
-        # writing it: assigning first would compare the new name with itself
-        # and let one person sign both halves of the double-check.
-        err = transition_error(row, to, checked_by=checked_by or row.get('checkedBy'))
+        incoming_checker = checked_by if to == 'checked' else None
+        err = transition_error(row, to, checked_by=incoming_checker)
         if err:
             return None, err
-        if checked_by:
-            row['checkedBy'] = checked_by
+        if incoming_checker:
+            row['checkedBy'] = incoming_checker
 
         now = _now_iso()
         who = actor or 'Unknown'
@@ -192,13 +231,13 @@ def apply_transition(data_dir, row_id, to, actor, atomic_write_json,
         if to == 'pending':
             row['acceptedAt'] = now
         elif to == 'preparing':
-            row['preparedAt'] = now
+            row['preparedAt'] = row.get('preparedAt') or now
             # NOT setdefault: the key already exists as None from expand_order,
             # so setdefault would leave the label with no preparer on it.
             if not row.get('preparedBy'):
                 row['preparedBy'] = who
             row['expiresAt'] = compute_expiry(
-                now, (row.get('drug') or {}).get('stabilityHours'))
+                row['preparedAt'], (row.get('drug') or {}).get('stabilityHours'))
         elif to == 'checked':
             row['checkedAt'] = now
         elif to == 'sent':
@@ -216,7 +255,7 @@ def apply_transition(data_dir, row_id, to, actor, atomic_write_json,
         }.get(to, to)
         row.setdefault('auditLog', []).append({
             'ts': now,
-            'user': (row.get('checkedBy') if to == 'checked' else row.get('preparedBy')) or who,
+            'user': (row.get('checkedBy') if to == 'checked' else who) or who,
             'action': label,
         })
         row['updatedAt'] = now
@@ -226,7 +265,7 @@ def apply_transition(data_dir, row_id, to, actor, atomic_write_json,
         return row, ''
 
 
-def patch_fields(data_dir, row_id, fields, atomic_write_json, date_str=None):
+def patch_fields(data_dir, row_id, fields, atomic_write_json, date_str=None, actor=None):
     """Edit the few free-text fields a pharmacist may correct by hand."""
     # Fields a pharmacist may correct by hand. `solvent` and `preparedAt` are
     # here because the eMAR order states neither: the diluent comes from the
@@ -238,13 +277,18 @@ def patch_fields(data_dir, row_id, fields, atomic_write_json, date_str=None):
     # or stale client can never write an expiry that contradicts the drug.
     ALLOWED = {'preparedBy', 'checkedBy', 'note', 'priority',
                'solvent', 'preparedAt'}
+    if not isinstance(fields, dict):
+        return None, 'Fields must be an object'
+    if any(value is not None and not isinstance(value, str) for key, value in fields.items() if key in ALLOWED):
+        return None, 'Correction fields must contain text'
     date_str = date_str or today_str()
     with _lock:
         rows = load_day(data_dir, date_str)
         idx = next((i for i, r in enumerate(rows) if r.get('id') == row_id), -1)
         if idx < 0:
             return None, 'Not found'
-        row = rows[idx]
+        row = copy.deepcopy(rows[idx])
+        original = copy.deepcopy(row)
         if row.get('removedAt'):
             return None, 'Removed orders are read-only'
         for k, v in (fields or {}).items():
@@ -257,6 +301,16 @@ def patch_fields(data_dir, row_id, fields, atomic_write_json, date_str=None):
             else:
                 row[k] = v
 
+        if row.get('checkedAt') or row.get('status') in ('checked', 'sent', 'returned'):
+            err = signature_error(row)
+            if err:
+                return None, err
+        if 'preparedAt' in (fields or {}) and row.get('preparedAt'):
+            if not compute_expiry(row['preparedAt'], (row.get('drug') or {}).get('stabilityHours')):
+                return None, 'Valid mix time and stability rule required'
+        if 'preparedAt' in (fields or {}) and not row.get('preparedAt') and original.get('preparedAt'):
+            return None, 'An existing mix time cannot be cleared'
+
         # Expiry always follows the mix time and the drug's stability — never
         # whatever the client sent.
         if 'preparedAt' in (fields or {}):
@@ -264,6 +318,16 @@ def patch_fields(data_dir, row_id, fields, atomic_write_json, date_str=None):
             row['expiresAt'] = compute_expiry(row.get('preparedAt'), stab)
 
         row['updatedAt'] = _now_iso()
+        changes = [key for key in fields or {} if key in ALLOWED and (
+            (original.get('drug') or {}).get('solvent') != (row.get('drug') or {}).get('solvent')
+            if key == 'solvent' else original.get(key) != row.get(key))]
+        if changes:
+            row.setdefault('auditLog', []).append({
+                'ts': row['updatedAt'], 'user': actor or 'Unknown',
+                'action': 'Corrected fields: ' + ', '.join(sorted(changes)),
+                'changes': {key: {'from': (original.get('drug') or {}).get('solvent') if key == 'solvent' else original.get(key),
+                                  'to': (row.get('drug') or {}).get('solvent') if key == 'solvent' else row.get(key)} for key in changes},
+            })
         rows[idx] = row
         save_day(data_dir, date_str, rows, atomic_write_json)
         return row, ''
@@ -274,10 +338,10 @@ def patch_fields(data_dir, row_id, fields, atomic_write_json, date_str=None):
 def dose_key(row):
     """Stable identity for one dose: visit + order + date + slot."""
     return '{}:{}:{}:{}'.format(
-        row.get('patientvisituid') or '',
+        row.get('patientvisituid') or row.get('visitNo') or row.get('hn') or '',
         row.get('orderItemId') or row.get('orderNumber') or '',
         row.get('date') or '',
-        row.get('slot') or '')
+        str(row.get('slot') or '')[:5])
 
 
 def acknowledge_cancellation(data_dir, row_id, user, atomic_write_json, date_str=None):
@@ -300,6 +364,142 @@ def acknowledge_cancellation(data_dir, row_id, user, atomic_write_json, date_str
         return row, None
 
 
+def acknowledge_order_alert(data_dir, row_id, alert_id, user, atomic_write_json, date_str=None):
+    if not isinstance(user,str) or not user.strip():
+        return None, 'Staff name is required'
+    date_str = date_str or today_str()
+    with _lock:
+        rows = load_day(data_dir,date_str)
+        row = next((row for row in rows if row.get('id') == row_id),None)
+        if not row:
+            return None, 'Not found'
+        event = next((event for event in row.get('orderAlerts',[]) if event.get('id') == alert_id),None)
+        if not event:
+            return None, 'Alert not found'
+        if not event.get('acknowledgedAt'):
+            event.update(acknowledgedAt=_now_iso(),acknowledgedBy=user.strip())
+            row.setdefault('auditLog',[]).append({'ts':event['acknowledgedAt'],'user':user.strip(),
+                'action':'Acknowledged ArcusAir alert: '+event['label']})
+            save_day(data_dir,date_str,rows,atomic_write_json)
+        return row, None
+
+
+def acknowledge_queue_notice(data_dir, row_id, key, label, user, atomic_write_json, date_str=None):
+    if not isinstance(user,str) or not user.strip():
+        return None, 'Staff name is required'
+    if not isinstance(key,str) or not key.startswith(row_id + ':') or len(key)>1500:
+        return None, 'Invalid notice key'
+    date_str = date_str or today_str()
+    with _lock:
+        rows=load_day(data_dir,date_str)
+        row=next((item for item in rows if item.get('id')==row_id),None)
+        if not row: return None, 'Not found'
+        saved=row.setdefault('queueAlertAcknowledgements',{})
+        if key not in saved:
+            now=_now_iso()
+            saved[key]={'acknowledgedAt':now,'acknowledgedBy':user.strip(),'label':str(label or 'Queue alert')[:200]}
+            row.setdefault('auditLog',[]).append({'ts':now,'user':user.strip(),'action':'Acknowledged queue alert: '+saved[key]['label']})
+            save_day(data_dir,date_str,rows,atomic_write_json)
+        return row, None
+
+
+def same_admission(a, b):
+    if a.get('patientvisituid') and b.get('patientvisituid'):
+        return a['patientvisituid'] == b['patientvisituid']
+    return bool(a.get('visitNo') and a.get('hn') and a.get('visitNo') == b.get('visitNo') and a.get('hn') == b.get('hn'))
+
+
+def same_drug(a, b):
+    """Codes such as 011001 are shared; a code alone is never an identity."""
+    x, y = a.get('drug') or {}, b.get('drug') or {}
+    normalize = lambda text: ' '.join(str(text or '').split()).casefold()
+    return bool(normalize(x.get('name')) and normalize(x.get('name')) == normalize(y.get('name')) and
+                (not x.get('code') or not y.get('code') or x['code'] == y['code']))
+
+
+def same_medicine(a, b):
+    x, y = a.get('drug') or {}, b.get('drug') or {}
+    normalize = lambda text: ' '.join(str(text or '').split()).casefold()
+    xd, yd = parse_dose_mg(x.get('dose')), parse_dose_mg(y.get('dose'))
+    dose = xd == yd if xd is not None and yd is not None else normalize(x.get('dose')) == normalize(y.get('dose'))
+    return bool(same_drug(a, b) and dose)
+
+
+def once_daily(row):
+    return bool(re.search(r'every\s*24\s*hours?|once\s*daily|^od$|^daily$', str((row.get('drug') or {}).get('freq') or ''), re.I))
+
+
+def superseded_daily_slot(current, incoming):
+    """A corrected daily order needs review before its old source time is re-added."""
+    corrected = current.get('administrationTimeCorrectedAt') or any(
+        str(event.get('action', '')).startswith('Updated administration time ')
+        for event in current.get('auditLog') or [])
+    return bool(corrected and once_daily(current) and once_daily(incoming) and
+                current.get('orderItemId') and current.get('orderItemId') == incoming.get('orderItemId') and
+                current.get('date') == incoming.get('date') and same_admission(current, incoming) and
+                str(current.get('slot') or '')[:5] != str(incoming.get('slot') or '')[:5])
+
+
+def reschedule_dose(data_dir, row_id, slot, expected_slot, user, atomic_write_json, date_str=None):
+    if not isinstance(user,str) or not user.strip():
+        return None, 'Staff name required'
+    if not isinstance(slot,str) or not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d',slot):
+        return None, 'Invalid administration time'
+    date_str=date_str or today_str()
+    with _lock:
+        rows=load_day(data_dir,date_str)
+        row=next((row for row in rows if row.get('id')==row_id),None)
+        if not row:
+            return None, 'Not found'
+        if row.get('removedAt') or row.get('status') in ('sent','cancelled','returned') or not once_daily(row):
+            return None, 'Only an active once-daily dose can use this time correction'
+        if str(row.get('slot') or '')[:5]!=str(expected_slot or '')[:5]:
+            return None, 'Administration time changed; refresh and review'
+        others=[other for other in rows if other['id']!=row_id and not other.get('removedAt') and same_admission(row,other) and same_medicine(row,other)]
+        if others:
+            return None, 'Other doses exist for this medicine; resolve the duplicate in IV Queue first'
+        previous=row['slot'];now=_now_iso()
+        row.update(slot=slot,dueAt=f'{date_str}T{slot}:00+07:00',updatedAt=now,administrationTimeCorrectedAt=now)
+        row.setdefault('auditLog',[]).append({'ts':now,'user':user.strip(),'action':f'Updated administration time {previous} → {slot}'})
+        save_day(data_dir,date_str,rows,atomic_write_json)
+        return row, None
+
+
+def reconcile_duplicate(data_dir, primary_id, duplicate_id, user, atomic_write_json, date_str=None):
+    """Explicitly use an eMAR time on one existing daily dose; retain both audit trails."""
+    if not isinstance(user,str) or not user.strip():
+        return None, 'Staff name required'
+    date_str=date_str or today_str()
+    with _lock:
+        rows=load_day(data_dir,date_str)
+        primary=next((row for row in rows if row.get('id')==primary_id),None)
+        duplicate=next((row for row in rows if row.get('id')==duplicate_id),None)
+        if not primary or not duplicate or primary is duplicate:
+            return None, 'Not found'
+        if primary.get('removedAt') or duplicate.get('removedAt'):
+            return None, 'Queue changed; refresh before resolving'
+        if not str(duplicate.get('orderItemId','')).startswith('emar:') or str(primary.get('orderItemId','')).startswith('emar:'):
+            return None, 'Select a scanned dose and its manual eMAR duplicate'
+        matches=[row for row in rows if not row.get('removedAt') and not str(row.get('orderItemId','')).startswith('emar:') and same_admission(row,duplicate) and same_medicine(row,duplicate)]
+        if len(matches)!=1 or matches[0]['id']!=primary_id or not same_admission(primary,duplicate) or not same_medicine(primary,duplicate) or not once_daily(primary) or not once_daily(duplicate):
+            return None, 'Ambiguous order or multiple scheduled doses; review individually'
+        if primary.get('status') in ('sent','returned','cancelled') or duplicate.get('status') not in ('ordered','pending') or duplicate.get('preparedAt'):
+            return None, 'Prepared/completed duplicate requires individual review'
+        slot=str(duplicate.get('slot') or '')[:5]
+        if not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d',slot):
+            return None, 'Invalid administration time'
+        previous=primary.get('slot');now=_now_iso()
+        primary['slot']=slot;primary['dueAt']=f'{date_str}T{slot}:00+07:00';primary['updatedAt']=now
+        primary['administrationTimeCorrectedAt']=now
+        primary.setdefault('auditLog',[]).append({'ts':now,'user':user.strip(),
+            'action':f'Updated administration time {previous} → {slot}; resolved duplicate {duplicate_id}',
+            'duplicateId':duplicate_id})
+        duplicate.update(removedAt=now,removedBy=user.strip(),duplicateOf=primary_id,updatedAt=now)
+        duplicate.setdefault('auditLog',[]).append({'ts':now,'user':user.strip(),'action':'Duplicate resolved into '+primary_id})
+        save_day(data_dir,date_str,rows,atomic_write_json)
+        return primary, None
+
+
 def sync_doses(data_dir, incoming, atomic_write_json, date_str=None, additive=False):
     """Upsert today's doses from the extractor.
 
@@ -314,8 +514,32 @@ def sync_doses(data_dir, incoming, atomic_write_json, date_str=None, additive=Fa
     date_str = date_str or today_str()
     with _lock:
         existing = load_day(data_dir, date_str)
+        incoming = copy.deepcopy(incoming or [])
+        protected_keys = set()
+        accepted = []
+        for inc in incoming:
+            inc.setdefault('date', date_str)
+            corrected = [row for row in existing if superseded_daily_slot(row, inc)]
+            if corrected:
+                protected_keys.update(dose_key(row) for row in corrected)
+            else:
+                accepted.append(inc)
+        incoming = accepted
+        conflicts=[]
+        for inc in incoming:
+            if not str(inc.get('orderItemId','')).startswith('emar:'):
+                continue
+            matches=[row for row in existing if not str(row.get('orderItemId','')).startswith('emar:') and same_admission(row,inc) and same_medicine(row,inc)]
+            exact=[row for row in matches if str(row.get('slot') or '')[:5]==str(inc.get('slot') or '')[:5]]
+            if len(exact)==1:
+                for field in ('patientuid','patientvisituid','orderItemId','orderNumber','slot'):
+                    inc[field]=exact[0].get(field)
+            elif len(exact)>1 or (matches and once_daily(inc) and any(once_daily(row) for row in matches)):
+                conflicts.append({'existingIds':[row['id'] for row in matches], 'slot':inc.get('slot'), 'existingSlot':matches[0].get('slot') if len(matches)==1 else None})
+        if conflicts:
+            return {'total':len(existing),'added':0,'cancelled':0,'error':'This admission and medicine are already queued. Review the existing dose time instead of adding another daily dose.','conflicts':conflicts}
         by_key = {dose_key(r): r for r in existing}
-        seen = set()
+        seen = set(protected_keys)
         added = 0
 
         seq = 0
@@ -376,7 +600,7 @@ def sync_doses(data_dir, incoming, atomic_write_json, date_str=None, additive=Fa
                                   ' → ' + new_location['ward'] + ' / ' + new_location['room']})
                 # Refresh only the order-derived facts; never the workflow state.
                 for f in ('hn', 'name', 'ward', 'room', 'drug', 'dueAt', 'note'):
-                    if f in inc:
+                    if f in inc and f != 'note' and not (f in ('drug','dueAt') and (cur.get('preparedAt') or cur.get('status') not in ('ordered','pending'))):
                         cur[f] = inc[f]
                 continue
             seq += 1

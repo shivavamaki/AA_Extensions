@@ -52,4 +52,50 @@ class ScanHttpTests(unittest.TestCase):
             finally:
                 server.shutdown();server.server_close();worker.join()
 
+    def test_monitor_forces_fresh_orders_and_only_saves_alerts(self):
+        fixture=fixtures.ScanTests();fixture.setUp()
+        ctx=dict(patientuid='a'*24,patientvisituid='b'*24,incusToken='synthetic',loginuid='synthetic',roleuid='synthetic',organisationuid='synthetic',parentorguid='synthetic',departmentuid='synthetic')
+        changed=copy.deepcopy(fixture.item)
+        changed['patientorderitems']['overridefreqtimings']=[]
+        changed['patientorderitems']['frequencyuid'][0]['timings'][0]='1970-01-19T18:00:00Z'
+        with tempfile.TemporaryDirectory() as folder, patch.object(app.Handler,'_is_trusted_extension',return_value=True), patch.object(app,'IV_WORKLIST_DIR',Path(folder)/'iv-worklist'), patch.object(app,'_bangkok_today',return_value='2026-10-15'), patch.object(app.iv_worklist,'_load_prep_db',return_value={'by_code':{'TEST':fixture.preset},'by_name':[]}), patch.object(app,'_arcus_post_json',return_value={'orderitems':[changed]}) as fetch, patch.object(app,'_record_request'):
+            original=fixture.run_order()[0]['rows']
+            for index,row in enumerate(original):row['id']=f'IV-20261015-{index+1:04d}'
+            app.iv_worklist.save_day(Path(folder),'2026-10-15',original,app._atomic_write_json)
+            server=ThreadingHTTPServer(('127.0.0.1',0),app.Handler)
+            worker=threading.Thread(target=server.serve_forever,daemon=True);worker.start()
+            def request(body,method='POST',suffix='scan-patient'):
+                req=urllib.request.Request(f'http://127.0.0.1:{server.server_port}/api/iv-worklist/{suffix}',data=json.dumps(body).encode(),headers={'Content-Type':'application/json'},method=method)
+                with urllib.request.urlopen(req,timeout=5) as response:return json.load(response)
+            try:
+                body=dict(ctx=ctx,patient=fixture.patient,monitor=True)
+                self.assertEqual(request(body)['alerts'],1)
+                self.assertEqual(request(body)['alerts'],0)
+                self.assertEqual(fetch.call_count,2)
+                # A missing list projection must read saved order detail.
+                del changed['patientorderitems']['overridefreqtimings']
+                def source(url, context, query, **kwargs):
+                    if url.endswith('/getpatientorderitem'):
+                        return {'patientorderitem':dict(_id='d'*24,overridefreqtimings=[{'timing':'2019-01-19T07:00:00Z'}])}
+                    return {'orderitems':[changed]}
+                fetch.side_effect=source
+                self.assertEqual(request(body)['alerts'],1)
+                self.assertTrue(any(call.args[0].endswith('/getpatientorderitem') for call in fetch.call_args_list))
+                rows=app.iv_worklist.load_day(Path(folder),'2026-10-15')
+                self.assertEqual(len(rows),4)
+                self.assertEqual([r['slot'] for r in rows],[r['slot'] for r in original])
+                anchor=next(row for row in rows if row.get('orderAlerts'))
+                event=anchor['orderAlerts'][0]
+                response=request(dict(action='acknowledge-order-alert',alertId=event['id'],user='Staff',date='2026-10-15'),'PUT',anchor['id'])
+                self.assertEqual(response['orderAlerts'][0]['acknowledgedBy'],'Staff')
+                notice_key=anchor['id']+':overdue:synthetic'
+                response=request(dict(action='acknowledge-queue-notice',noticeKey=notice_key,label='Dose overdue',user='Staff',date='2026-10-15'),'PUT',anchor['id'])
+                self.assertEqual(response['queueAlertAcknowledgements'][notice_key]['acknowledgedBy'],'Staff')
+                fetch.side_effect=RuntimeError('Synthetic unavailable session')
+                with self.assertRaises(urllib.error.HTTPError) as caught:request(body)
+                self.assertEqual(caught.exception.code,502)
+                self.assertEqual(len(app.iv_worklist.load_day(Path(folder),'2026-10-15')),4)
+            finally:
+                server.shutdown();server.server_close();worker.join()
+
 if __name__=='__main__':unittest.main()

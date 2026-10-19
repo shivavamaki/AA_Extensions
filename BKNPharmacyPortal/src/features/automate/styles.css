@@ -946,7 +946,8 @@
 #arcus-auto-panel .compact-field { margin-bottom:5px; min-width:0; }
 #arcus-auto-panel .section-title { margin-bottom:3px; font-size:9px; }
 #arcus-auto-panel .select { padding:4px; height:27px; font-size:11px; }
-#arcus-auto-panel #arcus-location-detected { display:none; }
+#arcus-auto-panel .arcus-location-field { grid-column:1 / -1; }
+#arcus-auto-panel #arcus-location-detected { display:block; font-size:11px; line-height:1.4; white-space:normal; overflow-wrap:anywhere; }
 #arcus-auto-panel .arcus-check-grid { grid-template-columns:repeat(4,1fr); padding:5px; gap:2px; }
 #arcus-auto-panel .arcus-check-grid label { font-size:10px; gap:2px; }
 #arcus-auto-panel .compact-check { display:flex; align-items:center; min-height:22px; margin:0; gap:5px; }

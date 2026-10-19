@@ -3,34 +3,36 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>BKN Pharmacy — Maprang Plays!</title>
+  <title>BKN Pharmacy — Server dashboard</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236854c5'/%3E%3Cpath d='M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z' fill='white'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/dashboard.css"/>
 </head>
 <body>
+  <a class="skip-link" href="#monitoring">Skip to monitoring</a>
   <main class="dashboard-shell">
 
+    <header class="titlebar">
+      <div><p class="hospital-name">BKN Hospital Pharmacy</p><h1>Pharmacy server</h1><p class="page-description">A clear view of your services, activity and everyday tools.</p></div>
+      <div class="connection"><div id="onlineBadge" class="badge">Connecting</div><span id="lastUpdated" role="status">Waiting for the first update</span></div>
+    </header>
+
     <section class="topbar pixel-panel">
-      <div class="top-item"><span class="icon cyan">◉</span><span id="serverUrl">http://127.0.0.1:8765</span></div>
+      <div class="top-item"><span class="metric-label">Server address</span><span id="serverUrl">http://127.0.0.1:8765</span></div>
       <div class="divider"></div>
-      <div class="top-item"><span class="icon orange">◴</span><span id="uptime">00:00:00</span></div>
+      <div class="top-item"><span class="metric-label">Uptime</span><span id="uptime">—</span></div>
       <div class="divider"></div>
-      <div class="top-item"><span class="icon magenta">▥</span><span id="reqCount">0 reqs</span></div>
+      <div class="top-item"><span class="metric-label">Total requests</span><span id="reqCount">—</span></div>
       <div class="divider"></div>
-      <div class="top-item grow"><span class="icon yellow">⚡</span><span id="lastRequest">—</span></div>
+      <div class="top-item grow"><span class="metric-label">Latest request</span><span id="lastRequest">—</span></div>
     </section>
 
-    <section class="titlebar pixel-panel">
-      <h1 class="game-title">✿ Maprang Plays! ✿</h1>
-      <div class="score-wrap">☆ Score: <span id="score">0</span> ☆</div>
-      <div id="onlineBadge" class="badge online">ONLINE</div>
-    </section>
-
-    <section class="main-grid">
+    <section class="main-grid" id="monitoring" aria-label="Server monitoring" tabindex="-1">
 
       <div class="game-card pixel-panel">
-        <div class="stage-tabs">
+        <div class="game-intro"><div><h2 class="game-title">Maprang Plays!</h2><p>A little company while your server works.</p></div><div class="score-wrap">★ <span id="score">0</span><span class="score-label">points</span></div></div>
+        <div class="stage-tabs" aria-label="Choose a scene">
           <button class="stage-tab active" data-stage="school">
             <span class="tab-num">1</span><span class="tab-name">SCHOOL</span>
           </button>
@@ -56,13 +58,13 @@
         <div class="game-footer" id="gameFooter"></div>
       </div>
 
-      <aside class="side-grid">
+      <aside class="side-grid" aria-label="Service health and statistics">
         <section class="pixel-panel small-panel">
-          <h2>ENDPOINT HEALTH</h2>
+          <h2>Service health</h2>
           <div id="endpointList" class="endpoint-list"></div>
         </section>
         <section class="pixel-panel small-panel">
-          <h2>SERVER STATS</h2>
+          <h2>Server performance</h2>
           <div class="stats-list">
             <div class="stat-row"><span>API Load</span><div class="pixel-meter"><div class="pmf" id="apiLoad"></div></div><b id="apiLoadText">0%</b></div>
             <div class="stat-row"><span>Data</span><div class="pixel-meter"><div class="pmf" id="dataHealth"></div></div><b id="dataHealthText">—</b></div>
@@ -73,19 +75,19 @@
           <canvas id="sparkline" width="280" height="40"></canvas>
         </section>
         <section class="pixel-panel small-panel">
-          <h2>MODULE STATUS</h2>
+          <h2>Stored records</h2>
           <div id="moduleList" class="module-list"></div>
         </section>
         <section class="pixel-panel small-panel">
-          <h2>ARCUS MONITOR <span id="arcusTotal" class="panel-tag">0 calls</span> <b id="arcusErr" class="code ok">0% err</b></h2>
+          <h2>ArcusAir monitor <span id="arcusTotal" class="panel-tag">0 calls</span> <b id="arcusErr" class="code ok">0% err</b></h2>
           <div id="arcusList" class="arcus-list"></div>
         </section>
       </aside>
 
       <section class="pixel-panel recent-panel">
         <div class="panel-head-row">
-          <h2>RECENT REQUESTS</h2>
-          <div class="filter-row">
+          <h2>Recent requests</h2>
+          <div class="filter-row" aria-label="Filter requests">
             <button class="filter-btn active" data-filter="all">All</button>
             <button class="filter-btn" data-filter="errors">Errors</button>
           </div>
@@ -94,24 +96,24 @@
       </section>
 
       <section class="pixel-panel live-panel">
-        <h2>LIVE ACTIVITY</h2>
-        <div class="speech-bubble" id="miniScene">Running smoothly! Keep going!</div>
+        <h2>Activity & tools</h2>
+        <div class="speech-bubble" id="miniScene" role="status">Connecting to the pharmacy server…</div>
         <div class="quick-actions">
-          <a class="action-btn" href="/static/hmq/dashboard.html">HM QUEUE</a>
-          <a class="action-btn" href="/static/medication-preparation/index.html">PREPARE MEDICATION</a>
-          <button class="action-btn" id="openServer">OPEN SERVER</button>
-          <button class="action-btn" id="copyUrl">COPY URL</button>
-          <button class="action-btn" id="healthJson">HEALTH JSON</button>
-          <button class="action-btn" id="arcusStats">ARCUS STATS</button>
-          <button class="action-btn" id="adminPortal">ADMIN PORTAL</button>
-          <button class="action-btn" id="hmrReport">HMR REPORT</button>
-          <button class="action-btn" id="hmqReport">HMQ REPORT</button>
+          <a class="action-btn primary" href="/static/hmq/dashboard.html">HM queue</a>
+          <a class="action-btn primary" href="/static/medication-preparation/index.html">Prepare medication</a>
+          <button class="action-btn" id="openServer">Open server</button>
+          <button class="action-btn" id="copyUrl">Copy server URL</button>
+          <button class="action-btn" id="healthJson">Health JSON</button>
+          <button class="action-btn" id="arcusStats">ArcusAir stats</button>
+          <button class="action-btn" id="adminPortal">Admin portal</button>
+          <button class="action-btn" id="hmrReport">HMR report</button>
+          <button class="action-btn" id="hmqReport">HMQ report</button>
         </div>
       </section>
 
     </section>
 
-    <footer class="footer pixel-panel">Sprite art · Press D for debug overlay · Press Ctrl+C in server console to stop</footer>
+    <footer class="footer"><span>BKN Pharmacy <span class="footer-separator">/</span> Maprang keeps you company.</span><span>Refreshes every 4 seconds <span class="footer-separator">/</span> <kbd>D</kbd> Scene debug</span></footer>
   </main>
 
   <script src="/static/dashboard.js"></script>

@@ -621,3 +621,34 @@ body:has(#ivw-controls-panel) { padding-top: 45px; }
 .ivw-ward-toggle { min-width:28px; margin-right:7px; }
 .ivw-remove { color:#ad3444; border-color:#edc9d0; flex-shrink:0; }
 .ivw-board-divider { border:0; border-top:2px solid #d8e3ee; margin:22px 18px 14px; }
+
+/* Queue changes stay visible outside collapsed controls and active filters. */
+.ivw-order-alerts { margin:8px 0; padding:10px 12px; background:#fff9e9; border:1px solid #e5bf62; border-radius:9px; }
+.ivw-alert-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+#ivw-arcus-monitor-status { margin:5px 0; font-size:12px; }
+#ivw-order-alert-list { max-height:260px; overflow:auto; }
+.ivw-order-alert { display:flex; align-items:center; justify-content:space-between; gap:12px; border-top:1px solid #eadab5; padding:8px 0; font-size:12px; }
+.ivw-order-alert span { white-space:pre-wrap; }
+
+.ivw-duplicate-warning { padding:8px; background:#fff0cc; border-bottom:1px solid #e5bf62; font-size:12px; display:flex; flex-wrap:wrap; gap:6px; }
+
+.ivd-details { display:grid; gap:14px; padding:0 20px 28px; }
+.ivd-scroll { overflow:auto; max-height:480px; }
+.ivd-scroll thead th { position:sticky; top:0; background:var(--ivw-panel); z-index:1; }
+.ivd-tracking-table { min-width:1100px; }
+.ivd-tracking-table td { vertical-align:top; }
+.ivd-stage { white-space:pre-line; min-width:125px; }
+.ivd-details details { margin:12px 0; }
+.ivd-details summary { cursor:pointer; font-weight:700; padding:10px 0; }
+
+.ivw-report-dialog { width:min(850px,94vw); max-height:85vh; overflow:auto; border:1px solid var(--ivw-line); border-radius:12px; padding:20px; color:var(--ivw-text); background:var(--ivw-panel); }
+.ivw-report-dialog::backdrop { background:rgba(0,0,0,.45); }
+.ivw-report-dialog h2 { font-size:18px; }
+.ivw-report-wards { display:flex; flex-wrap:wrap; gap:12px; }
+.ivw-report-wards label { padding:8px; border:1px solid var(--ivw-line); border-radius:6px; cursor:pointer; }
+.ivw-report-preview { max-height:35vh; overflow:auto; font-size:12px; }
+.ivw-report-preview > div { padding:8px 0; border-bottom:1px solid var(--ivw-line); }
+.ivw-report-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:16px; }
+
+.ivw-report-dose { display:block; padding:8px 0; border-bottom:1px solid var(--ivw-line); cursor:pointer; }
+.ivw-report-dose[hidden] { display:none; }

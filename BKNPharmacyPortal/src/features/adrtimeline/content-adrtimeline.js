@@ -235,7 +235,8 @@
           if (saved && typeof saved === "object") {
             if (Array.isArray(saved.customEvents))      journey.customEvents      = saved.customEvents;
             if (Array.isArray(saved.customMedications)) journey.customMedications = saved.customMedications;
-            if (saved.adrEvent)                          journey.adrEvent          = saved.adrEvent;
+            if (Array.isArray(saved.adrEvents)) journey.adrEvents = saved.adrEvents;
+            else if (saved.adrEvent) journey.adrEvent = saved.adrEvent;
           }
         }
       } catch (_) {}
