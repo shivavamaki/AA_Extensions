@@ -1,0 +1,179 @@
+{
+  "id": "d119fdb050e7036897e9fe7246dcbeb3",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "6ad2e76023b31ce5f193bef4",
+      "visitUid": "6ad2e761d126a7ece64bb64f"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "ด.ญ. ณภัสรดา บัวแสง",
+      "hn": "48-26-013073",
+      "an": "I2610180353",
+      "room": "403"
+    },
+    "meds": [
+      {
+        "drug": "Montelukast 4 mg GRANULES",
+        "code": "51161569150000",
+        "quantity": "7 Pack",
+        "comment": "Take 1 Pack Once Daily Before Bedtime",
+        "note": "",
+        "noteEn": "",
+        "route": "Orally",
+        "frequency": "Once Daily Before Bedtime",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน",
+        "dosage": "1",
+        "provider": "ประทับใจ นิ่มบริบูรณ์พร, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      },
+      {
+        "drug": "Cetirizine 5 mg/5 mL SYRUP 100 mL",
+        "code": "51161629000004",
+        "quantity": "1 Bottle",
+        "comment": "Take 1.5 MilliLitre Once Daily After Dinner",
+        "note": "ยาแก้แพ้-ลดน้ำมูก-แก้คัน",
+        "noteEn": "For Allergy-Runny Nose-Itching",
+        "route": "Orally",
+        "frequency": "Once Daily After Dinner",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเย็น",
+        "dosage": "1.5",
+        "provider": "ประทับใจ นิ่มบริบูรณ์พร, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "adn"
+        ]
+      },
+      {
+        "drug": "Flemex-\"\"KIDS\"\"100mg/5mL (60mL) Syr",
+        "code": "51161805000006",
+        "quantity": "1 Bottle",
+        "comment": "Take 1.5 MilliLitre 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "(เขย่าขวดก่อนรับประทาน)ยาละลายเสมหะ",
+        "noteEn": "(Shake Well Before Use) Mucolytic",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "1.5",
+        "provider": "ประทับใจ นิ่มบริบูรณ์พร, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Azithromycin 200mg/5mL SUSP (15 mL)",
+        "code": "51101572000010",
+        "quantity": "1 Bottle",
+        "comment": "Take 1.5 MilliLitre Once Daily Before Dinner",
+        "note": "ทานยาานี้ถึงวันที่ 21 ตุลาคม 2569\nยาฆ่าเชื้อ (ทานติดต่อกันจนหมด, ก่อนอาหาร 1 ชั่วโมง, เก็บที่อุณหภูมิห้องหลังผสมอยู่ได้ 10 วัน)",
+        "noteEn": "ทานยาานี้ถึงวันที่ 21 ตุลาคม 2569\nAntibiotic (Take 1 Hour Before Meal and Take Until Finished), kept in room temperature after mixing 10 days",
+        "route": "Orally",
+        "frequency": "Once Daily Before Dinner",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนอาหารเย็น",
+        "dosage": "1.5",
+        "provider": "ประทับใจ นิ่มบริบูรณ์พร, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "ทานยาานี้ถึงวันที่ 21 ตุลาคม 2569",
+        "comments": "X5Day LD 21/10/69",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "bdn"
+        ]
+      },
+      {
+        "drug": "Iliadin (0.025%) Nasal DROP (10 mL),",
+        "code": "51161901000001",
+        "quantity": "1 Bottle",
+        "comment": "Apply to the Nostril 1 Drop Every 6 Hours If Needed For Nasal Congestant",
+        "note": "( เวลาคัดแน่นจมูก ) ไม่ควรใช้ติดต่อกันเกิน 5 วัน",
+        "noteEn": "( When stuffy nose ) External Use Only,Do Not use more than 5 days.",
+        "route": "(Nasal)",
+        "frequency": "Every 6 Hours If Needed For Nasal Congestant",
+        "frequencyTh": "ทุก 6 ชั่วโมง เวลามีอาการคัดจมูก",
+        "dosage": "1",
+        "provider": "ประทับใจ นิ่มบริบูรณ์พร, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "prn"
+        ]
+      }
+    ],
+    "allMeds": 5,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "live",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "ไม่มีนัดติดตามอาการ แต่ถ้าพบอาการผิดปรกติหรืออาการแย่ลง แนะนำให้กลับมาพบแพทย์เพื่อตรวจเพิ่มเติม"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792299546.379283
+    }
+  ],
+  "createdAt": 1792299543.495904,
+  "displayContext": {
+    "patientName": "MISS NAPHATRADA  BAOSANG",
+    "hn": "48-26-013073",
+    "patientId": "48-26-013073",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "403",
+    "doctor": "",
+    "diagnosis": "Acute bronchiolitis",
+    "pharmacistName": "อัปสร วัฒนาอุดมชัย, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792299546.379283
+}

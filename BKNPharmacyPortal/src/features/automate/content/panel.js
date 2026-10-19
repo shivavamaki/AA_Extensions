@@ -160,6 +160,8 @@
     if (dispenseBtn) dispenseBtn.disabled = running;
     if (stopBtn) stopBtn.disabled = !running;
     if (waitOverride) waitOverride.disabled = running;
+    const billingCondition = document.querySelector("#arcus-require-billing");
+    if (billingCondition) billingCondition.disabled = running;
     syncOverrideControls();
     syncManualState();
     if (modeSelect) modeSelect.disabled = running;
@@ -189,6 +191,7 @@
         rowFilter: rowFilters.includes("all") ? "all" : rowFilters[0] || "all",
         rowFilters,
         waitManualOverride: !!waitOverrideEl?.checked,
+        requireBillingCompleted: state.settings.requireBillingCompleted,
         automationMode: modeSelectEl?.value || state.settings.automationMode || "auto",
         pharmacyType: pharmacyTypeEl?.value || state.settings.pharmacyType || "auto",
       },
@@ -209,6 +212,9 @@
     try {
       window.ArcusTabSettings?.get(PANEL_STORAGE_KEY, (data) => {
       const saved = data?.[PANEL_STORAGE_KEY];
+      state.settings.requireBillingCompleted = saved?.requireBillingCompleted !== false;
+      const billing = panel.querySelector("#arcus-require-billing");
+      if (billing) billing.checked = state.settings.requireBillingCompleted;
       const waitOverrideEl = panel.querySelector("#arcus-manual-override");
       const modeSelectEl = panel.querySelector("#arcus-mode-select");
       const pharmacyTypeEl = panel.querySelector("#arcus-pharmacy-type");
@@ -524,6 +530,12 @@
 
     attachOrderTypeListeners(panel);
 
+    panel.querySelector("#arcus-require-billing")?.addEventListener("change", event => {
+      if (state.isRunning) return;
+      state.settings.requireBillingCompleted = event.target.checked;
+      savePanelState(panel);
+    });
+
     waitOverride?.addEventListener("change", () => {
       state.settings.waitManualOverride = waitOverride.checked;
       syncManualState();
@@ -619,6 +631,12 @@
             <label><input class="arcus-order-type-check" type="checkbox" value="discharge" /> D/C</label>
           </div>
         </div>
+
+        <div class="section-title">Conditions</div>
+        <label class="checkbox-line compact-check" title="Skip rows without the Billing Completed icon before Allocate or Dispense.">
+          <input id="arcus-require-billing" type="checkbox" checked />
+          <span>Billing completed</span>
+        </label>
 
         <label class="checkbox-line compact-check" title="Wait for manual override when Auto override is off. Auto override takes priority when enabled.">
           <input id="arcus-manual-override" type="checkbox" checked />

@@ -41,8 +41,26 @@
       try {
         const combined = _pending.get(mapKey);
         _pending.delete(mapKey);
-        await window.BKNData.saveCapture(puid, vid, combined);
-      } catch (_) { /* best-effort */ }
+        const admission = combined.hmrAdmission;
+        delete combined.hmrAdmission;
+        let saved = await window.BKNData.saveCapture(puid, vid, combined);
+        if (!saved) {
+          await new Promise(resolve => setTimeout(resolve, 750));
+          saved = await window.BKNData.saveCapture(puid, vid, combined);
+        }
+        if (!saved) throw new Error('Server rejected reconciliation capture');
+        if (/^I48-\d{2}-\d{6}$/.test(admission || '') && /^[a-f0-9]{24}$/i.test(combined.medreconcileuid || '')) {
+          const existing = await window.BKNData.serverFetch('/api/hmr/' + encodeURIComponent(admission));
+          if (!existing?.ok || existing.json?.visitid !== admission) return;
+          const synced = await window.BKNData.serverFetch('/api/hmr/' + encodeURIComponent(admission), {
+            method: 'PUT', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({medreconcileuid: combined.medreconcileuid,
+              ...(combined.medreconcileSnapshot ? {medreconcileSnapshot: combined.medreconcileSnapshot} : {}),
+              steps: {medReconcile: 'done'}}),
+          });
+          if (!synced?.ok) console.warn('[BKN capture] Capture saved, but HM Process sync failed');
+        }
+      } catch (error) { console.warn('[BKN capture] Reconciliation capture was not saved:', error.message); }
     }, 300));
   }
 
@@ -57,6 +75,7 @@
     // clobbers a value another capture (or another PC) already stored — the
     // server merges non-empty fields only.
     const payload = {};
+    if (d.admission) payload.hmrAdmission = d.admission;
     if (d.uid)      payload.medreconcileuid     = d.uid;
     if (d.snapshot) payload.medreconcileSnapshot = d.snapshot;
     if (d.token)    payload.incusToken          = d.token;

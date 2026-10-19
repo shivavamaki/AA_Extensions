@@ -1,0 +1,181 @@
+{
+  "id": "84bdcdeb870e4fe417536126100693dc",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "647d9eb3f068dd06492d17d5",
+      "visitUid": "6ad224fc946539c547be8674"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาง ภัทราพร พละสุ",
+      "hn": "48-23-006516",
+      "an": "I2610170382",
+      "room": "823"
+    },
+    "meds": [
+      {
+        "drug": "B-Coxib HB (Etoricoxib) 90 mg TABLET",
+        "code": "51142153000013",
+        "quantity": "5 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "แก้ปวด ลดอักเสบของข้อและกล้ามเนื้อ (ทานหลังอาหารทันที)",
+        "noteEn": "For pain (Anti-inflammatory-take after meal immediately)",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "อรอุมา รุ่งวิริยะวณิช, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Molnupiravir 200 mg CAPSULE",
+        "code": "51010050124062",
+        "quantity": "8 Capsule",
+        "comment": "Take 4 Capsule 2 Times Daily After Breakfast and Dinner",
+        "note": "กลืนทั้งแคปซูล ห้ามเปิด/บด/เคี้ยว รับประทานตามแพทย์สั่ง",
+        "noteEn": "Swallow capsules whole; do not open, crush, or chew.",
+        "route": "",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "4",
+        "provider": "อรอุมา รุ่งวิริยะวณิช, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "total 5 days",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Ropect (10/100 mg) CAPSULE",
+        "code": "51018050601001",
+        "quantity": "21 Capsule",
+        "comment": "Take 1 Capsule 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "1",
+        "provider": "อรอุมา รุ่งวิริยะวณิช, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Cettec HB 10 mg TABLET",
+        "code": "51161629000017",
+        "quantity": "7 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Dinner",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "Once Daily After Dinner",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเย็น",
+        "dosage": "1",
+        "provider": "อรอุมา รุ่งวิริยะวณิช, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "adn"
+        ]
+      },
+      {
+        "drug": "Paracetamol 500 mg TABLET",
+        "code": "51142001000033",
+        "quantity": "10 Tablet",
+        "comment": "Take 1 Tablet Every 6 Hours If Needed",
+        "note": "ยาแก้ปวด-ลดไข้ // ไม่ควรทานเกิน 6 เม็ดต่อวัน",
+        "noteEn": "For Pain or Fever // Not take more than 6 tablets per day",
+        "route": "Orally",
+        "frequency": "Every 6 Hours If Needed",
+        "frequencyTh": "ทุก 6 ชั่วโมง เวลามีอาการ",
+        "dosage": "1",
+        "provider": "อรอุมา รุ่งวิริยะวณิช, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "prn"
+        ]
+      }
+    ],
+    "allMeds": 5,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "stale-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "ไม่มีนัดติดตามอาการ แต่ถ้าพบอาการผิดปรกติหรืออาการแย่ลง แนะนำให้กลับมาพบแพทย์เพื่อตรวจเพิ่มเติม",
+    "cacheSavedAt": 1792212598.2481718,
+    "refreshStatus": "refreshing"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792212758.5188966
+    }
+  ],
+  "createdAt": 1792212757.118571,
+  "displayContext": {
+    "patientName": "MRS. PATTARAPORN  PALASU",
+    "hn": "48-24-009993",
+    "patientId": "48-24-009993",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "808",
+    "doctor": "",
+    "diagnosis": "Other specified fever, Volume depletion, Other headache syndromes, COVID-19, virus identified",
+    "pharmacistName": "อคิราภ์ วีรภัทรสกุล, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792212758.5188966
+}

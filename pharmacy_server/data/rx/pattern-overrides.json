@@ -14,5 +14,14 @@
   "spray to the painful area 1 spray 2 times daily morning evening": {
     "th": "พ่นบริเวณที่ปวด วันละ 2 ครั้ง เช้า เย็น",
     "mode": "replace"
+  },
+  "dissolve in mouth every 2-4 hours when have symptom": {
+    "th": "อมทุก 2-4 ชั่วโมง เวลามีอาการ"
+  },
+  "insert": {
+    "th": "เหน็บ"
+  },
+  "insert 1 tablet once daily before bedtime": {
+    "th": "เหน็บยา 1 เม็ด วันละ 1 ครั้ง ก่อนนอน"
   }
 }

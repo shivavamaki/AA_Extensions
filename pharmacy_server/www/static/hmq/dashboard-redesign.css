@@ -1,0 +1,117 @@
+/* Approved readable queue design. Keep behavior and existing DOM action hooks. */
+body { background: #f5f8fc; color: #20334f; font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 14px; }
+.hmqd-header { display: grid; grid-template-columns: auto auto 1fr; gap: 0 24px; padding: 0 24px; overflow: visible; border-top: 0; border-bottom: 1px solid #dce5ef; background: #fff; color: #20334f; }
+.hmqd-header-top { min-height: 64px; display: flex; gap: 12px; }
+.hmqd-header-icon { display: block; font-size: 25px; }
+.hmqd-header-text { min-width: 0; }
+.hmqd-title { font-size: 24px; letter-spacing: -.5px; color: #123e73; }
+.hmqd-total-badge { display: none; }
+.hmqd-tabs { align-self: stretch; display: flex; gap: 12px; border: 0; background: transparent; padding: 0; }
+.hmqd-tab { font-size: 14px; padding: 12px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; box-shadow: none; color: #63758d; }
+.hmqd-tab.is-active { color: #1264d3; border-bottom-color: #1264d3; background: transparent; }
+.hmqd-header-account { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-width: 0; }
+.hmqd-updated { font-size: 11px; color: #688096; }
+.hmqd-toolbar { grid-column: 1 / -1; width: 100%; min-width: 0; flex: initial; padding: 12px 0; gap: 8px; border-top: 1px solid #edf1f6; background: transparent; }
+.hmqd-toolbar .hmqd-quick-ranges { order: -1; gap: 5px; }
+.hmqd-toolbar .hmqd-field { flex: 0 0 auto; }
+.hmqd-toolbar .hmqd-search-field { flex: 1 1 240px; min-width: 190px; margin-left: 8px; }
+.hmqd-search-controls { width: 100%; }
+.hmqd-toolbar input[type='search'] { width: 100%; min-width: 0; font-size: 13px; padding: 9px 12px; }
+.hmqd-toolbar input[type='date'] { width: 130px; padding: 8px; font-size: 12px; }
+.hmqd-btn, .hmqd-log-btn, .hmqd-modal-close { border: 1px solid #d1deec; border-radius: 7px; background: #fff; color: #294e78; border-bottom-width: 1px; box-shadow: none; font-weight: 600; }
+.hmqd-btn:hover:not(:disabled), .hmqd-master-table .hmqd-log-btn:hover { background: #eef5ff; box-shadow: none; border-color: #87b3e8; }
+.hmqd-btn:focus-visible, .hmqd-tab:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #96bff7; outline-offset: 2px; }
+.hmqd-quick-ranges .hmqd-btn { padding: 9px 10px; font-size: 12px; }
+.hmqd-quick-ranges .hmqd-btn.active, .sheet-actions button[data-action='start'], .hmqd-btn-primary { background: #1264d3; border-color: #1264d3; color: #fff; }
+#hmqd-pharmacist-select { width: 210px; padding: 8px 10px; font: inherit; font-size: 13px; border: 1px solid #d1deec; border-radius: 7px; background: #fff; color: #20334f; }
+.hmqd-master { margin: 16px 18px; background: #fff; border: 1px solid #dce5ef; border-radius: 10px; overflow: hidden; box-shadow: none; }
+.hmqd-master-heading { padding: 12px 16px; gap: 14px; border: 0; }
+.hmqd-master-heading strong { font-size: 16px; color: #29435e; }
+.hmqd-master-heading span { font-size: 11px; color: #6b7c92; }
+.hmqd-master-date { font-size: 15px; color: #536b88; }
+.hmqd-master-readonly { border: 0; background: #f2f7fc; border-radius: 6px; }
+.hmqd-status-filters { display: flex; gap: 10px; padding: 0 16px 16px; }
+.hmqd-status-filter { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; padding: 13px 18px; font-size: 14px; border: 1px solid #dce5ef; border-radius: 8px; box-shadow: none; background: #f6f9fd; color: #324c69; text-align: left; }
+.hmqd-status-filter b { margin-left: 12px; font-size: 25px; line-height: 1; }
+.hmqd-status-filter.new { background: #fff5df; color: #99600c; border-color: #f1dba7; }
+.hmqd-status-filter.proc { background: #eaf3ff; color: #2565ae; border-color: #ccdef7; }
+.hmqd-status-filter.done { background: #e5f7f2; color: #087c69; border-color: #bfe9de; }
+.hmqd-status-filter.predc { background: #f0edfc; color: #6852a7; border-color: #ddd5f6; }
+.hmqd-status-filter[aria-pressed='true'] { outline: 2px solid currentColor; outline-offset: 1px; box-shadow: none; }
+.hmqd-master-scroll { max-height: calc(100vh - 304px); min-height: 220px; border-top: 1px solid #e0e7ef; }
+.hmqd-master-table { min-width: 1460px; font-size: 13px; width: 100%; border-collapse: separate; }
+.hmqd-master-table col:nth-child(1) { width: 28px !important; }
+.hmqd-master-table col:nth-child(2) { width: 66px !important; }
+.hmqd-master-table col:nth-child(3) { width: 180px !important; }
+.hmqd-master-table col:nth-child(4) { width: 110px !important; }
+.hmqd-master-table col:nth-child(5), .hmqd-master-table col:nth-child(6), .hmqd-master-table col:nth-child(7) { width: 72px !important; }
+.hmqd-master-table col:nth-child(8) { width: 145px !important; }
+.hmqd-master-table col:nth-child(9), .hmqd-master-table col:nth-child(10), .hmqd-master-table col:nth-child(11) { width: 112px !important; }
+.hmqd-master-table col:nth-child(12) { width: 205px !important; }
+.hmqd-master-table col:nth-child(13) { width: 115px !important; }
+.hmqd-master-table col:nth-child(14) { width: 80px !important; }
+.hmqd-master-table th, .hmqd-master-table td { border-right: 1px solid #edf1f6; border-bottom: 1px solid #e4ebf3; padding: 12px 8px; line-height: 1.45; }
+.hmqd-master-table thead th { color: #24486d; font-size: 12px; background: #eff4fa; height: 42px; top: 36px; }
+.hmqd-master-table thead .sheet-groups th { top: 0; height: 36px; background: #eaf1f9; }
+.hmqd-master-table thead .sheet-groups .sheet-auto-group, .hmqd-master-table thead th.sheet-auto { background: #e4f0fe; }
+.hmqd-master-table thead .sheet-groups .sheet-manual-group, .hmqd-master-table thead th.sheet-manual { background: #dff3f4; color: #216174; }
+.hmqd-master-table td.freeze-name { position: static; z-index: auto; width: auto; border-right: 1px solid #d8e4f0; text-align: left; }
+.hmqd-master-table td.freeze-name { font-size: 16px; font-weight: 600; }
+.hmqd-master-table .hmqd-patient-hn { font-size: 13px; color: #657a92; opacity: 1; margin-top: 3px; }
+.hmqd-master-table td.master-room { font-size: 20px; }
+.master-room > span { display: inline-block; background: #f0f4f8; border-radius: 6px; padding: 5px 6px; }
+.hmqd-master-table .hmqd-master-row td:first-child { color: #8593a5; font-size: 11px; }
+.hmqd-wait-badge { background: #fff1cf; color: #99600c; font-size: 11px; padding: 3px 6px; margin-top: 5px; font-weight: 600; }
+.wait-priority .hmqd-wait-badge { background: #ffe0e3; color: #b32239; }
+.hmqd-check-badge { display: inline-block; padding: 5px 8px; border-radius: 6px; white-space: nowrap; font-size: 12px; }
+.hmqd-check-badge.yes { background: #e0f6ec; color: #137e60; font-weight: 600; }
+.hmqd-check-badge.neutral { background: #f2f5f9; color: #728197; }
+.hmqd-stage { display: inline-block; padding: 5px 7px; border-radius: 6px; background: #eaf3ff; color: #2864a5; font-size: 11px; }
+.hmqd-master-table .sheet-manual select { width: 100%; min-height: 34px; padding: 6px 5px; font-size: 12px; color: #304a69; background: #fff; border: 1px solid #d5e0ed; border-radius: 6px; }
+.hmqd-master-table select:disabled { opacity: .65; color: #65758b; background: #f8fafc; }
+.hmqd-master-table .master-remark { font-size: 13px; white-space: normal; }
+.hmqd-note-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.hmqd-note-text:empty { display: none; }
+.hmqd-master-table .master-remark > small { display: block; font-size: 10px; color: #8090a4; margin-top: 5px; }
+.hmqd-master-table .sheet-note { padding: 4px 7px; margin: 5px 0 0; font-size: 11px; color: #547298; }
+.hmqd-master-table .sheet-actions .hmqd-btn { display: inline-block; padding: 7px 9px; font-size: 12px; margin: 3px 0; }
+.sheet-actions > small { color: #6b8098; font-size: 11px; margin-bottom: 3px; }
+.hmqd-master-table .hmqd-log-btn { font-size: 11px; padding: 7px 6px; white-space: nowrap; }
+.hmqd-master-table .hmqd-status-group th { height: 36px; padding: 8px 14px; font-size: 13px; }
+.hmqd-master-footer { display: flex; justify-content: space-between; gap: 10px; padding: 10px 14px; background: #fff; color: #73839a; font-size: 11px; }
+.hmqd-iv-antibiotics { font-size: 12px; text-align: left; font-weight: 400; }
+.hmqd-iv-dose small { color: #168466; font-size: 11px; }
+.hmqd-note { margin: 0 18px 12px; padding: 8px 12px; background: transparent; color: #74869d; border: 0; font-size: 11px; }
+@media (max-width: 1200px) {
+  .hmqd-header { padding: 0 14px; gap: 0 12px; }
+  .hmqd-title { font-size: 20px; }
+  .hmqd-updated { display: none; }
+  .hmqd-toolbar { flex-wrap: wrap; }
+  .hmqd-toolbar .hmqd-search-field { flex: 1 1 230px; }
+  .hmqd-quick-ranges .hmqd-btn { font-size: 11px; padding: 8px 7px; }
+  .hmqd-master-scroll { max-height: calc(100vh - 340px); }
+}
+@media (max-width: 720px) {
+  .hmqd-header { grid-template-columns: auto 1fr; }
+  .hmqd-header-account { grid-column: 1 / -1; justify-content: space-between; padding-bottom: 10px; }
+  .hmqd-tabs { justify-self: end; }
+  .hmqd-toolbar { flex-wrap: wrap; }
+  .hmqd-toolbar .hmqd-search-field { width: auto; margin-left: 0; flex-basis: 100%; }
+  .hmqd-status-filters { gap: 7px; overflow-x: auto; }
+  .hmqd-status-filter { flex: 0 0 135px; padding: 10px; font-size: 12px; }
+  .hmqd-status-filter b { font-size: 21px; }
+  .hmqd-master-heading { flex-wrap: wrap; }
+  .hmqd-master-readonly { display: none; }
+  .hmqd-master { margin: 10px; }
+  .hmqd-master-scroll { max-height: 65vh; }
+  .hmqd-master-footer { flex-wrap: wrap; }
+}
+.hmqd-master-table .hmqd-log-btn, .hmqd-master-table .sheet-actions .hmqd-btn, .hmqd-master-table .sheet-note { box-shadow: none; border-bottom-width: 1px; }
+.hmqd-master-table thead tr.sheet-groups th.sheet-auto-group { background: #e4f0fe; }
+.hmqd-master-table thead tr.sheet-groups th.sheet-manual-group { background: #dff3f4; }
+
+/* Both header rows remain above scrolling patient cells. */
+.hmqd-master-table thead tr.sheet-groups th { position: sticky; top: 0; height: 36px; z-index: 5; background: #eaf1f9; }
+.hmqd-master-table thead tr:not(.sheet-groups) th { position: sticky; top: 36px; height: 60px; z-index: 4; }
+.hmqd-master-table thead th.freeze-name { left: auto; background: #eff4fa; }
+.hmqd-master-table thead tr.sheet-groups th { padding: 8px; line-height: 20px; }

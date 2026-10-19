@@ -1,0 +1,299 @@
+{
+  "id": "c5679e88674779e404a951207a968b4c",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "66ecdf742e74c93740594ddb",
+      "visitUid": "6ad04a3e72b36744a8513fac"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "ด.ช. เจตพัฒน์ อ่อนสีชัย",
+      "hn": "48-24-010478",
+      "an": "I2610170118",
+      "room": "917"
+    },
+    "meds": [
+      {
+        "drug": "Montelukast 5 mg chewable TABLET",
+        "code": "51161515000009",
+        "quantity": "7 Tablet",
+        "comment": "Chew Before Swallowing 4 Milligram Once Daily Before Bedtime",
+        "note": "เคี้ยวให้ละเอียดก่อนกลืน รับประทานตามแพทย์สั่ง",
+        "noteEn": "Chew thoroughly before swallowing; take as prescribed.",
+        "route": "Orally",
+        "frequency": "Once Daily Before Bedtime",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน",
+        "dosage": "4",
+        "provider": "กนกวรรณ ชูสกุล แก้วเขียว, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      },
+      {
+        "drug": "Iliadin (0.025%) Nasal DROP (10 mL),",
+        "code": "51161901000001",
+        "quantity": "1 Bottle",
+        "comment": "Apply to the Nostril 1 Drop Every 6 Hours If Needed For Nasal Congestant",
+        "note": "( เวลาคัดแน่นจมูก ) ไม่ควรใช้ติดต่อกันเกิน 5 วัน",
+        "noteEn": "( When stuffy nose ) External Use Only,Do Not use more than 5 days.",
+        "route": "(Nasal)",
+        "frequency": "Every 6 Hours If Needed For Nasal Congestant",
+        "frequencyTh": "ทุก 6 ชั่วโมง เวลามีอาการคัดจมูก",
+        "dosage": "1",
+        "provider": "กนกวรรณ ชูสกุล แก้วเขียว, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "prn"
+        ]
+      },
+      {
+        "drug": "Ibuprofen Ped 100mg/5mL SUSP 60mL",
+        "code": "51142106000013",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre Every 6 Hours If Needed For High Fever",
+        "note": "(ทานหลังอาหารทันที) แก้ปวด-ลดไข้-ลดอักเสบของข้อและกล้ามเนื้อ",
+        "noteEn": "(Take after meal immediately) For pain-fever-inflammation",
+        "route": "Orally",
+        "frequency": "Every 6 Hours If Needed For High Fever",
+        "frequencyTh": "ทุก 6 ชั่วโมง เวลามีไข้สูง",
+        "dosage": "5",
+        "provider": "กนกวรรณ ชูสกุล แก้วเขียว, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      },
+      {
+        "drug": "Tempra Forte Syr **ฟ้า**(250 mg/5 mL) (60Ml)",
+        "code": "51142001000019",
+        "quantity": "1 Bottle",
+        "comment": "Take 3 MilliLitre Every 4 Hours If Needed For Fever",
+        "note": "(เขย่าขวดก่อนใช้ยา) ยาแก้ปวด-ลดไข้",
+        "noteEn": "(Shake Well Before Use) For Pain Or Fever",
+        "route": "Orally",
+        "frequency": "Every 4 Hours If Needed For Fever",
+        "frequencyTh": "ทุก 4 ชั่วโมง เวลามีไข้",
+        "dosage": "3",
+        "provider": "กนกวรรณ ชูสกุล แก้วเขียว, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      },
+      {
+        "drug": "Prednisolone 5 mg/5 mL SYRUP 60 mL",
+        "code": "51181751000003",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre 2 Times Daily After Breakfast and Dinner",
+        "note": "(ยาลดการอักเสบ รับประทานหลังอาหารทันที)",
+        "noteEn": "(Antiinflammation, Take After Meal Immediately )",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "5",
+        "provider": "กนกวรรณ ชูสกุล แก้วเขียว, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "3 days",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Avamys Nasal Spray (27.5 Mcg/D) (60 Doses)",
+        "code": "51181722000002",
+        "quantity": "1 Bottle",
+        "comment": "Spray into the nostril 1 SPRAY(S) 2 Times Daily Morning and Evening",
+        "note": "สำหรับการใช้ครั้งแรก ให้พ่นยาทิ้งก่อน 6 ครั้ง ,(ยาใชัภายนอก ห้ามรับประทาน) เขย่าขวดก่อนใช้",
+        "noteEn": "The first time: spray in the air (away from you) 6 times ,(For External Use Only) Shake well before use",
+        "route": "(Nasal)",
+        "frequency": "2 Times Daily Morning and Evening",
+        "frequencyTh": "วันละ 2 ครั้ง เช้า เย็น",
+        "dosage": "1",
+        "provider": "กนกวรรณ ชูสกุล แก้วเขียว, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "fluiFORT (9 Gm/100 Ml) Syr 120 Ml",
+        "code": "51161805000008",
+        "quantity": "1 Bottle",
+        "comment": "Take 3 MilliLitre 2 Times Daily After Breakfast and Dinner",
+        "note": "(เขย่าขวดก่อนรับประทาน)ยาละลายเสมหะ",
+        "noteEn": "(Shake Well Before Use) Mucolytic",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "3",
+        "provider": "กนกวรรณ ชูสกุล แก้วเขียว, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Puroxan Syr (20mg/ml)(100 Ml)",
+        "code": "51018030401005",
+        "quantity": "1 Bottle",
+        "comment": "Take 2.5 MilliLitre 2 Times Daily After Breakfast and Dinner If needed",
+        "note": "ตวงยาด้วยอุปกรณ์ตวงยา รับประทานตามแพทย์สั่ง",
+        "noteEn": "Measure with a dosing device; take as prescribed.",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner If needed",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น เวลามีอาการ",
+        "dosage": "2.5",
+        "provider": "กนกวรรณ ชูสกุล แก้วเขียว, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "H/M",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn",
+          "prn"
+        ]
+      },
+      {
+        "drug": "Cefdinir 125 mg/5 mL SUSP 30 mL",
+        "code": "51101577000003",
+        "quantity": "1 Bottle",
+        "comment": "Take 3 MilliLitre 2 Times Daily After Breakfast and Dinner",
+        "note": "ยาฆ่าเชื้อ ไม่กินพร้อมธาตุเหล็ก-นม-แคลเซียม-ยาเคลือบกระเพาะ,รับประทานติดต่อกันจนยาหมด",
+        "noteEn": "(Take Till Finished don't take with milk antacid calcium iron compound) Antibiotic",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "3",
+        "provider": "กนกวรรณ ชูสกุล แก้วเขียว, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "10 days",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Pseudoephedrine 30 mg/5 mL SYRUP 60 mL",
+        "code": "51151719000003",
+        "quantity": "1 Bottle",
+        "comment": "Take 2.5 MilliLitre 3 Times Daily After Breakfast Lunch and Dinner If needed",
+        "note": "ยาแก้คัดจมูก",
+        "noteEn": "Stuffy nose",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner If needed",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น เวลามีอาการ",
+        "dosage": "2.5",
+        "provider": "กนกวรรณ ชูสกุล แก้วเขียว, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn",
+          "prn"
+        ]
+      }
+    ],
+    "allMeds": 10,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "stale-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 7 พฤศจิกายน 2569 เวลา 12:00 น.\tที่แผนก Pediatrics well กับ กนกวรรณ ชูสกุล แก้วเขียว, พญ. หมายเหตุ ไข้สมองอักเสบ เจอี ครั้งที่ 2\nคนไข้มีนัดหมาย วันที่ 30 พฤศจิกายน 2569 เวลา 08:00 น.\tที่แผนก Dental Center กับ ฉัตรวี ตั้งพัฒนาศิริ, ทพญ. หมายเหตุ f/u6 mo.",
+    "cacheSavedAt": 1792202733.9666972,
+    "refreshStatus": "refreshing"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792203304.993263
+    }
+  ],
+  "createdAt": 1792203304.2529678,
+  "displayContext": {
+    "patientName": "MASTER JADEPAT  ONSEECHAI",
+    "hn": "48-24-010478",
+    "patientId": "48-24-010478",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "917",
+    "doctor": "",
+    "diagnosis": "Acute bronchiolitis due to respiratory syncytial virus",
+    "pharmacistName": "อคิราภ์ วีรภัทรสกุล, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792203304.993263
+}

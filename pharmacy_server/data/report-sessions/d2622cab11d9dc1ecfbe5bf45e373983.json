@@ -1,0 +1,154 @@
+{
+  "id": "d2622cab11d9dc1ecfbe5bf45e373983",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "678f39745fe5db2893440a56",
+      "visitUid": "6acc359e6a52d6584b3d9730"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "น.ส. จิราพร ผาพิมพ์",
+      "hn": "48-25-000898",
+      "an": "I2610150591",
+      "room": "517"
+    },
+    "meds": [
+      {
+        "drug": "Maxitrol Eye Ointment (3.5 Gm) (tube)",
+        "code": "51019010301012",
+        "quantity": "2 Tube",
+        "comment": "Apply to the Affected Eye Once Daily Before Bedtime",
+        "note": "ป้ายยาที่ถุงเยื่อบุตาล่างตามแพทย์สั่ง ห้ามปลายหลอดสัมผัสดวงตา",
+        "noteEn": "Apply inside lower eyelid as prescribed; keep tube tip from touching the eye.",
+        "route": "Into Both Eyes",
+        "frequency": "Once Daily Before Bedtime",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน",
+        "dosage": "",
+        "provider": "วรัชญา พันธุ์พฤกษ์, รศ. พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      },
+      {
+        "drug": "TOBRA-DEX EYE DROP 5 ML",
+        "code": "51019010301009",
+        "quantity": "1 Bottle",
+        "comment": "Instill 1 Drop 4 Times A Day Morning Noon Evening and Bedtime",
+        "note": "(เขย่าขวดก่อนใช้ยา) ไม่เก็บยาไว้เกิน 1 เดือน หลังเปิดขวดใช้แล้ว",
+        "noteEn": "(Shake Well Before Use)(Do Not Use After Opening 1 Month)",
+        "route": "Into Right eye",
+        "frequency": "4 Times A Day Morning Noon Evening and Bedtime",
+        "frequencyTh": "วันละ 4 ครั้ง เช้า กลางวัน เย็น ก่อนนอน",
+        "dosage": "1",
+        "provider": "วรัชญา พันธุ์พฤกษ์, รศ. พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn",
+          "bed"
+        ]
+      },
+      {
+        "drug": "Ibuprofen 400 mg TABLET",
+        "code": "51142106000012",
+        "quantity": "10 Tablet",
+        "comment": "Take 1 Tablet Every 8 Hours If Needed For Pain",
+        "note": "(ทานหลังอาหารทันที) แก้ปวด-ลดไข้-ลดอักเสบของข้อและกล้ามเนื้อ",
+        "noteEn": "(ทานหลังอาหารทันที) แก้ปวด-ลดไข้-ลดอักเสบของข้อและกล้ามเนื้อ",
+        "route": "Orally",
+        "frequency": "Every 8 Hours If Needed For Pain",
+        "frequencyTh": "ทุก 8 ชั่วโมง เวลาปวด",
+        "dosage": "1",
+        "provider": "วรัชญา พันธุ์พฤกษ์, รศ. พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "Ibuprofen 400 mg TABLET 10 tab prn q 8 hr.",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      },
+      {
+        "drug": "Vislube EYE DROP (20'S)",
+        "code": "51142148000007",
+        "quantity": "1 Box",
+        "comment": "Instill 1 Drop Every 4 Hours",
+        "note": "ไม่เก็บยาไว้เกิน 12 ชั่วโมงหลังเปิดหลอดใช้แล้ว",
+        "noteEn": "After Opening the cap ,should use within 12 hours",
+        "route": "Into Both Eyes",
+        "frequency": "Every 4 Hours",
+        "frequencyTh": "ทุก 4 ชั่วโมง",
+        "dosage": "1",
+        "provider": "วรัชญา พันธุ์พฤกษ์, รศ. พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "เพิ่ม 1 กล่อง",
+        "broughtFromOutside": false,
+        "mealSlots": []
+      }
+    ],
+    "allMeds": 4,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "fresh-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 21 ตุลาคม 2569 เวลา 17:20 น.\tที่แผนก Eye Center กับ วรัชญา พันธุ์พฤกษ์, รศ. พญ. หมายเหตุ นัดติดตามอาการหลังผ่าตัดตาทั้ง 2 ข้าง",
+    "cacheSavedAt": 1792042195.2381036
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792042216.198087
+    }
+  ],
+  "createdAt": 1792042214.9118292,
+  "displayContext": {
+    "patientName": "MISS JIRAPORN  PHAPHIM",
+    "hn": "48-22-017287",
+    "patientId": "48-22-017287",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "517",
+    "doctor": "",
+    "diagnosis": "Divergent concomitant strabismus, Intermittent exotropia (Poor control strabismus)",
+    "pharmacistName": "ปัทมพร ศรีกัลป์, ภญ"
+  },
+  "error": null,
+  "updatedAt": 1792042216.198087
+}

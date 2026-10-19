@@ -1229,6 +1229,10 @@
     .instruction-secondary{grid-column:2 / -1;display:block;border-top:1px solid #dbeafe;margin-top:4px;padding-top:4px;white-space:pre-wrap}
     .col-qty .qty-main{display:inline}
     .qty-secondary{font-size:.95em}
+  .hmproc-shared-note { margin: 0; padding: 0; border: none; border-radius: 0; background: transparent; font-size: 10px; line-height: 1.3; break-inside: avoid; }
+    .hmproc-shared-note .foot-semi-line { margin: 3px 0; }
+    .hmproc-shared-note[hidden] { display: none !important; }
+    #hm-shared-process-note-text { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 1px; }
   </style>
 <link rel="stylesheet" href="page-home-med-a4.css"></head>
 
@@ -1389,11 +1393,9 @@
             <div class="hmproc-check-row" data-check="controlledRemaining"><span class="chk-dot">—</span> ไม่มียาเสพติดค้าง</div>
             <div class="hmproc-meta" id="hmprocMeta">HM Process not started for this visit</div>
 
-            <div class="foot-semi-line"></div>
 
-            <div class="hmproc-check-row"><span class="chk-box"></span> อธิบายยากลับบ้าน</div>
           </div>
-          <div class="hmproc-signature">ลงชื่อผู้จ่ายยา <span class="hmproc-signature-line"></span></div>
+          <div class="hmproc-shared-note" id="hm-shared-process-note" hidden><div class="foot-semi-line"></div><strong>Pharmacist note</strong><div id="hm-shared-process-note-text"></div></div>
         </div>
       </div></div>
           </td>

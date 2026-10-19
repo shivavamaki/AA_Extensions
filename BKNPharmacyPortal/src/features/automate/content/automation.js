@@ -301,7 +301,7 @@
       return records
         .filter((r) => r.status === wanted && isValidOrderNo(r.identity) && rowRecordMatchesFilter(r))
         .map((r) => nodes[r.index])
-        .filter((el) => el instanceof HTMLElement);
+        .filter((el) => el instanceof HTMLElement && window.ArcusShared.meetsRowConditions(el));
     }
 
     const rows = Array.from(document.querySelectorAll(ROW_SELECTOR))
@@ -309,7 +309,7 @@
 
     return rows.filter((row) => {
       const statusText = normalizeStatus(getCellText(row, 8));
-      return statusText === wanted && isValidAutoIdentity(row) && matchesRowFilter(textOf(row), getSelectedRowFilters(), row);
+      return window.ArcusShared.meetsRowConditions(row) && statusText === wanted && isValidAutoIdentity(row) && matchesRowFilter(textOf(row), getSelectedRowFilters(), row);
     });
   }
 
@@ -353,46 +353,77 @@
     }
     if (!saveBtn || state.stopRequested) return fail("allocate page not ready or stopped");
 
-    setStep("Saving allocate", "Sending Allocate once");
-    if (!(await clickAndSettle(saveBtn, { timeoutMs: CONFIG.maxSaveSettleMs }))) {
-      return fail("allocate confirm button could not be clicked");
-    }
-    window.ArcusPanel?.pushLog("info", "Allocate submitted once; waiting for result", meta);
-    let deadline = Date.now() + CONFIG.maxRouteWaitMs;
-    while (!state.stopRequested && Date.now() < deadline) {
-      const override = window.ArcusAutoOverride;
-      if (isWorkbenchPage()) {
-        if (await waitForWorkbenchReady()) return { ok: true, reason: "allocated and returned to workbench" };
-        return fail("workbench returned but did not become ready");
+    // Only a Save in an override dialog can authorize one post-dialog confirm.
+    // Closing/cancelling a dialog or a timeout alone must never authorize it.
+    const savedDialogs = new Set();
+    const observeOverrideSave = event => {
+      const button = event.target.closest?.("button");
+      const dialog = button?.closest("md-dialog, [role='dialog']");
+      if (dialog && dialogLooksLikeManualOverride(dialog) &&
+          button.getAttribute("aria-label")?.toLowerCase() === "save" &&
+          !button.disabled && button.getAttribute("aria-disabled") !== "true") {
+        savedDialogs.add(dialog);
       }
-      const dialog = findOpenDialog();
-      if (dialog && override?.isEnabled?.()) {
-        // Act explicitly; do not race the observer's debounce timer.
-        await override.handleIfPresent();
-        while (override.state.busy && !state.stopRequested) await sleep(100);
-        if (state.stopRequested) break;
-        if (override.isAwaitingHuman()) {
-          setStep("Waiting for pharmacist", override.state.awaitingReason || "Review the override dialog");
+    };
+    document.addEventListener("click", observeOverrideSave, true);
+    let reconfirmed = false;
+    try {
+      setStep("Saving allocate", "Sending Allocate once");
+      if (!(await clickAndSettle(saveBtn, { timeoutMs: CONFIG.maxSaveSettleMs }))) {
+        return fail("allocate confirm button could not be clicked");
+      }
+      window.ArcusPanel?.pushLog("info", "Allocate submitted once; waiting for result", meta);
+      let deadline = Date.now() + CONFIG.maxRouteWaitMs;
+      while (!state.stopRequested) {
+        // Give the original submission its full navigation budget first. Saving
+        // an override can itself commit; never race that delayed navigation.
+        if (Date.now() >= deadline) {
+          const savedAndClosed = [...savedDialogs].some(dialog => !document.contains(dialog));
+          if (reconfirmed || !savedAndClosed || !isAllocatePage() || findOpenDialog()) break;
+          const confirm = await waitForAllocatePageReady();
+          if (state.stopRequested || !isAllocatePage() || findOpenDialog() || !confirm) break;
+          reconfirmed = true;
+          setStep("Confirming allocate after override", "Sending one final Allocate after override Save");
+          if (!(await clickAndSettle(confirm, {
+            timeoutMs: CONFIG.maxSaveSettleMs, allowRepeat: true,
+          }))) return fail("post-override Allocate could not be clicked");
+          window.ArcusPanel?.pushLog("info", "Confirmed Allocate after saved override", meta);
+          deadline = Date.now() + CONFIG.maxRouteWaitMs;
+        }
+        const override = window.ArcusAutoOverride;
+        if (isWorkbenchPage()) {
+          if (await waitForWorkbenchReady()) return { ok: true, reason: "allocated and returned to workbench" };
+          return fail("workbench returned but did not become ready");
+        }
+        const dialog = findOpenDialog();
+        if (dialog && override?.isEnabled?.()) {
+          // Act explicitly; do not race the observer's debounce timer.
+          await override.handleIfPresent();
+          while (override.state.busy && !state.stopRequested) await sleep(100);
+          if (state.stopRequested) break;
+          if (override.isAwaitingHuman()) {
+            setStep("Waiting for pharmacist", override.state.awaitingReason || "Review the override dialog");
+            const reviewed = await waitForManualOverrideCompletion(meta);
+            if (!reviewed.ok) return fail(reviewed.reason);
+          } else if (findOpenDialog()) {
+            return fail("Unrecognized dialog left open for review");
+          }
+          deadline = Date.now() + CONFIG.maxRouteWaitMs;
+        } else if (dialog) {
+          if (!dialogLooksLikeManualOverride(dialog) || !state.settings.waitManualOverride) {
+            return fail("Dialog requires review; no automatic close or repeat Allocate was sent");
+          }
           const reviewed = await waitForManualOverrideCompletion(meta);
           if (!reviewed.ok) return fail(reviewed.reason);
-        } else if (findOpenDialog()) {
-          return fail("Unrecognized dialog left open for review");
+          deadline = Date.now() + CONFIG.maxRouteWaitMs;
         }
-        deadline = Date.now() + CONFIG.maxRouteWaitMs;
-      } else if (dialog) {
-        if (!dialogLooksLikeManualOverride(dialog) || !state.settings.waitManualOverride) {
-          return fail("Dialog requires review; no automatic close or repeat Allocate was sent");
-        }
-        const reviewed = await waitForManualOverrideCompletion(meta);
-        if (!reviewed.ok) return fail(reviewed.reason);
-        deadline = Date.now() + CONFIG.maxRouteWaitMs;
+        await sleep(150);
       }
-      // Saving the reason can trigger allocation itself. Never re-submit saveData
-      // simply because Angular has not navigated yet.
-      await sleep(150);
+      return fail(state.stopRequested ? "stopped; sent allocation is not undone" :
+        "Allocation result not confirmed. Check the order before retrying; no further Allocate was sent.");
+    } finally {
+      document.removeEventListener("click", observeOverrideSave, true);
     }
-    return fail(state.stopRequested ? "stopped; sent allocation is not undone" :
-      "Allocation result not confirmed. Check the order before retrying; no repeat Allocate was sent.");
   }
 
   /**
@@ -571,7 +602,8 @@
       try {
         setStep("Finding row", window.ArcusShared.shortText(snapshot.text, 90));
         const row = findRowBySnapshot(snapshot);
-        if (!row) return { ok: false, reason: "row not found" };
+        if (!row) return { ok: false, skipped: true, reason: "row missing or no longer meets conditions" };
+        if (!window.ArcusShared.meetsRowConditions(row)) return { skipped: true, reason: "Billing not completed" };
 
         setStep("Opening row", window.ArcusShared.shortText(snapshot.text, 90));
         await waitForWorkbenchReady();
@@ -625,6 +657,7 @@
       return { ok: false, noMatch, done: !noMatch, reason: found.reason };
     }
 
+    if (!window.ArcusShared.meetsRowConditions(found.row)) return { skipped: true };
     const rowText = window.ArcusShared.shortText(textOf(found.row), 120);
     const rowIdentity = getAutoRowIdentity(found.row);
     setStep("Opening target row", `${targetStatus} • ${rowIdentity} • ${rowText}`);
@@ -703,6 +736,7 @@
           break;
         }
 
+        if (result.skipped) { setStep("Row skipped", result.reason || "Row conditions not met"); continue; }
         state.stats.processed += 1;
         if (result.ok) {
           state.stats.success += 1;
@@ -754,6 +788,7 @@
         setStep(`Row ${i + 1}/${snapshots.length}`, `[${snapshot.rowType}] ${window.ArcusShared.shortText(snapshot.text, 100)}`);
 
         const result = await processSingleRow(snapshot, mode, functionName);
+        if (result.skipped) { setStep("Row skipped", result.reason || "Row conditions not met"); continue; }
         state.stats.processed += 1;
         if (result.ok) {
           state.stats.success += 1;

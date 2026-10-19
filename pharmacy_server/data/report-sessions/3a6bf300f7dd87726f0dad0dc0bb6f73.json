@@ -1,0 +1,349 @@
+{
+  "id": "3a6bf300f7dd87726f0dad0dc0bb6f73",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "5b8a574e3238d86bf0c25b86",
+      "visitUid": "6ad02a341b7f5aa048399170"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาย อภิรักษ์ เทพย์ปฏิพัธน์",
+      "hn": "48-15-014537",
+      "an": "I2610190160",
+      "room": "508"
+    },
+    "meds": [
+      {
+        "drug": "Atorvastatin Sandoz 20 mg TABLET",
+        "code": "51121810000013",
+        "quantity": "13 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "หากปวดกล้ามเนื้อหรืออ่อนแรงผิดปกติ โดยเฉพาะร่วมกับปัสสาวะเข้ม ให้พบแพทย์",
+        "noteEn": "Report unexplained muscle pain/weakness, especially with dark urine.",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ยุทธพงษ์ เต็มธนะกิจไพศาล, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Metformin HB 500 mg TABLET #",
+        "code": "51181517000017",
+        "quantity": "1 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "ยารักษาเบาหวาน",
+        "noteEn": "Antidiabetic",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ยุทธพงษ์ เต็มธนะกิจไพศาล, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "AvoDART 0.5 Mg Cap",
+        "code": "51182014000001",
+        "quantity": "1 Capsule",
+        "comment": "Take 1 Capsule Once Daily Before Bedtime",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "Once Daily Before Bedtime",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน",
+        "dosage": "1",
+        "provider": "ยุทธพงษ์ เต็มธนะกิจไพศาล, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      },
+      {
+        "drug": "Rivotril (0.5 Mg) Tab // #",
+        "code": "51141502000003",
+        "quantity": "1 Tablet",
+        "comment": "Take 1 Tablet Once Daily Before Bedtime",
+        "note": "อาจง่วงหรือเวียนหัว เลี่ยงขับรถ ใช้เครื่องจักร และดื่มแอลกอฮอล์",
+        "noteEn": "May cause drowsiness/dizziness; avoid driving, machinery, and alcohol.",
+        "route": "Orally",
+        "frequency": "Once Daily Before Bedtime",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน",
+        "dosage": "1",
+        "provider": "ยุทธพงษ์ เต็มธนะกิจไพศาล, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      },
+      {
+        "drug": "Lyrica (75 mg) Capsule //",
+        "code": "51141534000001",
+        "quantity": "1 Capsule",
+        "comment": "Take 1 Capsule Once Daily Before Bedtime",
+        "note": "(อาจทำให้ง่วงนอน)",
+        "noteEn": "May cause drowsiness",
+        "route": "Orally",
+        "frequency": "Once Daily Before Bedtime",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน",
+        "dosage": "1",
+        "provider": "ยุทธพงษ์ เต็มธนะกิจไพศาล, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      },
+      {
+        "drug": "10 mg xaTRAL XL",
+        "code": "51102211000001",
+        "quantity": "1 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "ห้ามหักแบ่ง หรือบดเคี้ยวเม็ดยา",
+        "noteEn": "Do not Crush, Cut, Chew, or Divide.",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ยุทธพงษ์ เต็มธนะกิจไพศาล, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "ยาเดิมหมดแล้ว ไม่เบิกเพิ่ม",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Jardiance TABLET (10 mg)",
+        "code": "51001100224011",
+        "quantity": "1 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "ปัสสาวะบ่อยได้ ดื่มน้ำให้พอ หากแสบขัดหรือคันอวัยวะเพศ ให้พบแพทย์",
+        "noteEn": "Urination may increase; stay hydrated and report urinary/genital symptoms.",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ยุทธพงษ์ เต็มธนะกิจไพศาล, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Dalacin-C 300 Mg Cap",
+        "code": "51101504000004",
+        "quantity": "42 Capsule",
+        "comment": "Take 2 Capsule 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "ยาฆ่าเชื้อ (รับประทานติดต่อกันจนหมด)",
+        "noteEn": "Antibiotic (Take Until Finished)",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "2",
+        "provider": "กิตติพงษ์ ดงแสง, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Opalmon TABLET 5 mcg",
+        "code": "51002010104001",
+        "quantity": "14 Tablet",
+        "comment": "Take 1 Tablet Once Daily Before Bedtime",
+        "note": "ลดความเจ็บปวด, ชาปลายประสาท อาจมีอาการคลื่นใส้หลังรับประทานยา",
+        "noteEn": "ลดความเจ็บปวด, ชาปลายประสาท อาจมีอาการคลื่นใส้หลังรับประทานยา",
+        "route": "Orally",
+        "frequency": "Once Daily Before Bedtime",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน",
+        "dosage": "1",
+        "provider": "กิตติพงษ์ ดงแสง, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      },
+      {
+        "drug": "Paracetamol/Codeine (300/15 mg) TABLET",
+        "code": "51014020101001",
+        "quantity": "30 Tablet",
+        "comment": "Take 1 Tablet Every 6 Hours If Needed For Severe Pain",
+        "note": "(อาจทำให้ง่วงนอน ท้องผูก), ไม่ควรทานเกิน 10 เม็ดต่อวัน",
+        "noteEn": "(It may cause drowsiness and constipation), Not take more than 10 tablets per day",
+        "route": "Orally",
+        "frequency": "Every 6 Hours If Needed For Severe Pain",
+        "frequencyTh": "ทุก 6 ชั่วโมง เวลาปวดมาก",
+        "dosage": "1",
+        "provider": "กิตติพงษ์ ดงแสง, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": []
+      },
+      {
+        "drug": "B-Coxib HB (Etoricoxib) 90 mg TABLET",
+        "code": "51142153000013",
+        "quantity": "14 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "แก้ปวด ลดอักเสบของข้อและกล้ามเนื้อ (ทานหลังอาหารทันที)",
+        "noteEn": "For pain (Anti-inflammatory-take after meal immediately)",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "กิตติพงษ์ ดงแสง, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "NacLong (10 Tab.) Effervescent",
+        "code": "51161701000004",
+        "quantity": "1 Tube",
+        "comment": "Take 1 Tablet 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "(ยา 1 เม็ด ละลายน้ำ ครึ่ง แก้วแล้วดื่ม) ยาละลายเสมหะ",
+        "noteEn": "(1 Tablet Dissolve 1/2 Glass Of water) Mucolytic",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "1",
+        "provider": "กิตติพงษ์ ดงแสง, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      }
+    ],
+    "allMeds": 12,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "live",
+    "allergies": {
+      "nkda": false,
+      "items": [
+        {
+          "type": "drug",
+          "allergen": "penicillin g potassium",
+          "reaction": "Rashes (regist)"
+        }
+      ],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 1 พฤศจิกายน 2569 เวลา 08:30 น.\tที่แผนก Heart Center กับ ยุทธพงษ์ เต็มธนะกิจไพศาล, นพ. หมายเหตุ เจาะ HbA1c ,lipid profile, AST, ALT ก่อนพบแพทย์\nคนไข้มีนัดหมาย วันที่ 1 พฤศจิกายน 2569 เวลา 09:40 น.\tที่แผนก Orthopedic Surgery กับ กิตติพงษ์ ดงแสง, นพ. หมายเหตุ s/p ACDF C3-6\nคนไข้มีนัดหมาย วันที่ 21 พฤศจิกายน 2569 เวลา 09:00 น.\tที่แผนก Medicine Unit กับ วีรจิตต์ โชติมงคล, ศ. นพ. หมายเหตุ FU 12 weeks with FBS, A1C, Cr, PSA"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792378495.3943343
+    }
+  ],
+  "createdAt": 1792378491.2389407,
+  "displayContext": {
+    "patientName": "MR. APIRAK  THEPPATIPAT",
+    "hn": "48-15-014537",
+    "patientId": "48-15-014537",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "508",
+    "doctor": "",
+    "diagnosis": "Cervical disc disorder with radiculopathy, Non-insulin-dependent diabetes mellitus, with other specified complications",
+    "pharmacistName": "อัปสร วัฒนาอุดมชัย, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792378495.3943343
+}

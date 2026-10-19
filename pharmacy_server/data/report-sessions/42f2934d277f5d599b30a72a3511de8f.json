@@ -1,0 +1,108 @@
+{
+  "id": "42f2934d277f5d599b30a72a3511de8f",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "5b8a57513238d86bf0c2b471",
+      "visitUid": "6ad3ad6f7da2501f5fd146bd"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาง นัยรัตน์ วงษ์ศาโรจน์",
+      "hn": "48-17-001020",
+      "an": "I2610180393",
+      "room": "509"
+    },
+    "meds": [
+      {
+        "drug": "omePRAzole (20 mg) capsule #",
+        "code": "51171909000001",
+        "quantity": "7 Capsule",
+        "comment": "Take 1 Capsule Once Daily Before Breakfast",
+        "note": "ยายับยั้งการหลั่งกรด (ควรทานก่อนอาหาร 1 ชม. หรือ หลังอาหาร 2 ชม.)",
+        "noteEn": "To inhibit acid secretion (Take 1 hour before meals or 2 hours after meals)",
+        "route": "Orally",
+        "frequency": "Once Daily Before Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนอาหารเช้า",
+        "dosage": "1",
+        "provider": "กฤษฎา เปานาเรียง, ผศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "bbf"
+        ]
+      },
+      {
+        "drug": "Duphalac Syr 100 Ml",
+        "code": "51171605000001",
+        "quantity": "1 Bottle",
+        "comment": "Take 30 MilliLitre Once Daily Before Bedtime",
+        "note": "(เขย่าขวดก่อนรับประทานยา) ยาระบาย",
+        "noteEn": "(Shake Well Before Use) Laxative",
+        "route": "Orally",
+        "frequency": "Once Daily Before Bedtime",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน",
+        "dosage": "30",
+        "provider": "กฤษฎา เปานาเรียง, ผศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      }
+    ],
+    "allMeds": 2,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "live",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "ไม่มีนัดติดตามอาการ แต่ถ้าพบอาการผิดปรกติหรืออาการแย่ลง แนะนำให้กลับมาพบแพทย์เพื่อตรวจเพิ่มเติม"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792298556.5585768
+    }
+  ],
+  "createdAt": 1792298554.5204842,
+  "displayContext": {
+    "patientName": "MRS. NAIYARAT  WONGSAROT",
+    "hn": "48-17-001020",
+    "patientId": "48-17-001020",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "509",
+    "doctor": "",
+    "diagnosis": "Abdominal pain, unspecified, Other and unspecified intestinal obstruction",
+    "pharmacistName": "พิจาริน แก้วจินดา, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792298556.5585768
+}

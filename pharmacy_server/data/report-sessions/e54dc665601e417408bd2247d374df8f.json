@@ -1,0 +1,55 @@
+{
+  "id": "e54dc665601e417408bd2247d374df8f",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "616259f45c533f0768f6572b",
+      "visitUid": "6ad186c2c3377fddebfb8015"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {},
+    "meds": [],
+    "allMeds": 0,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "live",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 29 พฤษภาคม 2570 เวลา 12:40 น.\tที่แผนก Pediatrics กับ รัฐพล อุปลา, ศ. นพ. หมายเหตุ ไข้หวัดใหญ่ประจำปี"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792299166.8508587
+    }
+  ],
+  "createdAt": 1792299163.7247348,
+  "displayContext": {
+    "patientName": "MISS PLOYLALIN  KUNCHITTITHIAN",
+    "hn": "48-21-016796",
+    "patientId": "48-21-016796",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "416",
+    "doctor": "",
+    "diagnosis": "Acute obstructive laryngitis [croup]",
+    "pharmacistName": "อัปสร วัฒนาอุดมชัย, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792299166.8508587
+}

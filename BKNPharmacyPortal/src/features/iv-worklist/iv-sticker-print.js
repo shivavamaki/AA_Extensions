@@ -54,7 +54,21 @@
 
   /* ── IPD label: 8 × 3.5 cm ──────────────────────────────────────────────── */
 
+  let globalMixTime = null;
+  function labelRow(row) {
+    if (!globalMixTime) return row;
+    const stability = Number(row.drug?.stabilityHours);
+    if (!Number.isFinite(stability) || stability <= 0) throw new Error('Missing stability rule for ' + (row.drug?.name || 'medicine'));
+    return {...row, preparedAt: globalMixTime,
+      expiresAt: new Date(Date.parse(globalMixTime) + stability * 3600000).toISOString()};
+  }
+  function setMixTime(value) {
+    if (value && !Number.isFinite(Date.parse(value))) throw new Error('Invalid global mix time');
+    globalMixTime = value ? new Date(value).toISOString() : null;
+  }
+
   function buildIpdLabel(r) {
+    r = labelRow(r);
     const d = r.drug || {};
     const isHad = !!d.had;
     const inStr = d.solvent ? ` in ${d.solvent}` : '';
@@ -66,7 +80,7 @@
   ${d.rate ? `<div class="rate-line">${esc(d.rate)}</div>` : ''}
   <div class="info-grid">
     <div class="info-row"><span class="info-key">Freq:</span><span class="info-val">${esc(d.freq || '')}</span></div>
-    <div class="info-row"><span class="info-key">Time:</span><span class="info-val">${esc(r.slot || '')}:00</span></div>
+    <div class="info-row"><span class="info-key">Time:</span><span class="info-val">${esc(String(r.slot || '').slice(0,5))}:00</span></div>
   </div>
   <div class="label-dates"><span>Mfd.: ${esc(fmtDatetime(r.preparedAt))}</span><span>Exp.: ${esc(fmtDatetime(r.expiresAt))}</span></div>
   <div class="label-sig"><span>Prep.: ${esc(r.preparedBy || '—')}</span><span>Check: ${esc(r.checkedBy || '—')}</span></div>
@@ -100,28 +114,29 @@
       .label-note { font-size: 6.5pt; margin-top: 1px; border-top: 0.5px solid #eee; padding-top: 1px; color: #333; flex-shrink: 0; }
       .label-storage { font-size: 6.5pt; color: #888; text-align: right; flex-shrink: 0; }`;
 
-  /* ── Small label: 4 × 2 cm ──────────────────────────────────────────────── */
+  /* ── Prep label: 8 × 3.5 cm ──────────────────────────────────────────────── */
 
   function buildSmallLabel(r) {
+    r = labelRow(r);
     const d = r.drug || {};
     return `<div class="label-sm">
-  <div class="sm-drug">${esc(labelDrug(d))} ${esc(d.dose)}</div>
+  <div class="sm-drug">${esc(labelDrug(d))} ${esc(d.dose)}${d.solvent ? ' in ' + esc(d.solvent) : ''}</div>
   <div class="sm-line">${esc(r.hn)} · ${esc(r.room)}</div>
-  <div class="sm-line">${esc(r.slot || '')}:00 · ${esc(d.freq || '')}</div>
+  <div class="sm-line">${esc(String(r.slot || '').slice(0,5))}:00 · ${esc(d.freq || '')}</div>
   <div class="sm-exp">Exp ${esc(fmtDatetime(r.expiresAt))}</div>
 </div>`;
   }
 
   const SMALL_CSS = `
-      @page { size: 4cm 2cm; margin: 0; }
+      @page { size: 8cm 3.5cm; margin: 0; }
       * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      html, body { margin: 0; padding: 0; width: 4cm; font-family: 'Sarabun', sans-serif; }
-      .label-sm { width: 4cm; height: 2cm; padding: 2px 4px; overflow: hidden;
-        display: flex; flex-direction: column; justify-content: space-between;
+      html, body { margin: 0; padding: 0; width: 8cm; font-family: 'Sarabun', sans-serif; }
+      .label-sm { width: 8cm; height: 3.5cm; padding: 2px 4px; overflow: hidden;
+        display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 3px; text-align: left;
         background: #fff; color: #000; page-break-after: always; }
-      .sm-drug { font-size: 7.5pt; font-weight: 700; line-height: 1.1; }
-      .sm-line { font-size: 6pt; color: #333; }
-      .sm-exp  { font-size: 6pt; font-weight: 700; border-top: .5px solid #ccc; padding-top: 1px; }`;
+      .sm-drug { font-size: 9.375pt; font-weight: 700; line-height: 1.1; }
+      .sm-line { font-size: 7.5pt; color: #333; }
+      .sm-exp  { margin-top: auto; font-size: 7.5pt; font-weight: 700; border-top: .5px solid #ccc; padding-top: 1px; }`;
 
   /* ── Send report ────────────────────────────────────────────────────────── */
 
@@ -137,7 +152,7 @@
         <td class="c">${esc(r.room)}</td>
         <td>${esc(r.hn)}<div class="sub">${esc(r.name)}</div></td>
         <td>${esc(r.drug.name)} ${esc(r.drug.dose)}<div class="sub">${esc(r.drug.solvent || '')}</div></td>
-        <td class="c">${esc(r.slot || '')}:00</td>
+        <td class="c">${esc(String(r.slot || '').slice(0,5))}:00</td>
         <td class="c">${r.drug.had ? '<b class="had">HAD</b>' : ''}</td>
         <td class="c">${esc(fmtDatetime(r.expiresAt))}</td>
         <td class="sig"></td>
@@ -219,11 +234,12 @@
   }
 
   root.IVSticker = {
-    esc, fmtDatetime,
+    esc, fmtDatetime, setMixTime, labelRow,
     buildIpdLabel, buildSmallLabel, buildSendReport,
     IPD_CSS, SMALL_CSS, REPORT_CSS,
     printIpd:   rows => printHTML(rows.map(buildIpdLabel).join(''), IPD_CSS),
     printSmall: rows => printHTML(rows.map(buildSmallLabel).join(''), SMALL_CSS),
+    printBoth: rows => printHTML(rows.map(r => buildIpdLabel(r) + buildSmallLabel(r)).join(''), IPD_CSS + SMALL_CSS),
     printReport: (groups, meta) => printHTML(buildSendReport(groups, meta || {}), REPORT_CSS),
   };
 })(typeof window !== 'undefined' ? window : globalThis);

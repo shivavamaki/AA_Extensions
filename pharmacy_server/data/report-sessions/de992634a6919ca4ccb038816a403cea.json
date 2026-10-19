@@ -1,0 +1,199 @@
+{
+  "id": "de992634a6919ca4ccb038816a403cea",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "66a852d129648305752b3d5f",
+      "visitUid": "6ad2eeb9bd5e2c7eb38b38d5"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "ด.ญ. พิมพ์ณิชา กุลจิตติเธียร",
+      "hn": "48-24-008295",
+      "an": "I2610180190",
+      "room": "415"
+    },
+    "meds": [
+      {
+        "drug": "Montelukast 4 mg GRANULES",
+        "code": "51161569150000",
+        "quantity": "7 Pack",
+        "comment": "Take 1 Pack Once Daily Before Bedtime",
+        "note": "",
+        "noteEn": "",
+        "route": "Orally",
+        "frequency": "Once Daily Before Bedtime",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน",
+        "dosage": "1",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      },
+      {
+        "drug": "Ibuprofen Ped 100mg/5mL SUSP 60mL",
+        "code": "51142106000013",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre Every 6 Hours If Needed For High Fever",
+        "note": "(ทานหลังอาหารทันที) แก้ปวด-ลดไข้-ลดอักเสบของข้อและกล้ามเนื้อ",
+        "noteEn": "(Take after meal immediately) For pain-fever-inflammation",
+        "route": "Orally",
+        "frequency": "Every 6 Hours If Needed For High Fever",
+        "frequencyTh": "ทุก 6 ชั่วโมง เวลามีไข้สูง",
+        "dosage": "5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      },
+      {
+        "drug": "Aerius Oral Solution 60 Ml",
+        "code": "51161633000002",
+        "quantity": "1 Bottle",
+        "comment": "Take 3 MilliLitre Once Daily After Dinner",
+        "note": "แก้แพ้ แก้คัน ลดน้ำมูก",
+        "noteEn": "For allergy runny nose",
+        "route": "Orally",
+        "frequency": "Once Daily After Dinner",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเย็น",
+        "dosage": "3",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "adn"
+        ]
+      },
+      {
+        "drug": "Cefdinir 125 mg/5 mL SUSP 30 mL",
+        "code": "51101577000003",
+        "quantity": "1 Bottle",
+        "comment": "Take 3.5 MilliLitre 2 Times Daily After Breakfast and Dinner",
+        "note": "ยาฆ่าเชื้อ ไม่กินพร้อมธาตุเหล็ก-นม-แคลเซียม-ยาเคลือบกระเพาะ,รับประทานติดต่อกันจนยาหมด",
+        "noteEn": "(Take Till Finished don't take with milk antacid calcium iron compound) Antibiotic",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "3.5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Pseudoephedrine 30 mg/5 mL SYRUP 60 mL",
+        "code": "51151719000003",
+        "quantity": "1 Bottle",
+        "comment": "Take 2.5 MilliLitre 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "ยาแก้คัดจมูก",
+        "noteEn": "Stuffy nose",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "2.5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Tempra Forte Syr **ฟ้า**(250 mg/5 mL) (60Ml)",
+        "code": "51142001000019",
+        "quantity": "1 Bottle",
+        "comment": "Take 3 MilliLitre Every 4 Hours If Needed For Fever",
+        "note": "(เขย่าขวดก่อนใช้ยา) ยาแก้ปวด-ลดไข้",
+        "noteEn": "(Shake Well Before Use) For Pain Or Fever",
+        "route": "Orally",
+        "frequency": "Every 4 Hours If Needed For Fever",
+        "frequencyTh": "ทุก 4 ชั่วโมง เวลามีไข้",
+        "dosage": "3",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      }
+    ],
+    "allMeds": 6,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "live",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 22 ตุลาคม 2569 เวลา 10:40 น.\tที่แผนก Pediatrics well กับ รัฐพล อุปลา, ศ. นพ. หมายเหตุ รับวัคซีนตามช่วงอายุ **กรุณานำสมุดวัคซีนมาด้วยค่ะ**"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792293506.2186217
+    }
+  ],
+  "createdAt": 1792293505.1537514,
+  "displayContext": {
+    "patientName": "MISS PIMNICHA  KUNCHITTITHIAN",
+    "hn": "48-24-008295",
+    "patientId": "48-24-008295",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "415",
+    "doctor": "",
+    "diagnosis": "Acute obstructive laryngitis [croup], Acute bronchitis due to respiratory syncytial virus",
+    "pharmacistName": "พิจาริน แก้วจินดา, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792293506.2186217
+}

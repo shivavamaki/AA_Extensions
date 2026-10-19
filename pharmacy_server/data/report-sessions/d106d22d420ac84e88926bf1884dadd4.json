@@ -1,0 +1,82 @@
+{
+  "id": "d106d22d420ac84e88926bf1884dadd4",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "6aa98380deacb7e470d3961c",
+      "visitUid": "6ad49e0ff6a662b75b9b7695"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "ด.ช. ปุณณเมธ บูรภัทรพงษ์",
+      "hn": "48-26-011522",
+      "an": "I2610190277",
+      "room": "905"
+    },
+    "meds": [
+      {
+        "drug": "Tylenol Infant Drop 80 Mg/ 0.8Ml",
+        "code": "51142001000013",
+        "quantity": "1 Bottle",
+        "comment": "Take 0.4 MilliLitre Every 4 Hours If Needed For Fever",
+        "note": "(เขย่าขวดก่อนใช้ยา) ยาแก้ปวด-ลดไข้",
+        "noteEn": "(Shake Well Before Use) For Pain Or Fever",
+        "route": "Orally",
+        "frequency": "Every 4 Hours If Needed For Fever",
+        "frequencyTh": "ทุก 4 ชั่วโมง เวลามีไข้",
+        "dosage": "0.4",
+        "provider": "วัชรินทร์ อยู่สำราญ, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      }
+    ],
+    "allMeds": 1,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "live",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 15 พฤศจิกายน 2569 เวลา 10:00 น.\tที่แผนก Pediatrics well กับ วัชรินทร์ อยู่สำราญ, นพ. หมายเหตุ รับวัคซีนรวมห้าโรคและไวรัสโรต้า งดนมก่อนมารับวัคซีน 1-2 ชั่วโมง"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792382559.1660182
+    }
+  ],
+  "createdAt": 1792382556.474944,
+  "displayContext": {
+    "patientName": "MASTER PUNNAMET  BOORAPHATTARAPHONG",
+    "hn": "48-18-018486",
+    "patientId": "48-18-018486",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "905",
+    "doctor": "",
+    "diagnosis": "Fever, unspecified",
+    "pharmacistName": "อัปสร วัฒนาอุดมชัย, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792382559.1660182
+}

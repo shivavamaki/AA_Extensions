@@ -1,0 +1,205 @@
+{
+  "id": "004f2c32b7dff07469ffcb58f1e86f7d",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "6ad1b1d56313203aa65de2fc",
+      "visitUid": "6ad1b1d5cc4c778b09248ad8"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาย รัชโยธิน นาชัยลอง",
+      "hn": "48-26-013030",
+      "an": "I2610161033",
+      "room": "811"
+    },
+    "meds": [
+      {
+        "drug": "Prednisolone 5 mg TABLET",
+        "code": "51181708000001",
+        "quantity": "15 Tablet",
+        "comment": "Take 2 Tablet 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "(ยาลดการอักเสบ รับประทานหลังอาหารทันที)",
+        "noteEn": "(Antiinflammation, Take After Meal Immediately )",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "2",
+        "provider": "เพ็ญนภา จำปาทอง, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Hialid Mini Eye Drop 0.3% (0.4 mL)",
+        "code": "51142148000058",
+        "quantity": "20 Tube",
+        "comment": "Instill 4 Times A Day Morning Noon Evening and Bedtime",
+        "note": "หยอดตาตามแพทย์สั่ง ห้ามปลายหลอดสัมผัสดวงตาหรือผิว",
+        "noteEn": "Instill as prescribed; do not let the dropper tip touch the eye or skin.",
+        "route": "Into Left Eye",
+        "frequency": "4 Times A Day Morning Noon Evening and Bedtime",
+        "frequencyTh": "วันละ 4 ครั้ง เช้า กลางวัน เย็น ก่อนนอน",
+        "dosage": "",
+        "provider": "เพ็ญนภา จำปาทอง, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn",
+          "bed"
+        ]
+      },
+      {
+        "drug": "Tylenol 8 Hour (650 Mg) Caplet",
+        "code": "51142001000001",
+        "quantity": "20 Caplet",
+        "comment": "Take 1 Capsule Every 8 Hours When have Symptom",
+        "note": "ยาแก้ปวด-ลดไข้",
+        "noteEn": "For pain or fever",
+        "route": "Orally",
+        "frequency": "Every 8 Hours When have Symptom",
+        "frequencyTh": "ทุก 8 ชั่วโมง เวลามีอาการ",
+        "dosage": "1",
+        "provider": "เพ็ญนภา จำปาทอง, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "prn"
+        ]
+      },
+      {
+        "drug": "Pred Forte Eye Drop (1%) (5 mL)",
+        "code": "51181730000001",
+        "quantity": "1 Bottle",
+        "comment": "Instill 1 Drop Every 2 Hours",
+        "note": "(เขย่าขวดก่อนใช้ยา) ไม่เก็บยาไว้เกิน 1 เดือน หลังเปิดขวดใช้แล้ว",
+        "noteEn": "(Shake Well Before Use)(Do Not Use After Opening 1 Month)",
+        "route": "Into Left Eye",
+        "frequency": "Every 2 Hours",
+        "frequencyTh": "ทุก 2 ชั่วโมง",
+        "dosage": "1",
+        "provider": "เพ็ญนภา จำปาทอง, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "LE q 2 hr-hs * 5 days then qid (ยาเดิม และยาใหม่)",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      },
+      {
+        "drug": "Combigan (5 mL) EYE DROP",
+        "code": "51019010504002",
+        "quantity": "1 Bottle",
+        "comment": "Instill 1 Drop 2 Times Daily Morning and Evening",
+        "note": "ไม่เก็บยาไว้เกิน 1 เดือน หลังเปิดขวดใช้แล้ว",
+        "noteEn": "(Do Not Use After Opening 1 Month)",
+        "route": "Into Left Eye",
+        "frequency": "2 Times Daily Morning and Evening",
+        "frequencyTh": "วันละ 2 ครั้ง เช้า เย็น",
+        "dosage": "1",
+        "provider": "เพ็ญนภา จำปาทอง, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Maxitrol Eye Ointment (3.5 Gm) (tube)",
+        "code": "51019010301012",
+        "quantity": "1 Tube",
+        "comment": "Apply to the Affected Eye Once Daily Before Bedtime",
+        "note": "ป้ายยาที่ถุงเยื่อบุตาล่างตามแพทย์สั่ง ห้ามปลายหลอดสัมผัสดวงตา",
+        "noteEn": "Apply inside lower eyelid as prescribed; keep tube tip from touching the eye.",
+        "route": "Into Left Eye",
+        "frequency": "Once Daily Before Bedtime",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน",
+        "dosage": "",
+        "provider": "เพ็ญนภา จำปาทอง, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      }
+    ],
+    "allMeds": 6,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "fresh-cache",
+    "allergies": {
+      "nkda": false,
+      "items": [],
+      "hasRecord": false
+    },
+    "appointmentText": "ไม่มีนัดติดตามอาการ แต่ถ้าพบอาการผิดปรกติหรืออาการแย่ลง แนะนำให้กลับมาพบแพทย์เพื่อตรวจเพิ่มเติม",
+    "cacheSavedAt": 1792144757.7498217
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792144773.249234
+    }
+  ],
+  "createdAt": 1792144772.0301507,
+  "displayContext": {
+    "patientName": "MR. RATCHAYOTHIN  NACHAILONG",
+    "hn": "48-17-014509",
+    "patientId": "48-17-014509",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "504",
+    "doctor": "",
+    "diagnosis": "Acute left ocular pain, Ocular pain, Acute and subacute iridocyclitis, Glaucoma suspect",
+    "pharmacistName": "พิจาริน แก้วจินดา, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792144773.249234
+}

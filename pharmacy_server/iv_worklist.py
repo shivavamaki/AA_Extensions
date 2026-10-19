@@ -142,6 +142,8 @@ def transition_error(row, to, checked_by=None):
     """'' if the move is allowed, else why not. Mirrors iv-worklist-core.js."""
     if not row:
         return 'No record'
+    if row.get('removedAt'):
+        return 'Removed orders are read-only'
     frm = row.get('status')
     if frm == to:
         return ''
@@ -243,6 +245,8 @@ def patch_fields(data_dir, row_id, fields, atomic_write_json, date_str=None):
         if idx < 0:
             return None, 'Not found'
         row = rows[idx]
+        if row.get('removedAt'):
+            return None, 'Removed orders are read-only'
         for k, v in (fields or {}).items():
             if k not in ALLOWED:
                 continue
@@ -276,7 +280,27 @@ def dose_key(row):
         row.get('slot') or '')
 
 
-def sync_doses(data_dir, incoming, atomic_write_json, date_str=None):
+def acknowledge_cancellation(data_dir, row_id, user, atomic_write_json, date_str=None):
+    if not isinstance(user, str) or not user.strip():
+        return None, 'Staff name is required'
+    date_str = date_str or today_str()
+    with _lock:
+        rows = load_day(data_dir, date_str)
+        row = next((row for row in rows if row.get('id') == row_id), None)
+        if not row:
+            return None, 'Not found'
+        if row.get('status') != 'cancelled':
+            return None, 'Only cancelled orders can be acknowledged'
+        if row.get('cancellationAcknowledgedAt'):
+            return row, None
+        now = _now_iso()
+        row.update(cancellationAcknowledgedAt=now, cancellationAcknowledgedBy=user.strip())
+        row.setdefault('auditLog', []).append({'ts': now, 'user': user.strip(), 'action': 'Cancellation acknowledged'})
+        save_day(data_dir, date_str, rows, atomic_write_json)
+        return row, None
+
+
+def sync_doses(data_dir, incoming, atomic_write_json, date_str=None, additive=False):
     """Upsert today's doses from the extractor.
 
     Idempotent: the getter runs repeatedly through the day, so a dose already on
@@ -338,6 +362,18 @@ def sync_doses(data_dir, incoming, atomic_write_json, date_str=None):
             seen.add(k)
             cur = by_key.get(k)
             if cur:
+                if cur.get('removedAt'):
+                    continue
+                old_location = {'ward': cur.get('ward') or '', 'room': cur.get('room') or ''}
+                new_location = {key: inc.get(key, cur.get(key)) or '' for key in ('ward', 'room')}
+                # Empty extraction is not evidence that the patient moved.
+                if new_location['room'] and old_location != new_location:
+                    now = _now_iso()
+                    change = {'ts': now, 'from': old_location, 'to': new_location}
+                    cur.setdefault('roomChanges', []).append(change)
+                    cur.setdefault('auditLog', []).append({'ts': now, 'user': 'system',
+                        'action': 'Room changed: ' + old_location['ward'] + ' / ' + old_location['room'] +
+                                  ' → ' + new_location['ward'] + ' / ' + new_location['room']})
                 # Refresh only the order-derived facts; never the workflow state.
                 for f in ('hn', 'name', 'ward', 'room', 'drug', 'dueAt', 'note'):
                     if f in inc:
@@ -354,7 +390,7 @@ def sync_doses(data_dir, incoming, atomic_write_json, date_str=None):
 
         cancelled = 0
         for r in existing:
-            if dose_key(r) in seen:
+            if r.get('removedAt') or additive or dose_key(r) in seen:
                 continue
             if r.get('status') in ('ordered', 'pending'):
                 r['status'] = 'cancelled'
@@ -418,7 +454,10 @@ def find_prep(data_dir, code=None, name=None):
     if code and str(code) in c['by_code']:
         return c['by_code'][str(code)]
     if name:
-        k = str(name).strip().lower()
+        k = ' '.join(str(name).split()).casefold()
+        exact = [it for it in c['by_code'].values() if ' '.join(str(it.get('itemName') or '').split()).casefold() == k]
+        if len(exact) == 1:
+            return exact[0]
         for nm, it in c['by_name']:
             if nm and (nm in k or k in nm):
                 return it
@@ -588,7 +627,24 @@ def expand_order(order, drug_info, date_str=None):
             'checkedAt': None, 'sentAt': None,
             'preparedBy': None, 'checkedBy': None, 'sentBy': None,
             'priority': 'urgent' if drug_info.get('type') == 'HAD' else 'routine',
-            'note': order.get('remark') or '',
+            'note': '',  # User-entered preparation note; do not seed from order remarks.
             'auditLog': [],
         })
     return out
+
+
+def remove_from_queue(data_dir, row_id, user, atomic_write_json, date_str=None):
+    """Soft removal: retain the dose, workflow state and complete audit history."""
+    if not isinstance(user, str) or not user.strip():
+        return None, 'Staff name is required'
+    with _lock:
+        rows = load_day(data_dir, date_str or today_str())
+        row = next((r for r in rows if r.get('id') == row_id), None)
+        if not row:
+            return None, 'Not found'
+        if not row.get('removedAt'):
+            now = _now_iso()
+            row.update(removedAt=now, removedBy=user.strip())
+            row.setdefault('auditLog', []).append({'ts':now, 'user':user.strip(), 'action':'Removed from IV queue'})
+            save_day(data_dir, date_str or today_str(), rows, atomic_write_json)
+        return row, None

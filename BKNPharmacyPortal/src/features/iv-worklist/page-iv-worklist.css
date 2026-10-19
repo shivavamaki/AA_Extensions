@@ -533,3 +533,91 @@ body {
 .ivw-mixrow{display:flex;gap:6px;align-items:center}
 .ivw-mixrow .ivw-userinput{flex:1;min-width:0}
 .ivw-mixrow .ivw-btn-sm{flex-shrink:0;white-space:nowrap}
+
+.ivw-atb-requests { margin: 12px 18px; padding: 12px; border: 1px solid #e0b060; border-radius: 8px; background: #fdf2d9; color: #2d3548; }
+.ivw-atb-request { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 8px 0; border-top: 1px solid #ead7ae; }
+.ivw-atb-request span { flex: 1; }
+
+/* Compact bench controls; filters expand only when needed. */
+.ivw-header { padding: 8px 12px; gap: 8px; flex-wrap: nowrap; overflow-x: auto; }
+.ivw-header-icon { font-size: 20px; }
+.ivw-title { font-size: 15px; white-space: nowrap; }
+.ivw-subtitle { display: none; }
+.ivw-userbox { flex-direction: row; align-items: center; gap: 5px; flex: 0 0 auto; }
+.ivw-userbox > label { font-size: 10px; white-space: nowrap; }
+.ivw-userinput { width: 145px; padding: 5px 7px; font-size: 12px; }
+.ivw-header .ivw-btn { padding: 6px 8px; font-size: 11px; white-space: nowrap; }
+.ivw-filters { margin: 8px 12px; padding: 6px 10px; }
+.ivw-filters-toggle { padding: 4px 0; }
+.ivw-filter-grid { gap: 8px 12px; }
+.ivw-filter-grid .ivw-frow { flex-direction: row; align-items: center; gap: 6px; }
+.ivw-flabel { font-size: 11px; white-space: nowrap; }
+.ivw-chips { gap: 4px; }
+/* Pending ATB requests remain visible until acknowledged; no banner space. */
+.ivw-atb-requests { position: fixed; top: 65px; right: 14px; z-index: 1500; width: min(370px, calc(100vw - 28px)); max-height: 65vh; overflow-y: auto; margin: 0; padding: 12px; border: 1px solid #e0b060; border-radius: 10px; background: #fdf2d9; box-shadow: 0 8px 28px rgba(45,53,72,.2); }
+.ivw-atb-requests[hidden], .ivw-error-popup[hidden] { display: none !important; }
+.ivw-atb-requests h3 { font-size: 13px; margin: 0 0 8px; }
+.ivw-atb-request { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 10px 0; }
+.ivw-atb-request span { grid-column: 1 / -1; font-size: 12px; }
+.ivw-atb-request small { font-size: 10px; align-self: center; }
+.ivw-atb-request .ivw-btn { font-size: 11px; padding: 5px 7px; }
+.ivw-error-popup { position: fixed; top: 65px; right: 14px; z-index: 1600; max-width: min(370px, calc(100vw - 28px)); padding: 12px; background: #fde8e8; border: 1px solid #e07b7b; border-radius: 10px; box-shadow: 0 8px 28px rgba(45,53,72,.2); font-size: 12px; }
+.ivw-error-popup button { margin-left: 8px; }
+@media print { .ivw-atb-requests, .ivw-error-popup { display: none !important; } }
+
+.ivw-change-view { margin: 12px; padding: 14px; background: #fff; border: 1px solid #dde2ef; border-radius: 10px; }
+.ivw-change-card { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 12px; margin-top: 10px; border: 1px solid #dde2ef; border-radius: 8px; background: #f4f6fb; }
+.ivw-change-card p { margin: 0; }
+.ivw-change-card small { color: #5a6480; }
+.ivw-location-change { color: #3a6fa3; font-weight: 600; }
+
+/* Floating left controls leave the filters and worklist in the main viewport. */
+body:has(#ivw-controls-panel) { padding-top: 45px; }
+.ivw-controls-toggle { position: fixed; top: 9px; left: 12px; z-index: 1200; box-shadow: 0 2px 8px rgba(45,53,72,.12); }
+.ivw-controls-panel { position: fixed; top: 48px; left: 12px; z-index: 1200; width: min(350px, calc(100vw - 24px)); max-height: calc(100vh - 62px); overflow-y: auto; background: var(--ivw-panel); border: 1px solid var(--ivw-line); border-radius: 12px; box-shadow: 0 12px 35px rgba(45,53,72,.2); }
+.ivw-controls-panel[hidden] { display: none !important; }
+.ivw-controls-heading { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; background: #eef2f6; border-bottom: 1px solid var(--ivw-line); font-size: 12px; }
+.ivw-controls-panel .ivw-header { position: static; display: flex; flex-wrap: wrap; overflow: visible; padding: 12px; gap: 9px; }
+.ivw-controls-panel .ivw-header > div:has(.ivw-title) { flex: 1; }
+.ivw-controls-panel .ivw-title { white-space: normal; font-size: 13px; }
+.ivw-controls-panel .ivw-userbox { width: 100%; justify-content: space-between; }
+.ivw-controls-panel .ivw-userinput { width: 175px; }
+.ivw-controls-panel .ivw-header .ivw-spacer { display: none; }
+.ivw-controls-panel .ivw-progress-wrap { display: flex; flex-direction: column; margin: 8px 10px; padding: 0; gap: 8px; }
+.ivw-controls-panel .ivw-progress-wards { display: flex; flex-wrap: wrap; gap: 6px; }
+.ivw-controls-panel .ivw-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px 10px 12px; }
+.ivw-controls-panel .ivw-stat { padding: 9px; }
+.ivw-controls-panel .ivw-stat-num { font-size: 20px; }
+@media print { .ivw-controls-toggle, .ivw-controls-panel { display: none !important; } body:has(#ivw-controls-panel) { padding-top: 0; } }
+
+/* Hospital-wide IV ATB scan review. */
+.ivw-scan-overlay { position:fixed; inset:0; z-index:2000; background:#20334f66; display:flex; align-items:center; justify-content:center; padding:24px; }
+.ivw-scan-overlay[hidden] { display:none; }
+.ivw-scan-panel { width:min(1360px,96vw); max-height:92vh; display:flex; flex-direction:column; background:#fff; border:1px solid #d8e3ef; border-radius:12px; padding:20px; box-shadow:0 15px 60px #17304f33; color:#243b53; }
+.ivw-scan-panel header { display:flex; align-items:center; justify-content:space-between; gap:15px; }
+.ivw-scan-panel h2 { margin:0; font-size:20px; }
+.ivw-scan-panel p { margin:12px 0; font-size:13px; }
+.ivw-scan-toolbar { display:flex; gap:8px; flex-wrap:wrap; }
+.ivw-scan-toolbar button:last-child { background:#1976bd; color:white; }
+.ivw-scan-status { padding:12px; background:#eef5fc; border-radius:7px; }
+.ivw-scan-table-wrap { overflow:auto; min-height:180px; }
+.ivw-scan-panel table { width:100%; min-width:850px; border-collapse:collapse; font-size:13px; }
+.ivw-scan-panel th { position:sticky; top:0; background:#eaf2fa; text-align:left; }
+.ivw-scan-panel th,.ivw-scan-panel td { padding:10px; border-bottom:1px solid #dce6f0; vertical-align:top; white-space:pre-line; }
+.ivw-scan-warning td:last-child { color:#9b5a0c; }
+.ivw-scan-panel input[type=checkbox] { width:18px; height:18px; }
+
+.ivw-global-mix { flex: 1 1 100%; }
+.ivw-global-mix .ivw-mixrow { display:flex; gap:5px; }
+.ivw-global-mix input { min-width:0; flex:1; }
+.ivw-global-mix small { color:var(--ivw-muted,#64748b); font-size:10px; }
+.ivw-quick-filter { display:flex; align-items:center; gap:6px; color:#546c88; font-size:12px; }
+.ivw-quick-filter select { width:150px; max-width:200px; }
+.ivw-controls-panel .ivw-global-mix { flex-direction:column; align-items:stretch; gap:5px; }
+.ivw-controls-panel .ivw-global-mix .ivw-mixrow { width:100%; }
+.ivw-controls-panel .ivw-global-mix input { width:0; font-size:12px; }
+
+.ivw-wardgroup-cards[hidden] { display:none !important; }
+.ivw-ward-toggle { min-width:28px; margin-right:7px; }
+.ivw-remove { color:#ad3444; border-color:#edc9d0; flex-shrink:0; }
+.ivw-board-divider { border:0; border-top:2px solid #d8e3ee; margin:22px 18px 14px; }

@@ -1,18 +1,12 @@
-/* iv-version.js — feature version + offline staff fallback.
- *
- * ALPHA. 0.0.1 is deliberate: the board runs against real data but the
- * ArcusAir getter is not written yet, so nothing here should be trusted as the
- * system of record. The banner in the header says so on every screen — a
- * pharmacist must never mistake this for the live queue.
- */
+/* IV worklist feature version and offline staff fallback. */
 (function (root) {
   'use strict';
 
   root.IV_VERSION = {
-    version: '0.0.1',
+    version: '0.1.0',
     stage: 'alpha',
-    label: 'v0.0.1 alpha',
-    built: '2026-08-30',
+    label: 'v0.1.0 alpha',
+    built: '2026-10-15',
   };
 
   /* Mirror of rx/iv-staff.json, used only when the server is unreachable so the

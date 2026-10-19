@@ -1,0 +1,130 @@
+{
+  "id": "d467f1a1ed265d1eb929c0da71a0827c",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "61f9ebae52fdbc2d9ac1f12c",
+      "visitUid": "6ad073eb4f8d3f6ff2170106"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "ด.ญ. รวิสรา วานิชานนท์",
+      "hn": "48-22-003108",
+      "an": "I2610160238",
+      "room": "401"
+    },
+    "meds": [
+      {
+        "drug": "Panadol 6-12 (250 mg/5 mL) Susp.(60 mL)",
+        "code": "51142001000037",
+        "quantity": "1 Bottle",
+        "comment": "Take 3.5 MilliLitre Every 4 Hours If Needed For Fever",
+        "note": "(เขย่าขวดก่อนใช้ยา) ยาแก้ปวด-ลดไข้",
+        "noteEn": "(Shake Well Before Use) For Pain Or Fever",
+        "route": "Orally",
+        "frequency": "Every 4 Hours If Needed For Fever",
+        "frequencyTh": "ทุก 4 ชั่วโมง เวลามีไข้",
+        "dosage": "3.5",
+        "provider": "ประทับใจ นิ่มบริบูรณ์พร, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      },
+      {
+        "drug": "Ibuprofen Ped 100mg/5mL SUSP 60mL",
+        "code": "51142106000013",
+        "quantity": "1 Bottle",
+        "comment": "Take 6 MilliLitre 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "** ทานถึงวันที่ 17 ต.ค. 69 **\n(ทานหลังอาหารทันที) แก้ปวด-ลดไข้-ลดอักเสบของข้อและกล้ามเนื้อ",
+        "noteEn": "** ทานถึงวันที่ 17 ต.ค. 69 **\n(Take after meal immediately) For pain-fever-inflammation",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "6",
+        "provider": "ประทับใจ นิ่มบริบูรณ์พร, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "** ทานถึงวันที่ 17 ต.ค. 69 **",
+        "comments": "ทานจนครบ 3 วัน",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Desloratadine 0.5 mg/mL SYRUP 60 mL",
+        "code": "51161633000005",
+        "quantity": "1 Bottle",
+        "comment": "Take 4 MilliLitre Once Daily After Dinner",
+        "note": "แก้แพ้ แก้คัน ลดน้ำมูก",
+        "noteEn": "For allergy runny nose",
+        "route": "Orally",
+        "frequency": "Once Daily After Dinner",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเย็น",
+        "dosage": "4",
+        "provider": "ประทับใจ นิ่มบริบูรณ์พร, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "adn"
+        ]
+      }
+    ],
+    "allMeds": 3,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "live",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 28 ตุลาคม 2569 เวลา 18:30 น.\tที่แผนก Orthopedic Surgery กับ ชัชวาล ศานติพิพัฒน์, ผศ. นพ. หมายเหตุ Muscle strain right sternomastoid"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792128108.573321
+    }
+  ],
+  "createdAt": 1792128107.341302,
+  "displayContext": {
+    "patientName": "MISS RAWITRA  WANICHANON",
+    "hn": "48-22-003108",
+    "patientId": "48-22-003108",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "401",
+    "doctor": "",
+    "diagnosis": "Muscle strain right sternomastoid",
+    "pharmacistName": "เมธาวี เตียรถ์สุวรรณ, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792128108.573321
+}

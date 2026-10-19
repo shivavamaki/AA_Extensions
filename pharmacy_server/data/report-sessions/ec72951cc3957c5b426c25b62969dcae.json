@@ -1,0 +1,227 @@
+{
+  "id": "ec72951cc3957c5b426c25b62969dcae",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "6ac9fce4fd3c42c258ef4a87",
+      "visitUid": "6ad05bb161e7de14124df240"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาย วัชระ ไกรสัย",
+      "hn": "48-26-012841",
+      "an": "I2610170112",
+      "room": "606"
+    },
+    "meds": [
+      {
+        "drug": "Ezetimibe Sandoz 10 TABLET #",
+        "code": "51121819000004",
+        "quantity": "13 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "",
+        "noteEn": "",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ไกรสร อนุตรพงษ์พันธ์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Brilinta Tablet (90 Mg)",
+        "code": "51002010103002",
+        "quantity": "26 Tablet",
+        "comment": "Take 1 Tablet 2 Times Daily After Breakfast and Dinner",
+        "note": "อาจเลือดออก/ช้ำง่าย หากเลือดไม่หยุด ปัสสาวะเป็นเลือด หรือถ่ายดำ ให้พบแพทย์",
+        "noteEn": "Bleeding/bruising may occur; seek care for persistent bleeding or black stools.",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "1",
+        "provider": "ไกรสร อนุตรพงษ์พันธ์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Atorvastatin Sandoz 40 mg TABLET",
+        "code": "51121810000005",
+        "quantity": "13 Tablet",
+        "comment": "Take 1 Tablet Once Daily Before Bedtime",
+        "note": "หากปวดกล้ามเนื้อหรืออ่อนแรงผิดปกติ โดยเฉพาะร่วมกับปัสสาวะเข้ม ให้พบแพทย์",
+        "noteEn": "Report unexplained muscle pain/weakness, especially with dark urine.",
+        "route": "Orally",
+        "frequency": "Once Daily Before Bedtime",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน",
+        "dosage": "1",
+        "provider": "ไกรสร อนุตรพงษ์พันธ์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      },
+      {
+        "drug": "Invokana 100 mg canagliflozin",
+        "code": "011001",
+        "quantity": "13 Unit",
+        "comment": "Take 1 Unit Once Daily After Breakfast",
+        "note": "Invokana 100 mg canagliflozin 1*1 oral pc",
+        "noteEn": "Invokana 100 mg canagliflozin 1*1 oral pc",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ไกรสร อนุตรพงษ์พันธ์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "Invokana 100 mg canagliflozin 1*1 oral pc",
+        "comments": "Invokana 100 mg canagliflozin",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Glucophage XR TABLET(1000 mg) #",
+        "code": "51181517000007",
+        "quantity": "13 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "*Do not crush or chew*\nกลืนทั้งเม็ด/แคปซูล ห้ามบดหรือเคี้ยว",
+        "noteEn": "*Do not crush or chew*\nSwallow whole; do not crush or chew.",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ไกรสร อนุตรพงษ์พันธ์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "*Do not crush or chew*",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Supralip NT TABLET (145 mg)",
+        "code": "51121809000007",
+        "quantity": "13 Tablet",
+        "comment": "Take 1 Tablet Once Daily Before Bedtime",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "Once Daily Before Bedtime",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน",
+        "dosage": "1",
+        "provider": "ไกรสร อนุตรพงษ์พันธ์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      },
+      {
+        "drug": "Aspirin 81 mg EC TABLET",
+        "code": "51142002000005",
+        "quantity": "13 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "(รับประทานหลังอาหารทันที หรือดื่มน้ำตามมากๆ)",
+        "noteEn": "(Take After Meal Immediately)",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ไกรสร อนุตรพงษ์พันธ์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf"
+        ]
+      }
+    ],
+    "allMeds": 7,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "stale-cache",
+    "allergies": {
+      "nkda": false,
+      "items": [],
+      "hasRecord": false
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 13 ตุลาคม 2570 เวลา 08:20 น.\tที่แผนก Heart Center กับ ไกรสร อนุตรพงษ์พันธ์, นพ. หมายเหตุ U/S thyroid 1 year\nคนไข้มีนัดหมาย วันที่ 13 ตุลาคม 2570 เวลา 08:40 น.\tที่แผนก Heart Center กับ ไกรสร อนุตรพงษ์พันธ์, นพ. หมายเหตุ U/S abdomen 1 year",
+    "cacheSavedAt": 1792202716.1629107,
+    "refreshStatus": "refreshing"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792202841.026178
+    }
+  ],
+  "createdAt": 1792202840.0895483,
+  "displayContext": {
+    "patientName": "MR. VACHARA  KRAISAI",
+    "hn": "48-24-010478",
+    "patientId": "48-24-010478",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "606",
+    "doctor": "",
+    "diagnosis": "Atherosclerotic heart disease, Non-insulin-dependent diabetes mellitus, with unspecified complications, Hyperlipidaemia, unspecified",
+    "pharmacistName": "อคิราภ์ วีรภัทรสกุล, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792202841.026178
+}

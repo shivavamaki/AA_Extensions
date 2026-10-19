@@ -461,7 +461,7 @@
       if (!hn) return;
       const name = detectPatientNameForQueue() || hn;
       const { ward, room } = detectWardBed();
-      const result = await window.BKN_HMQ.addCase({ hn, name, ward, room });
+      const result = await window.BKN_HMQ.addCase({ hn, name, ward, room, visitid });
       if (result.ok) {
         await serverSave(visitid, {}, makeLog(`Auto-added to HM Process Queue (Q${result.entry.queueNum}) — ${di.status}`));
       } else {
@@ -473,6 +473,11 @@
   }
 
   // ── Server persistence ───────────────────────────────────────────────
+
+  function autoChecklist(state) {
+    return Object.fromEntries(['dischargeStatus', 'dischargeStage', 'homemedordered',
+      'medReturned', 'standingOrdersOff'].map(key => [key, state.checklist[key]]));
+  }
 
   async function serverLoad(visitid) {
     if (!window.BKNData) return null;
@@ -1899,6 +1904,7 @@
     setTriggerOpen(true);
 
     let state = await serverLoad(visitid);
+    const existingRecord = !!state;
     if (!state) state = newState(visitid, _currentHN);
     else if (_currentHN && !state.hn) state.hn = _currentHN;
 
@@ -1908,7 +1914,10 @@
     _state = state;
 
     showWorkstation(visitid, state);
-    await serverSave(visitid, { ...state, auditLog: [] }, makeLog('opened workstation'));
+    await serverSave(visitid, existingRecord ? { hn: state.hn, checklist: autoChecklist(state), steps: { continueOrdersOff: state.steps.continueOrdersOff } } : { ...state, auditLog: [] }, makeLog('opened workstation'));
+    if (state.hn && window.BKN_HMQ?.linkVisitByHn) {
+      await window.BKN_HMQ.linkVisitByHn(state.hn, visitid);
+    }
     await maybeAutoAddToQueue(visitid, state, di);
   }
 
@@ -1980,7 +1989,7 @@
       const name = detectPatientNameForQueue() || hn;
       const { ward, room } = detectWardBed();
       if (btn) btn.disabled = true;
-      const result = await window.BKN_HMQ.addCase({ hn, name, ward, room });
+      const result = await window.BKN_HMQ.addCase({ hn, name, ward, room, visitid });
       if (btn) btn.disabled = false;
       if (!result.ok) { alert(`[HM Process Queue] ${result.reason}`); return; }
       await serverSave(visitid, {}, makeLog(`Added to HM Process Queue (Q${result.entry.queueNum})`));
@@ -1998,7 +2007,7 @@
         `Open Orders: ${di.openordersprocessed === true ? 'YES' : di.openordersprocessed === false ? 'NO' : '—'}, ` +
         `Meds Returned: ${di.pharmacyreturnscompleted === true ? 'YES' : di.pharmacyreturnscompleted === false ? 'NO' : '—'}`
       );
-      await serverSave(visitid, { checklist: _state.checklist, steps: _state.steps }, log);
+      await serverSave(visitid, { checklist: autoChecklist(_state), steps: { continueOrdersOff: _state.steps.continueOrdersOff } }, log);
       await maybeAutoAddToQueue(visitid, _state, di);
     });
 
@@ -2009,7 +2018,7 @@
         const label = CHECKS.find(c => c.key === ckKey)?.th || ckKey;
         _state.checklist[ckKey] = val;
         rerender(visitid, _state);
-        await serverSave(visitid, { checklist: _state.checklist }, makeLog(`${label} = ${val ? 'YES' : 'NO'}`));
+        await serverSave(visitid, { checklist: { [ckKey]: val } }, makeLog(`${label} = ${val ? 'YES' : 'NO'}`));
       });
     });
 
@@ -2151,7 +2160,7 @@
           _state.medreconcileuid        = fresh.medreconcileuid || null;
           _state.medreconcileSnapshot   = fresh.medreconcileSnapshot || null;
           rerender(visitid, _state);
-          await serverSave(visitid, { steps: _state.steps }, makeLog('Med Reconcile: already captured (found on server)'));
+          await serverSave(visitid, { steps: { medReconcile: 'done' } }, makeLog('Med Reconcile: already captured (found on server)'));
           return;
         }
 
@@ -2181,7 +2190,7 @@
         if (!key) return;
         _state.steps[key] = 'done';
         rerender(visitid, _state);
-        await serverSave(visitid, { steps: _state.steps }, makeLog(`step ${key} manually marked done`));
+        await serverSave(visitid, { steps: { [key]: _state.steps[key] } }, makeLog(`step ${key} manually marked done`));
       });
     });
 
@@ -2192,7 +2201,7 @@
         if (!key) return;
         _state.steps[key] = 'pending';
         rerender(visitid, _state);
-        await serverSave(visitid, { steps: _state.steps }, makeLog(`step ${key} reset to pending`));
+        await serverSave(visitid, { steps: { [key]: _state.steps[key] } }, makeLog(`step ${key} reset to pending`));
       });
     });
   }
@@ -2300,6 +2309,25 @@
     document.getElementById('hmr-trig-btn')?.remove();
     document.getElementById('hmr-workstation')?.remove();
   }
+
+  // Receive dashboard/manual edits while this patient's card is open.
+  let _remoteSyncBusy = false;
+  setInterval(async () => {
+    if (_remoteSyncBusy || document.hidden || !isWardView() || !_state ||
+        !document.getElementById('hmr-workstation') || _hmrAutoRunning ||
+        document.activeElement?.matches('#hmr-workstation textarea, #hmr-workstation input, #hmr-workstation select')) return;
+    const visitid = _currentVisitId;
+    _remoteSyncBusy = true;
+    try {
+      const fresh = await serverLoad(visitid);
+      if (fresh && visitid === _currentVisitId &&
+          !document.activeElement?.matches('#hmr-workstation textarea, #hmr-workstation input, #hmr-workstation select') &&
+          JSON.stringify(fresh) !== JSON.stringify(_state)) {
+        _state = fresh;
+        rerender(visitid, fresh);
+      }
+    } finally { _remoteSyncBusy = false; }
+  }, 8000);
 
   // ── Init ─────────────────────────────────────────────────────────────
   // Debounce to one syncUI per animation frame: ArcusAir (AngularJS) mutates the

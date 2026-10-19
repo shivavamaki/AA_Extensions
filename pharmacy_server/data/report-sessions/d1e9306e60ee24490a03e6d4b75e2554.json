@@ -1,0 +1,132 @@
+{
+  "id": "d1e9306e60ee24490a03e6d4b75e2554",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "68c275cd2dacbaf929083992",
+      "visitUid": "6ad41fa883b8b0ccf7ff4d8d"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาย อภิรักษ์ ดุงศรีแก้ว",
+      "hn": "48-25-011551",
+      "an": "I2610180972",
+      "room": "806"
+    },
+    "meds": [
+      {
+        "drug": "Losartan 50 mg TABLET",
+        "code": "51121710000004",
+        "quantity": "5 Tablet",
+        "comment": "Take 0.5 Tablet Once Daily After Breakfast",
+        "note": "D",
+        "noteEn": "D",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "0.5",
+        "provider": "เลืองยศ ทองเที่ยง, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "ยาเดิมคนไข้ต่อจนถึงวันนัดวันที่30/10/69",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Alprazolam 1 mg TABLET",
+        "code": "51141919000001",
+        "quantity": "5 Tablet",
+        "comment": "Take 1 Tablet Every 24 Hours When have Symptom",
+        "note": "อาจง่วงหรือเวียนหัว เลี่ยงขับรถ ใช้เครื่องจักร และดื่มแอลกอฮอล์",
+        "noteEn": "May cause drowsiness/dizziness; avoid driving, machinery, and alcohol.",
+        "route": "Orally",
+        "frequency": "Every 24 Hours When have Symptom",
+        "frequencyTh": "ทุก 24 ชั่วโมง เวลามีอาการ",
+        "dosage": "1",
+        "provider": "เลืองยศ ทองเที่ยง, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "prn"
+        ]
+      },
+      {
+        "drug": "Folic acid 5 mg TABLET",
+        "code": "51131517000002",
+        "quantity": "12 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "ยาบำรุง",
+        "noteEn": "Vitamin",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "เลืองยศ ทองเที่ยง, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "ใช้ยาเดิมคนไข้ต่อจนถึงวันนัดวันที่30/10/69",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf"
+        ]
+      }
+    ],
+    "allMeds": 3,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "stale-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 31 ตุลาคม 2569 เวลา 08:30 น.\tที่แผนก Medicine Unit กับ Doctor Medicine หมายเหตุ อ.เลืองยศ ทองเที่ยงนัดนอนรพ.ให้ยา CMT+CBC,Cr,LFT,UA+CT chest+Whloe abdomen with contrastก่อนพบแพทย์ได้คิวทำCT 9.30น แนะนำให้คนไข้ NPO 4ชม.ก่อนทำCT.(K.ชาลินี่X-rayรับเรื่อง)",
+    "cacheSavedAt": 1792318006.3585339,
+    "refreshStatus": "refreshing"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792318282.8306162
+    }
+  ],
+  "createdAt": 1792318282.1014106,
+  "displayContext": {
+    "patientName": "MR. APIRUK  DUNGSRIKAEW",
+    "hn": "48-25-011551",
+    "patientId": "48-25-011551",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "806",
+    "doctor": "",
+    "diagnosis": "Malignant neoplasm of colon, Secondary malignant neoplasm of liver and intrahepatic bile duct, มะเร็งลำไส้ใหญ่ระยะลุกลาม",
+    "pharmacistName": "พิจาริน แก้วจินดา, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792318282.8306162
+}

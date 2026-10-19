@@ -1,0 +1,300 @@
+{
+  "id": "db9f7864ad573cb8e0c9c5201b0d3038",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "65b8c8b14b026706b7de7968",
+      "visitUid": "6acf375e5c7622071aa1ac93"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "ด.ญ. ลลนา ไทรสุวรรณ",
+      "hn": "48-24-001135",
+      "an": "I2610170240",
+      "room": "424/01"
+    },
+    "meds": [
+      {
+        "drug": "Dehecta Susp Sachet(3 G/20 Ml)",
+        "code": "51001070203001",
+        "quantity": "3 Pack",
+        "comment": "Take 5 MilliLitre 3 Times Daily After Breakfast Lunch and Dinner (Away from other medicine 2 hr)",
+        "note": "ใช้ตามแพทย์สั่ง และแยกจากยารับประทานอื่นอย่างน้อย2ชม.",
+        "noteEn": "Use as prescribed; separate from other oral medicines by at least 2 h.",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner (Away from other medicine 2 hr)",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      },
+      {
+        "drug": "bioFLOR 250 Mg Pack",
+        "code": "51171709000003",
+        "quantity": "6 Pack",
+        "comment": "Take 1 Pack 2 Times Daily Before Breakfast and Dinner",
+        "note": "ผสมในน้ำหรือน้ำหวาน,ห้ามผสมน้ำร้อน",
+        "noteEn": "Mix with water or syrup ,Do not mix with hot water",
+        "route": "Orally",
+        "frequency": "2 Times Daily Before Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง ก่อนอาหาร เช้า เย็น",
+        "dosage": "1",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "bbf",
+          "bdn"
+        ]
+      },
+      {
+        "drug": "Hidrasec Children POWDER **30 mg**",
+        "code": "51171923000004",
+        "quantity": "6 Pack",
+        "comment": "Take 1 Pack 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "ทานเวลาท้องเสียหรือถ่ายเหลว",
+        "noteEn": "For Diarrhea",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "1",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Berclomine Syr 60 mL",
+        "code": "51001030504002",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "(เขย่าขวดก่อนทานยา) ยาแก้ปวดท้อง",
+        "noteEn": "(Shake Well Before Use) For Stomach Pain",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Ibuprofen Ped 100mg/5mL SUSP 60mL",
+        "code": "51142106000013",
+        "quantity": "1 Bottle",
+        "comment": "Take 7 MilliLitre Every 6 Hours If Needed For High Fever",
+        "note": "(ทานหลังอาหารทันที) แก้ปวด-ลดไข้-ลดอักเสบของข้อและกล้ามเนื้อ",
+        "noteEn": "(Take after meal immediately) For pain-fever-inflammation",
+        "route": "Orally",
+        "frequency": "Every 6 Hours If Needed For High Fever",
+        "frequencyTh": "ทุก 6 ชั่วโมง เวลามีไข้สูง",
+        "dosage": "7",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      },
+      {
+        "drug": "Lidocaine 2% VISCOUS (mL)",
+        "code": "51142937000006",
+        "quantity": "10 MilliLitre",
+        "comment": "Apply to the Ulcer in Mouth 1 MilliLitre 3 Times Daily Before Breakfast Lunch and Dinner If needed",
+        "note": "ใช้ในปากตามแพทย์สั่ง ระวังการกิน/ดื่มขณะปากยังชา",
+        "noteEn": "Use in the mouth as prescribed; avoid eating/drinking while numb.",
+        "route": "(Mouth/Throat)",
+        "frequency": "3 Times Daily Before Breakfast Lunch and Dinner If needed",
+        "frequencyTh": "วันละ 3 ครั้ง ก่อนอาหาร เช้า กลางวัน เย็น เวลามีอาการ",
+        "dosage": "1",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "bbf",
+          "blu",
+          "bdn",
+          "prn"
+        ]
+      },
+      {
+        "drug": "Aerius Oral Solution 60 Ml",
+        "code": "51161633000002",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre Once Daily After Dinner",
+        "note": "แก้แพ้ แก้คัน ลดน้ำมูก",
+        "noteEn": "For allergy runny nose",
+        "route": "Orally",
+        "frequency": "Once Daily After Dinner",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเย็น",
+        "dosage": "5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "adn"
+        ]
+      },
+      {
+        "drug": "Tempra Forte Syr **ฟ้า**(250 mg/5 mL) (60Ml)",
+        "code": "51142001000019",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre Every 4 Hours If Needed For Fever",
+        "note": "(เขย่าขวดก่อนใช้ยา) ยาแก้ปวด-ลดไข้",
+        "noteEn": "(Shake Well Before Use) For Pain Or Fever",
+        "route": "Orally",
+        "frequency": "Every 4 Hours If Needed For Fever",
+        "frequencyTh": "ทุก 4 ชั่วโมง เวลามีไข้",
+        "dosage": "5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      },
+      {
+        "drug": "Antacid SUSP 240 mL",
+        "code": "51001020104004",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "เขย่าขวดก่อนใช้ แยกจากยารับประทานอื่นอย่างน้อย2ชม.",
+        "noteEn": "Shake well; separate from other oral medicines by at least 2 h.",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Augmentin ES(642.9 mg/5 mL) Susp.(50 mL) #",
+        "code": "51010010318013",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre 2 Times Daily After Breakfast and Dinner",
+        "note": "เริ่มทาน 18 ต.ค. 69\nยาฆ่าเชื้อ (ทานติดต่อกันทุกวันจนหมด,เก็บในตู้เย็น หลังผสมอยู่ได้ 10 วัน)",
+        "noteEn": "เริ่มทาน 18 ต.ค. 69\nAntibiotic, Take Until Finished, after mixing can kept in refrigerator for 10 days",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "เริ่มทาน 18 ต.ค. 69",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      }
+    ],
+    "allMeds": 10,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "live",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 8 พฤศจิกายน 2569 เวลา 11:40 น.\tที่แผนก Pediatrics well กับ รัฐพล อุปลา, ศ. นพ. หมายเหตุ รับวัคซีนไข้เลือดออกเข็ม 2 PKG\nคนไข้มีนัดหมาย วันที่ 10 พฤศจิกายน 2569 เวลา 16:30 น.\tที่แผนก Pediatrics กับ บุศรา เจริญวัฒน์, รศ. พญ. หมายเหตุ ติดตามอาการ Constipation 1 เดือน\nคนไข้มีนัดหมาย วันที่ 18 พฤศจิกายน 2569 เวลา 08:40 น.\tที่แผนก Dental Center กับ ฉัตรวี ตั้งพัฒนาศิริ, ทพญ. หมายเหตุ f/u 6 mo"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792210319.750783
+    }
+  ],
+  "createdAt": 1792210318.1977503,
+  "displayContext": {
+    "patientName": "MISS LALANA  SAISUWAN",
+    "hn": "48-24-001135",
+    "patientId": "48-24-001135",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "01",
+    "doctor": "",
+    "diagnosis": "Enteroviral vesicular pharyngitis, Sepsis, unspecified, diarrhea",
+    "pharmacistName": "อคิราภ์ วีรภัทรสกุล, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792210319.750783
+}

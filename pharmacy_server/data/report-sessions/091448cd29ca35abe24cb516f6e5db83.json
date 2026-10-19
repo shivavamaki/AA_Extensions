@@ -1,0 +1,160 @@
+{
+  "id": "091448cd29ca35abe24cb516f6e5db83",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "5b8a57503238d86bf0c29266",
+      "visitUid": "6acf34e2fbcb00cbb6be7036"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาย นพดล พัฒนพีระเดช",
+      "hn": "48-16-011567",
+      "an": "I2610160207",
+      "room": "808"
+    },
+    "meds": [
+      {
+        "drug": "Prevacid Fdt-30 Mg Tablet",
+        "code": "51171906000003",
+        "quantity": "3 Tablet",
+        "comment": "Take 1 Tablet Once Daily Before Breakfast",
+        "note": "ยายับยั้งการหลั่งกรด (ควรทานก่อนอาหาร 1 ชม. หรือ หลังอาหาร 2 ชม.),ห้ามบดหรือเคี้ยวเม็ดยา",
+        "noteEn": "(To inhibit acid secretion) (Take 1 hour before meals or 2 hours after meals) Do Not Chew or Crush",
+        "route": "Orally",
+        "frequency": "Once Daily Before Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนอาหารเช้า",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "bbf"
+        ]
+      },
+      {
+        "drug": "Mosapride TABLET (5 mg)",
+        "code": "51181525000002",
+        "quantity": "10 Tablet",
+        "comment": "Take 1 Tablet 3 Times Daily Before Breakfast Lunch and Dinner",
+        "note": "",
+        "noteEn": "",
+        "route": "Orally",
+        "frequency": "3 Times Daily Before Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง ก่อนอาหาร เช้า กลางวัน เย็น",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "bbf",
+          "blu",
+          "bdn"
+        ]
+      },
+      {
+        "drug": "Ciprofloxacin 500 mg TABLET",
+        "code": "51101542000003",
+        "quantity": "6 Tablet",
+        "comment": "Take 1 Tablet 2 Times Daily After Breakfast and Dinner",
+        "note": "ยาฆ่าเชื้อ ,(ทานจนหมด ไม่ทานพร้อมนม-แคลเซียม-ยาเคลือบกระเพาะ)",
+        "noteEn": "(Take Till Finished do not take with milk-antacid-calcium-iron compound), Antibiotic",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Metronidazole 400 mg TABLET",
+        "code": "51101603000004",
+        "quantity": "9 Tablet",
+        "comment": "Take 1 Tablet 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "(ทานจนหมด,ทานหลังอาหารทันที หลีกเลี่ยงไม่ดื่มแอลกอฮอร์ขณะทานยานี้)",
+        "noteEn": "(Take Until Finished, Do not drink alcoholic beverage during treatment period)Antiamoebic",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      }
+    ],
+    "allMeds": 4,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "stale-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "ไม่มีนัดติดตามอาการ แต่ถ้าพบอาการผิดปรกติหรืออาการแย่ลง แนะนำให้กลับมาพบแพทย์เพื่อตรวจเพิ่มเติม",
+    "cacheSavedAt": 1792119098.0120735,
+    "refreshStatus": "refreshing"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792119472.3878162
+    }
+  ],
+  "createdAt": 1792119471.0235898,
+  "displayContext": {
+    "patientName": "MR. NOPPADON  PATTANAPEERADECH",
+    "hn": "48-17-017699",
+    "patientId": "48-17-017699",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "606",
+    "doctor": "",
+    "diagnosis": "Abdominal pain, unspecified, กระเพาะลำไส้อักเสบ",
+    "pharmacistName": "ภัทรานิษฐ์ คำตื้อ, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792119472.3878162
+}

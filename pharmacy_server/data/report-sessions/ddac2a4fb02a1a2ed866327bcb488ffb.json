@@ -1,0 +1,159 @@
+{
+  "id": "ddac2a4fb02a1a2ed866327bcb488ffb",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "5b8a574d3238d86bf0c242c4",
+      "visitUid": "6acdc80fb7a4f49f2619a0ce"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "น.ส. รุจิรา ไชยแสนท้าว",
+      "hn": "48-15-008413",
+      "an": "I2610150131",
+      "room": "615"
+    },
+    "meds": [
+      {
+        "drug": "Atorvastatin Sandoz 20 mg TABLET",
+        "code": "51121810000013",
+        "quantity": "1 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "หากปวดกล้ามเนื้อหรืออ่อนแรงผิดปกติ โดยเฉพาะร่วมกับปัสสาวะเข้ม ให้พบแพทย์",
+        "noteEn": "Report unexplained muscle pain/weakness, especially with dark urine.",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "มียาที่บ้าน",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Cravit 750 Mg Tablet @#",
+        "code": "51101538000013",
+        "quantity": "4 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "ยาฆ่าเชื้อ(ทานจนหมด ไม่ทานพร้อมนม-แคลเซียม-ยาเคลือบกระเพาะ)",
+        "noteEn": "(Take Till Finished do not take with milk antacid calcium iron compound) , Antibiotic",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Ropect (10/100 mg) CAPSULE",
+        "code": "51018050601001",
+        "quantity": "10 Capsule",
+        "comment": "Take 1 Capsule 4 Times Daily After Breakfast Lunch Dinner and Bedtime If needed",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "4 Times Daily After Breakfast Lunch Dinner and Bedtime If needed",
+        "frequencyTh": "วันละ 4 ครั้ง หลังอาหาร เช้า กลางวัน เย็น ก่อนนอน เวลามีอาการ",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn",
+          "bed",
+          "prn"
+        ]
+      },
+      {
+        "drug": "Symbicort Forte Turbuhaler (320/9 Mcg/D) (60Doses)",
+        "code": "51018030111015",
+        "quantity": "1 Bottle",
+        "comment": "Inhale through the Mouth 1 PUFF_PU 2 Times Daily Morning and Bedtime",
+        "note": "สูดยาตามวิธีที่สอน และบ้วนปากด้วยน้ำหลังใช้ทุกครั้ง",
+        "noteEn": "Inhale as instructed; rinse mouth with water and spit after each use.",
+        "route": "(Mouth/Throat)",
+        "frequency": "2 Times Daily Morning and Bedtime",
+        "frequencyTh": "วันละ 2 ครั้ง เช้า ก่อนนอน",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "ให้เภสัชสอนใช้ด้วยค่ะ",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      }
+    ],
+    "allMeds": 4,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "fresh-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 21 ตุลาคม 2569 เวลา 12:00 น.\tที่แผนก Heart Center กับ ยุทธพงษ์ เต็มธนะกิจไพศาล, นพ. หมายเหตุ F/U for med 4 wk **เลื่อนนัดจาก 12/10/69 ,14/10/69\nคนไข้มีนัดหมาย วันที่ 21 ธันวาคม 2569 เวลา 08:30 น.\tที่แผนก Heart Center กับ ยุทธพงษ์ เต็มธนะกิจไพศาล, นพ. หมายเหตุ F/U in 4 months with LDL, Cr, FBS, A1C\nคนไข้มีนัดหมาย วันที่ 1 มกราคม 2570 เวลา 08:20 น.\tที่แผนก Health Promotion Center กับ Nurse Check Up หมายเหตุ U/S whole ซ้ำ 6 เดือน",
+    "cacheSavedAt": 1792028377.8448238
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792028390.6487622
+    }
+  ],
+  "createdAt": 1792028389.5119755,
+  "displayContext": {
+    "patientName": "MISS RUJILAR  CHAISANTOW",
+    "hn": "48-17-017699",
+    "patientId": "48-17-017699",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "615",
+    "doctor": "",
+    "diagnosis": "Bronchial hyperresponsiveness, Volume depletion, Human metapneumovirus pneumonia, Other bacterial pneumonia",
+    "pharmacistName": "อุดมชัย พลวิทูรย์, ภก."
+  },
+  "error": null,
+  "updatedAt": 1792028390.6487622
+}

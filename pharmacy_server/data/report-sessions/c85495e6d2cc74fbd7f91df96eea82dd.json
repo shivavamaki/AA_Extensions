@@ -1,0 +1,157 @@
+{
+  "id": "c85495e6d2cc74fbd7f91df96eea82dd",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "6acc5912624873e594890d5f",
+      "visitUid": "6ace917d8bbc10b94c18eeff"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "น.ส. กนกอร เตชะวชิระมณี",
+      "hn": "48-26-012824",
+      "an": "I2610161190",
+      "room": "512"
+    },
+    "meds": [
+      {
+        "drug": "Domperidone 10 mg TABLET",
+        "code": "51001030601002",
+        "quantity": "20 Tablet",
+        "comment": "Take 1 Tablet 3 Times Daily Before Breakfast Lunch and Dinner",
+        "note": "(ทานยาก่อนอาหารครึ่งชั่วโมง) ยาแก้คลื่นไส้-อาเจียน-ท้องอืด",
+        "noteEn": "(Take Half an Hour Before Meal) For Nausea-Vomiting",
+        "route": "Orally",
+        "frequency": "3 Times Daily Before Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง ก่อนอาหาร เช้า กลางวัน เย็น",
+        "dosage": "1",
+        "provider": "สุริยา พิระชัย, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "bbf",
+          "blu",
+          "bdn"
+        ]
+      },
+      {
+        "drug": "Arcoxia (120 Mg) Tablet",
+        "code": "51142153000004",
+        "quantity": "5 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "แก้ปวด ลดอักเสบของข้อและกล้ามเนื้อ (ทานหลังอาหารทันที)",
+        "noteEn": "For pain (Anti-inflammatory-take after meal immediately)",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "สุริยา พิระชัย, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Paracetamol 500 mg TABLET",
+        "code": "51142001000033",
+        "quantity": "20 Tablet",
+        "comment": "Take 2 Tablet Every 6 Hours If Needed",
+        "note": "ยาแก้ปวด-ลดไข้ // ไม่ควรทานเกิน 6 เม็ดต่อวัน",
+        "noteEn": "For Pain or Fever // Not take more than 6 tablets per day",
+        "route": "Orally",
+        "frequency": "Every 6 Hours If Needed",
+        "frequencyTh": "ทุก 6 ชั่วโมง เวลามีอาการ",
+        "dosage": "2",
+        "provider": "สุริยา พิระชัย, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "prn"
+        ]
+      },
+      {
+        "drug": "Obimin-Az Tablet #",
+        "code": "51191905000030",
+        "quantity": "7 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Lunch",
+        "note": "ทานยานี้อุจจาระอาจเป็นสีดำ , ไม่ทานพร้อมนม ยาลดกรด แคลเซียม",
+        "noteEn": "Black Stool May Occur, Don't Take With Milk Antacid Calcium",
+        "route": "Orally",
+        "frequency": "Once Daily After Lunch",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารกลางวัน",
+        "dosage": "1",
+        "provider": "สุริยา พิระชัย, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "alu"
+        ]
+      }
+    ],
+    "allMeds": 4,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "stale-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 21 ตุลาคม 2569 เวลา 16:30 น.\tที่แผนก Obstetrics & Gynecology กับ Doctor OBG หมายเหตุ S/P C/S เปิดแผลหลังผ่าตัดคลอด กับแพทย์เวรได้เลย",
+    "cacheSavedAt": 1792162599.8441215,
+    "refreshStatus": "refreshing"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792162671.408942
+    }
+  ],
+  "createdAt": 1792162670.7216258,
+  "displayContext": {
+    "patientName": "MISS GANOG-ORN  TACHAVACHIRAMANEE",
+    "hn": "48-26-012824",
+    "patientId": "48-26-012824",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "512",
+    "doctor": "",
+    "diagnosis": "Maternal care for disproportion, unspecified, Delivery by emergency caesarean section, Single live birth",
+    "pharmacistName": "อนัญญา อโนมา, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792162671.408942
+}

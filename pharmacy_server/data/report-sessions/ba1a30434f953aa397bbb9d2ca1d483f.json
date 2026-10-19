@@ -1,0 +1,110 @@
+{
+  "id": "ba1a30434f953aa397bbb9d2ca1d483f",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "6ad0c6dbddaa1280f147fc3a",
+      "visitUid": "6ad0c6e7dea5d5a9ef26d5f6"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาย ธนดล หารสุโพธิ์",
+      "hn": "48-26-013010",
+      "an": "I2610160118",
+      "room": "516"
+    },
+    "meds": [
+      {
+        "drug": "Amoxi/Clav **TAB** 1000 mg #",
+        "code": "51010010318006",
+        "quantity": "14 Tablet",
+        "comment": "Take 1 Tablet 2 Times Daily After Breakfast and Dinner",
+        "note": "(ทานยาติดต่อกันทุกวันจนยาหมด),(ถ้ายังไม่ทาน-อย่าแกะเม็ดยาออกจากแผง)ยาฆ่าเชื้อ",
+        "noteEn": "(Take Until Finished)(Store in the original package), Antibiotic",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "1",
+        "provider": "ธิดารัตน์ ไชยศิวามงคล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Tylenol 8 Hour (650 Mg) Caplet",
+        "code": "51142001000001",
+        "quantity": "10 Caplet",
+        "comment": "Take 1 Capsule Every 8 Hours When have Symptom",
+        "note": "ยาแก้ปวด-ลดไข้",
+        "noteEn": "For pain or fever",
+        "route": "Orally",
+        "frequency": "Every 8 Hours When have Symptom",
+        "frequencyTh": "ทุก 8 ชั่วโมง เวลามีอาการ",
+        "dosage": "1",
+        "provider": "ธิดารัตน์ ไชยศิวามงคล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "prn"
+        ]
+      }
+    ],
+    "allMeds": 2,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "stale-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 16 ตุลาคม 2569 เวลา 17:45 น.\tที่แผนก Emergency Service OPD กับ Nurse Emergency หมายเหตุ Dressing/อ.ประวีณ\nคนไข้มีนัดหมาย วันที่ 18 ตุลาคม 2569 เวลา 09:00 น.\tที่แผนก Emergency Service OPD กับ Nurse Emergency หมายเหตุ speeda*2\nคนไข้มีนัดหมาย วันที่ 22 ตุลาคม 2569 เวลา 09:00 น.\tที่แผนก Emergency Service OPD กับ Nurse Emergency หมายเหตุ speeda*3\nคนไข้มีนัดหมาย วันที่ 29 ตุลาคม 2569 เวลา 08:45 น.\tที่แผนก Emergency Service OPD กับ Nurse Emergency หมายเหตุ speeda*4\nคนไข้มีนัดหมาย วันที่ 14 พฤศจิกายน 2569 เวลา 08:15 น.\tที่แผนก Emergency Service OPD กับ Nurse Emergency หมายเหตุ speeda*5",
+    "cacheSavedAt": 1792115817.9375262,
+    "refreshStatus": "refreshing"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792115948.3335717
+    }
+  ],
+  "createdAt": 1792115947.4594045,
+  "displayContext": {
+    "patientName": "MR. THANADON  HANSUPO",
+    "hn": "48-26-013010",
+    "patientId": "48-26-013010",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "516",
+    "doctor": "",
+    "diagnosis": "Bitten or struck by dog, Multiple open wounds of ankle and foot",
+    "pharmacistName": "ภัทรานิษฐ์ คำตื้อ, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792115948.3335717
+}

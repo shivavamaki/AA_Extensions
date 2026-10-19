@@ -1,0 +1,318 @@
+{
+  "id": "7e2bf2bafe1eaaeb7230b5d5d16e4454",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "62a892555e8bab3423c8e32b",
+      "visitUid": "6accaa58dbd56c58254adb4a"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "ด.ญ. ปกฉัตร เพชรศรี",
+      "hn": "48-22-011946",
+      "an": "I2610150186",
+      "room": "917"
+    },
+    "meds": [
+      {
+        "drug": "Ped Electrolyte Orange POWDER (ORS) 3.3 g",
+        "code": "51191906000002",
+        "quantity": "10 Pack",
+        "comment": "Drink Instead of Water Every 2-3 Hours When have Symptom",
+        "note": "1 ซองละลายน้ำ 1 แก้ว (150 ซีซี) หลังผสมควรใช้ภายใน 24 ชั่วโมง, (ไม่ควรดื่มเกินวันละ 4 ซอง)",
+        "noteEn": "Mix 1 pack in a glass of water(150 ml) After Dissolved, Use Within 24 Hours (Not more than 4 packs/day)",
+        "route": "Orally",
+        "frequency": "Every 2-3 Hours When have Symptom",
+        "frequencyTh": "ทุก 2-3 ชั่วโมง เวลามีอาการ",
+        "dosage": "",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "prn"
+        ]
+      },
+      {
+        "drug": "Domperidone 1 mg/mL SUSP 30 mL",
+        "code": "51001030601004",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre 3 Times Daily Before Breakfast Lunch and Dinner",
+        "note": "รับประทานก่อนอาหาร15–30นาที ตามแพทย์สั่ง",
+        "noteEn": "Take 15–30 min before meals as prescribed.",
+        "route": "Orally",
+        "frequency": "3 Times Daily Before Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง ก่อนอาหาร เช้า กลางวัน เย็น",
+        "dosage": "5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "HM",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "bbf",
+          "blu",
+          "bdn"
+        ]
+      },
+      {
+        "drug": "Gpo-A-Flu 45 mg CAPSULE",
+        "code": "51102338000002",
+        "quantity": "9 Capsule",
+        "comment": "Take 1 Capsule 2 Times Daily After Breakfast and Dinner",
+        "note": "ทานติดต่อกันจนยาหมด ยาต้านไวรัส",
+        "noteEn": "take until finish Antiviral drug",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "1",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Singulair (**5 Mg**) Chewable Tablet",
+        "code": "51161515000002",
+        "quantity": "7 Tablet",
+        "comment": "Chew Before Swallowing 1 Tablet Once Daily Before Bedtime",
+        "note": "เคี้ยวให้ละเอียดก่อนกลืน รับประทานตามแพทย์สั่ง",
+        "noteEn": "Chew thoroughly before swallowing; take as prescribed.",
+        "route": "Orally",
+        "frequency": "Once Daily Before Bedtime",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน",
+        "dosage": "1",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      },
+      {
+        "drug": "Levofloxacin 500 mg TABLET",
+        "code": "51101538000003",
+        "quantity": "3 Tablet",
+        "comment": "Take 0.5 Tablet Once Daily After Breakfast",
+        "note": "ยาฆ่าเชื้อ(ทานจนหมด ไม่ทานพร้อมนม-แคลเซียม-ยาเคลือบกระเพาะ)",
+        "noteEn": "(Take Till Finished do not take with milk antacid calcium iron compound) , Antibiotic",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "0.5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Ibuprofen Ped 100mg/5mL SUSP 60mL",
+        "code": "51142106000013",
+        "quantity": "1 Bottle",
+        "comment": "Take 7 MilliLitre Every 6 Hours If Needed For High Fever",
+        "note": "(ทานหลังอาหารทันที) แก้ปวด-ลดไข้-ลดอักเสบของข้อและกล้ามเนื้อ",
+        "noteEn": "(Take after meal immediately) For pain-fever-inflammation",
+        "route": "Orally",
+        "frequency": "Every 6 Hours If Needed For High Fever",
+        "frequencyTh": "ทุก 6 ชั่วโมง เวลามีไข้สูง",
+        "dosage": "7",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      },
+      {
+        "drug": "Aerius Oral Solution 60 Ml",
+        "code": "51161633000002",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre Once Daily After Dinner",
+        "note": "แก้แพ้ แก้คัน ลดน้ำมูก",
+        "noteEn": "For allergy runny nose",
+        "route": "Orally",
+        "frequency": "Once Daily After Dinner",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเย็น",
+        "dosage": "5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "adn"
+        ]
+      },
+      {
+        "drug": "Bronal SYR(6 mg/mL) (60 mL) //",
+        "code": "51018050402001",
+        "quantity": "1 Bottle",
+        "comment": "Take 4 MilliLitre 2 Times Daily After Breakfast and Dinner",
+        "note": "ตวงยาด้วยอุปกรณ์ตวงยา รับประทานตามแพทย์สั่ง",
+        "noteEn": "Measure with a dosing device; take as prescribed.",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "4",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Prednisolone 5 mg/5 mL SYRUP 60 mL",
+        "code": "51181751000003",
+        "quantity": "1 Bottle",
+        "comment": "Take 7 MilliLitre 2 Times Daily After Breakfast and Dinner",
+        "note": "Take until 17/10/2026\n(ยาลดการอักเสบ รับประทานหลังอาหารทันที)",
+        "noteEn": "Take until 17/10/2026\n(Antiinflammation, Take After Meal Immediately )",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "7",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "Take until 17/10/2026",
+        "comments": "ทานต่อจนครบ 4 วัน",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Prospan Cough SYRUP (100 mL)",
+        "code": "51018050601024",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre 2 Times Daily After Breakfast and Dinner",
+        "note": "ยาแก้ไอ ละลายเสมหะ",
+        "noteEn": "Mucolytic",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Tempra Forte Syr **ฟ้า**(250 mg/5 mL) (60Ml)",
+        "code": "51142001000019",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre Every 4 Hours If Needed For Fever",
+        "note": "(เขย่าขวดก่อนใช้ยา) ยาแก้ปวด-ลดไข้",
+        "noteEn": "(Shake Well Before Use) For Pain Or Fever",
+        "route": "Orally",
+        "frequency": "Every 4 Hours If Needed For Fever",
+        "frequencyTh": "ทุก 4 ชั่วโมง เวลามีไข้",
+        "dosage": "5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      }
+    ],
+    "allMeds": 11,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "fresh-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "ไม่มีนัดติดตามอาการ แต่ถ้าพบอาการผิดปรกติหรืออาการแย่ลง แนะนำให้กลับมาพบแพทย์เพื่อตรวจเพิ่มเติม",
+    "cacheSavedAt": 1792031554.0116198
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792031577.9347775
+    }
+  ],
+  "createdAt": 1792031576.7553196,
+  "displayContext": {
+    "patientName": "MISS POKCHAT  PECHSRI",
+    "hn": "48-22-011946",
+    "patientId": "48-22-011946",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "ICU03",
+    "doctor": "",
+    "diagnosis": "Sepsis, unspecified, Influenza, virus not identified",
+    "pharmacistName": "อุดมชัย พลวิทูรย์, ภก."
+  },
+  "error": null,
+  "updatedAt": 1792031577.9347775
+}

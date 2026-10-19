@@ -1179,10 +1179,74 @@ async function loadSharedFolderReport(){
 
 
 // ── KPI DASHBOARD ──
+const SERVICE_INDICATORS = [
+  {type:'opd-stat', label:'Stat OPD', minutes:5, target:90},
+  {type:'ipd-stat', label:'Stat IPD', minutes:15, target:90},
+  {type:'hm', label:'HM', minutes:20, target:70}
+];
+let hmDashboardRecords = [];
+let hmDashboardStatus = 'ยังไม่ได้โหลดข้อมูล HM';
+
+function hmQueueRecords(entries){
+  return entries.filter(e => e.status !== 'predc' && e.createdAt && Number.isFinite(Date.parse(e.createdAt))).map(e => {
+    const elapsed = e.status === 'done' && e.completedAt
+      ? (Date.parse(e.completedAt) - Date.parse(e.createdAt)) / 60000 : null;
+    return {
+      type:'hm',
+      date:new Date(Date.parse(e.reportingAt || (e.status === 'done' && e.completedAt ? e.completedAt : e.createdAt)) + 7 * 3600000).toISOString().slice(0,10),
+      entries:[{minutesUsed:Number.isFinite(elapsed) && elapsed >= 0 ? elapsed : null}]
+    };
+  });
+}
+
+function getServiceQualitySummary(records){
+  const makeStats = () => ({total:0, pass:0, minutes:[]});
+  const months = [...new Set(records.map(r => monthKey(r.date)))].sort();
+  const services = SERVICE_INDICATORS.map(indicator => {
+    const total = makeStats();
+    const monthly = Object.fromEntries(months.map(month => [month, makeStats()]));
+    records.filter(r => r.type === indicator.type).forEach(record => {
+      (record.entries || []).forEach(entry => {
+        const raw = entry.minutesUsed;
+        const minutes = typeof raw === 'number' || (typeof raw === 'string' && raw.trim()) ? Number(raw) : NaN;
+        const valid = Number.isFinite(minutes) && minutes >= 0;
+        // Pending prescriptions stay in the denominator; means use measured times only.
+        [total, monthly[monthKey(record.date)]].forEach(stats => {
+          stats.total++;
+          if (valid) {
+            stats.minutes.push(minutes);
+            if (minutes <= indicator.minutes) stats.pass++;
+          }
+        });
+      });
+    });
+    return {...indicator, total, monthly};
+  });
+  return {months, services};
+}
+
+function renderServiceQualityTable(records){
+  const {months, services} = getServiceQualitySummary(records);
+  const rows = services.map((service, index) => {
+    const stats = [service.total, ...months.map(month => service.monthly[month])];
+    const cells = format => stats.map(s => '<td>' + format(s) + '</td>').join('');
+    return '<tr><th rowspan="4" scope="rowgroup">' + (index + 1) + '. Waiting time ' + service.label + ' within ' + service.minutes + ' mins</th>' +
+      '<th scope="row">%</th><td>≥ ' + service.target + '%</td>' + cells(s => s.total ? (s.pass / s.total * 100).toFixed(1) + '% · ' + (s.pass / s.total * 100 >= service.target ? 'ผ่าน' : 'ไม่ผ่าน') : '—') + '</tr>' +
+      '<tr><th scope="row">จำนวนใบสั่งยา ' + service.label + ' ที่เสร็จภายใน ' + service.minutes + ' นาที</th><td>ใบ</td>' + cells(s => s.total ? s.pass : '—') + '</tr>' +
+      '<tr><th scope="row">จำนวนใบสั่งยา ' + service.label + ' ทั้งหมด</th><td>ใบ</td>' + cells(s => s.total || '—') + '</tr>' +
+      '<tr><th scope="row">Mean waiting time (นาที)</th><td>Mean</td>' + cells(s => avg(s.minutes)) + '</tr>';
+  }).join('');
+  return '<div class="dash-section-title">Service Quality Indicator</div>' +
+    '<div class="dash-table-wrap"><table class="entries-table service-quality-table" id="dashboard-service-quality-table">' +
+    '<thead><tr><th scope="col">Service Quality Indicator</th><th scope="col">ข้อมูล</th><th scope="col">เป้าหมาย / หน่วย</th><th scope="col">รวมช่วงที่เลือก</th>' + months.map(month => '<th scope="col">' + escapeHTML(month) + '</th>').join('') + '</tr></thead>' +
+    '<tbody>' + rows + '</tbody></table></div>' +
+    '<p class="mini-note">% = จำนวนที่เสร็จภายในเวลาที่กำหนด ÷ จำนวนทั้งหมด × 100 · Mean คำนวณจากรายการที่มีเวลาครบเท่านั้น · — = ไม่มีข้อมูล<br>HM: เวลาตั้งแต่เพิ่มเคสจนเสร็จสิ้น จัดกลุ่มตามวันที่เพิ่มเคส (Asia/Bangkok); นับ 1 เคสเป็น 1 รายการ รวมเคสที่ยังไม่เสร็จในจำนวนทั้งหมด · ' + escapeHTML(hmDashboardStatus) + '</p>';
+}
+
 function getDashboardFilteredRecords(){
   const dateFrom = document.getElementById('dash-filter-date-from')?.value || '';
   const dateTo = document.getElementById('dash-filter-date-to')?.value || '';
-  return reportRecords.filter(record => {
+  return [...reportRecords, ...hmDashboardRecords].filter(record => {
     const recDate = record.date || '';
     if (dateFrom && recDate && recDate < dateFrom) return false;
     if (dateTo && recDate && recDate > dateTo) return false;
@@ -1206,13 +1270,13 @@ function getKPIAnalytics(records){
   records.forEach(record => {
     if ((record.type === 'opd-stat' || record.type === 'ipd-stat') && Array.isArray(record.entries)) {
       record.entries.forEach(entry => {
-        if (entry.minutesUsed === null || entry.minutesUsed === undefined) return;
+        if (entry.minutesUsed === null || entry.minutesUsed === undefined || String(entry.minutesUsed).trim() === '' || !Number.isFinite(Number(entry.minutesUsed)) || Number(entry.minutesUsed) < 0) return;
         statEntries.push({
           date: record.date,
           month: monthKey(record.date),
           type: record.type,
           minutesUsed: Number(entry.minutesUsed),
-          withinTarget: entry.withinTarget === true,
+          withinTarget: Number(entry.minutesUsed) <= (record.type === 'opd-stat' ? 5 : 15),
           targetMinutes: entry.targetMinutes || record.targetMinutes || (record.type === 'opd-stat' ? 5 : 15)
         });
       });
@@ -1271,10 +1335,6 @@ function renderBarList(dataObj){
 function renderDashboard(){
   const container = document.getElementById('dashboard-container');
   if (!container) return;
-  if (!reportRecords.length) {
-    container.innerHTML = '<div class="empty-state"><div class="icon">📈</div>ยังไม่มีข้อมูล Dashboard — กดโหลด Dashboard ก่อน</div>';
-    return;
-  }
 
   const filtered = getDashboardFilteredRecords();
   const k = getKPIAnalytics(filtered);
@@ -1299,6 +1359,7 @@ function renderDashboard(){
   const ipd = k.byType['ipd-stat'];
 
   container.innerHTML = `
+    ${renderServiceQualityTable(filtered)}
     <div class="kpi-grid">
       <div class="kpi-card"><div class="kpi-value">${filtered.length}</div><div class="kpi-label">Records</div><div class="kpi-sub">จำนวน record ทั้งหมด</div></div>
       <div class="kpi-card"><div class="kpi-value">${totalStat}</div><div class="kpi-label">Stat Entries</div><div class="kpi-sub">OPD/IPD dispensing time</div></div>
@@ -1338,6 +1399,20 @@ function renderDashboard(){
 
 async function loadSharedFolderDashboard(){
   await loadSharedFolderReport();
+  hmDashboardRecords = [];
+  hmDashboardStatus = 'โหลดข้อมูล HM ไม่สำเร็จ';
+  if (serverUrl) {
+    try {
+      const response = await fetch(serverUrl + '/api/hmq?all=1');
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const entries = await response.json();
+      if (!Array.isArray(entries)) throw new Error('Invalid HM response');
+      hmDashboardRecords = hmQueueRecords(entries);
+      hmDashboardStatus = 'โหลด HM ' + hmDashboardRecords.length + ' รายการ';
+    } catch (error) {
+      hmDashboardStatus += ': ' + error.message;
+    }
+  }
   switchTab('dashboard');
   renderDashboard();
 }
@@ -1465,7 +1540,7 @@ function buildDataStudioRows(records){
 }
 
 function buildDataStudioExportObject(){
-  const sourceRecords = reportRecords.length ? getDashboardFilteredRecords() : savedRecords;
+  const sourceRecords = (reportRecords.length || hmDashboardRecords.length) ? getDashboardFilteredRecords() : savedRecords;
   const rows = buildDataStudioRows(sourceRecords);
   return {
     schemaVersion: 'looker-studio-flat-v1',
@@ -1473,13 +1548,15 @@ function buildDataStudioExportObject(){
     generatedAt: new Date().toISOString(),
     timezone: 'Asia/Bangkok',
     description: 'Flat analytics-ready JSON for Looker Studio/Data Studio. Each object in rows has the same fields; use date/month/record_type/service_type as dimensions and *_count/minutes_used as metrics.',
+    serviceQuality: getServiceQualitySummary(getDashboardFilteredRecords()),
+    hmSource: {description:'HM queue creation to completion; one case per prescription; pending cases included in total', status:hmDashboardStatus},
     rowCount: rows.length,
     rows
   };
 }
 
 function exportDashboardDataStudioJSON(){
-  const sourceRecords = reportRecords.length ? getDashboardFilteredRecords() : savedRecords;
+  const sourceRecords = (reportRecords.length || hmDashboardRecords.length) ? getDashboardFilteredRecords() : savedRecords;
   if(!sourceRecords.length){
     showToast('⚠','ยังไม่มีข้อมูลสำหรับ Export Data Studio JSON');
     return;
@@ -1495,7 +1572,7 @@ function exportDashboardDataStudioJSON(){
 }
 
 function exportDashboardExcel(){
-  if(!reportRecords.length){ showToast('⚠','ยังไม่มีข้อมูลสำหรับ Export'); return; }
+  if(!reportRecords.length && !hmDashboardRecords.length){ showToast('⚠','ยังไม่มีข้อมูลสำหรับ Export'); return; }
   const {k, monthRows} = buildDashboardExportTables();
   const rowsToHtml = (headers, rows) => `
     <table border="1">
@@ -1513,6 +1590,7 @@ function exportDashboardExcel(){
   const html = `
     <html><head><meta charset="UTF-8"></head><body>
       <h2>Pharmacy KPI Dashboard Export</h2>
+      ${renderServiceQualityTable(getDashboardFilteredRecords())}
       <h3>Monthly Trend</h3>${rowsToHtml(['Month','Total','Pass %','Avg minutes','OPD Pass %','IPD Pass %','OPD n','IPD n'], monthly)}
       <h3>Med Error by Type</h3>${rowsToHtml(['Error Type','Count'], errorType)}
       <h3>Med Error by Location</h3>${rowsToHtml(['Location','Count'], errorLocation)}
@@ -1523,7 +1601,7 @@ function exportDashboardExcel(){
 }
 
 function exportDashboardPDF(){
-  if(!reportRecords.length){ showToast('⚠','ยังไม่มีข้อมูลสำหรับ Export'); return; }
+  if(!reportRecords.length && !hmDashboardRecords.length){ showToast('⚠','ยังไม่มีข้อมูลสำหรับ Export'); return; }
   const html = document.getElementById('dashboard-container')?.innerHTML || '';
   const w = window.open('', '_blank');
   if(!w){ showToast('⚠','Browser block popup — กรุณา allow popups'); return; }

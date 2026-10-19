@@ -295,3 +295,13 @@ not identity.
 - `_id` fields inside queue entries are day-scoped display numbers
   (`queueNum`), not database keys — the actual key is the file-name-derived
   `id` (`HMQ-YYYYMMDD-NNNN`), stable across the nightly merge.
+
+## Hosted HM Process worksheet
+
+`/static/hmq/dashboard.html` and `/hmq-dashboard` show all queue entries and refresh every 8 seconds. The hosted board groups columns into Auto check (discharge stage, return, discharge order, off standing order) and Manual check (ATB, controlled drugs, Med Reconcile, Allocate/Dispense, pharmacist note). Unrelated spreadsheet fields are omitted.
+
+`GET /api/hmq?all=1&process=1` includes a restricted `hmProcess` view of the linked HMR record. New queue entries carry `visitid`; legacy entries resolve only when exactly one same-HN HMR record started on the same Bangkok day. Unlinked/ambiguous rows remain visible but manual controls stay disabled until the patient's HM Process card links its visit.
+
+`PUT /api/hmq/{id}` with `{action:"manual-check",field,value,user}` updates only the four manual fields or note on the existing HMR record, preserving automatic checks and unrelated steps and appending an audit line. Hosted writes require the same origin on a trusted subnet (or existing editor authentication). Queue Start/Complete/Revert actions use the existing transitions. A staff name is required in the dashboard before saving. Marking a step Done records completed work; it does not run ArcusAir automation or capture a reconciliation token.
+
+Open Ward View cards poll HMR every 8 seconds without interrupting text entry. Card actions save partial fields so edits from the dashboard remain intact. Reload the extension and refresh ArcusAir after installing these content-script changes; restart the Python server after deploying backend changes.

@@ -1127,24 +1127,32 @@ async function _hmTranslateText(text, lang, frequencyTh = "") {
 // Medication DB owns the Lao patient-label text. Match the exact English
 // phrase so a patient's extra administration note is never replaced by it.
 function _hmLaoPatientInstruction(text) {
-  if (typeof _medDbByCode === "undefined" || !_medDbByCode) return "";
+  return _hmStoredPatientInstruction(text, "lo");
+}
+
+function _hmStoredPatientInstruction(text, lang) {
+  const field = {lo: "LO", ja: "JA", "zh-CN": "ZH_CN"}[lang];
+  if (!field || typeof _medDbByCode === "undefined" || !_medDbByCode) return "";
   const keyOf = value => String(value || "").trim().replace(/\s+/g, " ").toLowerCase();
-  if (_hmLaoPatientInstruction.database !== _medDbByCode) {
+  if (_hmStoredPatientInstruction.database !== _medDbByCode) {
+    _hmStoredPatientInstruction.database = _medDbByCode;
+    _hmStoredPatientInstruction.indexes = {};
+  }
+  if (!_hmStoredPatientInstruction.indexes[lang]) {
     const index = new Map();
     for (const med of Object.values(_medDbByCode)) {
       for (const ins of med.instructions || []) {
-        if (ins.type !== "Patient Instruction" || !ins.LO || ins.LO_status === "missing") continue;
-        if (ins.LO_source_EN !== undefined && keyOf(ins.LO_source_EN) !== keyOf(ins.EN)) continue;
+        if (ins.type !== "Patient Instruction" || !ins[field] || ["missing", "needs_review"].includes(ins[field + "_status"])) continue;
+        if (ins[field + "_source_EN"] !== undefined && keyOf(ins[field + "_source_EN"]) !== keyOf(ins.EN)) continue;
         const key = keyOf(ins.EN);
         if (!key) continue;
-        if (index.has(key) && index.get(key) !== ins.LO) index.set(key, "");
-        else if (!index.has(key)) index.set(key, ins.LO);
+        if (index.has(key) && index.get(key) !== ins[field]) index.set(key, "");
+        else if (!index.has(key)) index.set(key, ins[field]);
       }
     }
-    _hmLaoPatientInstruction.database = _medDbByCode;
-    _hmLaoPatientInstruction.index = index;
+    _hmStoredPatientInstruction.indexes[lang] = index;
   }
-  return _hmLaoPatientInstruction.index.get(keyOf(text)) || "";
+  return _hmStoredPatientInstruction.indexes[lang].get(keyOf(text)) || "";
 }
 
 // noteEn can contain Thai administration notes, despite its name. Translate
@@ -1158,11 +1166,19 @@ async function _hmSecondaryText(text, lang) {
     "วันจันทร์": "Monday", "วันอังคาร": "Tuesday", "วันพุธ": "Wednesday",
     "วันพฤหัสบดี": "Thursday", "วันศุกร์": "Friday", "วันเสาร์": "Saturday", "วันอาทิตย์": "Sunday"
   };
+  const exactStored = value => _hmStoredPatientInstruction(value, lang) ||
+    (lang === "lo" && typeof window.matchLaoPatientInstruction === "function" && window.matchLaoPatientInstruction(value, lang)) ||
+    (lang === "ja" && typeof window.matchJapanesePatientInstruction === "function" && window.matchJapanesePatientInstruction(value, lang)) ||
+    (lang === "zh-CN" && typeof window.matchChinesePatientInstruction === "function" && window.matchChinesePatientInstruction(value, lang));
+  const fullLabel = exactStored(text);
+  if (fullLabel) return fullLabel;
   const output = [];
   let missing = false;
   for (const raw of (text || "").split(/\r?\n/)) {
     if (!raw.trim()) continue;
     let source = raw.trim().replace(/\s+/g, " ");
+    const exactLine = exactStored(source);
+    if (exactLine) { output.push(exactLine); continue; }
     // Exact phrases only; unknown clinical free text is never guessed.
     if (/[ก-๙]/.test(source)) {
       source = phrases[source] || source;
@@ -1170,8 +1186,8 @@ async function _hmSecondaryText(text, lang) {
     }
     // English source already IS the English translation. In particular, do
     // not normalize away punctuation/duration from curated patient notes.
-    const storedLao = lang === "lo" ? _hmLaoPatientInstruction(source) : "";
-    const result = storedLao || (lang === "en" ? source : await _hmTranslateText(source, lang));
+    const storedLabel = exactStored(source);
+    const result = storedLabel || (lang === "en" ? source : await _hmTranslateText(source, lang));
     if (!result || /[ก-๙]/.test(result) || (lang !== "en" && result === source)) {
       missing = true;
     } else output.push(result);
@@ -1713,7 +1729,7 @@ async function fetchAndRender() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ context: _context, forceLive: !!revertFlag }),
     }), new Promise((_, reject) => {
-      requestTimer = setTimeout(() => reject(new Error("ArcusAir request timed out. Please retry or reopen the patient in ArcusAir.")), _isOpd ? 180000 : 35000);
+      requestTimer = setTimeout(() => reject(new Error("ArcusAir request timed out. Please retry or reopen the patient in ArcusAir.")), _isOpd ? 180000 : window.HMHosted ? 60000 : 35000);
     })]);
   } catch (e) {
     resp = {ok: false, error: e.message};
@@ -1815,7 +1831,7 @@ async function fetchAndRender() {
     if (_ta && _ta.value !== _pharmNote) _ta.value = _pharmNote || "";
   } else {
     const checklistHn = (data.patient && data.patient.hn) || (_context && (_context.hn || _context.patientId)) || "";
-    if (!earlyHn && checklistHn) void fetchAndRenderChecklist(checklistHn).catch(console.error);
+    if (checklistHn) void fetchAndRenderChecklist(checklistHn).catch(console.error);
   }
   if (data.cacheSavedAt) {
     let cacheNotice = document.getElementById("hmCacheNotice");
@@ -2132,24 +2148,42 @@ function _bindHistInteraction() {
  * (src/features/hmr/content-hmr.js), via /api/hmr, matched by HN since this
  * page doesn't have the I48-xx-xxxxxx visitid HMR is keyed by. Read-only —
  * the sheet never writes back to the HMR record. */
+let _hmChecklistRequestVersion = 0;
 async function fetchAndRenderChecklist(hn) {
-  if (!hn || hn === "-" || !window.BKNData || !window.BKNData.serverFetch) {
+  const version = ++_hmChecklistRequestVersion;
+  if (!hn || hn === '-' || !window.BKNData?.serverFetch) {
     _renderChecklist(null);
     return;
   }
+  const context = _context;
   try {
-    const to   = new Date().toISOString().slice(0, 10);
-    const from = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
-    const r = await window.BKNData.serverFetch(`/api/hmr?from=${from}&to=${to}`);
-    const list = (r && r.ok && Array.isArray(r.json)) ? r.json : [];
-    const rec = list.find((d) => norm(d.hn || "") === norm(hn));
-    _renderChecklist(rec);
-  } catch (_e) {
-    _renderChecklist(null);
+    // HMR is keyed by the admission number, not HN or ArcusAir's internal UID.
+    const visit = [context?.patientVisitId, context?.an, context?.visitid,
+      document.getElementById('patientAN')?.textContent?.trim()].find(v => /^I48-\d{2}-\d{6}$/.test(v || ''));
+    let rec = null;
+    if (visit) {
+      const r = await window.BKNData.serverFetch('/api/hmr/' + encodeURIComponent(visit));
+      if (r?.ok && norm(r.json?.hn || '') === norm(hn)) rec = r.json;
+    } else {
+      // HN alone is safe only when there is exactly one stored admission.
+      const r = await window.BKNData.serverFetch('/api/hmr?all=1');
+      const candidates = (r?.ok && Array.isArray(r.json) ? r.json : []).filter(d => norm(d.hn || '') === norm(hn));
+      if (candidates.length === 1) rec = candidates[0];
+    }
+    if (version === _hmChecklistRequestVersion && context === _context) _renderChecklist(rec);
+  } catch (_) {
+    if (version === _hmChecklistRequestVersion && context === _context) _renderChecklist(null);
   }
 }
 
 function _renderChecklist(rec) {
+  const sharedNote = document.getElementById('hm-shared-process-note');
+  const noteText = document.getElementById('hm-shared-process-note-text');
+  if (sharedNote && noteText) {
+    const note = typeof rec?.note === 'string' ? rec.note : '';
+    sharedNote.hidden = !note.trim();
+    noteText.textContent = note;
+  }
   const cl = (rec && rec.checklist) || {};
   document.querySelectorAll("#hmprocBox .hmproc-check-row[data-check]").forEach((row) => {
     const dot = row.querySelector(".chk-dot");
@@ -2369,8 +2403,8 @@ async function _refreshReconContextFromArcus() {
   // Reconciliation uses only the server capture for this exact patient/visit.
   // Never substitute a token from an unrelated open ArcusAir tab.
   const cap = await window.BKNData.loadCapture(_context.patientuid, _context.patientvisituid);
-  if (!cap?.incusToken) return false;
-  _context.incusToken = cap.incusToken;
+  if (!cap?.medreconcileuid && !cap?.medreconcileSnapshot) return false;
+  if (cap.incusToken) _context.incusToken = cap.incusToken;
   _context.medreconcileuid = cap.medreconcileuid || null;
   _context.medreconcileSnapshot = cap.medreconcileSnapshot || null;
   return true;
@@ -2387,7 +2421,7 @@ async function fetchAndRenderReconcile() {
       _setReconMeds([]);
 
       const list = document.getElementById("reconList");
-      if (list) list.innerHTML = '<div class="recon-empty">No stored reconciliation token for this visit. Open <b>Med Reconcile</b> in ArcusAir for this patient, wait for its data to load, then click ↻.</div>';
+      if (list) list.innerHTML = '<div class="recon-empty">No Medreconcile for this visit is stored on the server. If a record exists in ArcusAir, open its <b>View</b> button for this patient, then refresh ↻.</div>';
       return;
     }
   } catch (_) {
@@ -2809,3 +2843,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   );
 });
+setInterval(() => {
+  if (document.hidden || !_context || _context.mode === 'opd') return;
+  const hn = _context.hn || _context.patientId || document.getElementById('patientHN')?.textContent?.trim();
+  if (hn) void fetchAndRenderChecklist(hn).catch(console.error);
+}, 15000);

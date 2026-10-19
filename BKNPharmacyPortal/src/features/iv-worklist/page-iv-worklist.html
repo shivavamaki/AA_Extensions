@@ -10,11 +10,14 @@
 </head>
 <body>
 
+<button type="button" class="ivw-controls-toggle ivw-btn" id="ivw-controls-toggle" aria-controls="ivw-controls-panel" aria-expanded="false">☰ Controls &amp; summary</button>
+<aside id="ivw-controls-panel" class="ivw-controls-panel" aria-label="Worklist controls and summary" hidden>
+  <div class="ivw-controls-heading"><strong>Controls &amp; summary</strong><button type="button" class="ivw-btn ivw-btn-sm" id="ivw-controls-close" aria-label="Hide controls">✕</button></div>
 <div class="ivw-header">
   <span class="ivw-header-icon">💉</span>
   <div>
     <div class="ivw-title">IV Worklist — คิวเตรียมยาฉีด
-      <span class="ivw-ver" id="ivw-ver">v0.0.1 alpha</span>
+      <span class="ivw-ver" id="ivw-ver">v0.1.0 alpha</span>
     </div>
     <div class="ivw-subtitle">IPD antibiotic &amp; admixture preparation · live across workstations</div>
   </div>
@@ -34,20 +37,20 @@
            placeholder="ต้องคนละคน" autocomplete="off">
   </div>
 
+  <div class="ivw-userbox ivw-global-mix">
+    <label for="ivw-global-mixed">Global mix time · All labels</label>
+    <div class="ivw-mixrow"><input type="datetime-local" id="ivw-global-mixed" class="ivw-userinput"><button type="button" id="ivw-global-mixed-now" class="ivw-btn ivw-btn-sm">Now</button><button type="button" id="ivw-global-mixed-clear" class="ivw-btn ivw-btn-sm">Clear</button></div>
+    <small>Labels only · expiry follows each medicine’s stability rule</small>
+  </div>
+  <button type="button" class="ivw-btn" id="ivw-scan-atb">🔎 Scan All IV ATB</button>
   <button class="ivw-btn" id="ivw-print-report">🖨 Send report</button>
-  <a class="ivw-btn" href="page-iv-presets.html"
+  <a class="ivw-btn" id="ivw-presets-link" href="http://10.134.110.81:8765/iv-presets" target="_blank" rel="noopener"
      title="ตัวทำละลายเริ่มต้น อายุยา ความเข้มข้น · Default diluent, shelf life, concentration">🧪 Presets</a>
   <a class="ivw-btn" href="page-iv-dashboard.html">📊 Dashboard</a>
   <div class="ivw-clock" id="ivw-clock">--:--</div>
 </div>
 
-<!-- Orders raised mid-shift announce themselves rather than appearing quietly. -->
-<div class="ivw-alert" id="ivw-alert" hidden role="status" aria-live="polite">
-  <span class="ivw-alert-icon">🔔</span>
-  <span id="ivw-alert-text">New case</span>
-  <button class="ivw-btn ivw-btn-sm" id="ivw-alert-show">ดู · Show</button>
-  <button class="ivw-alert-x" id="ivw-alert-x" aria-label="Dismiss">×</button>
-</div>
+
 
 <!-- Completion: overall, then one bar per ward. -->
 <div class="ivw-progress-wrap">
@@ -89,9 +92,15 @@
   </div>
 </div>
 
+</aside>
+
+<section id="ivw-atb-requests" class="ivw-atb-requests" hidden aria-live="polite"></section>
+
+<div id="ivw-error-popup" class="ivw-error-popup" role="alert" hidden></div>
+
 <!-- Filters: collapsible, 2 columns × 2 rows. -->
-<div class="ivw-filters" id="ivw-filters">
-  <button class="ivw-filters-toggle" id="ivw-filters-toggle" aria-expanded="true"
+<div class="ivw-filters is-collapsed" id="ivw-filters">
+  <button class="ivw-filters-toggle" id="ivw-filters-toggle" aria-expanded="false"
           aria-controls="ivw-filter-grid">
     <span class="ivw-caret">▾</span>
     <span>ตัวกรอง · Filters</span>
@@ -122,7 +131,12 @@
   <div class="ivw-seg" id="ivw-view">
     <button data-view="ward" class="is-active">🏥 By ward</button>
     <button data-view="board">📋 Board</button>
+    <button data-view="cancelled">Cancelled <span id="ivw-cancel-count">0</span></button>
+    <button data-view="removed">Removed <span id="ivw-removed-count">0</span></button>
+    <button data-view="moves">Room changes <span id="ivw-move-count">0</span></button>
   </div>
+  <label class="ivw-quick-filter">Admin time<select id="ivw-admin-filter" class="ivw-userinput"><option value="">All times</option></select></label>
+  <label class="ivw-quick-filter">Medicine<select id="ivw-medicine-filter" class="ivw-userinput"><option value="">All medicines</option></select></label>
   <input type="search" class="ivw-search" id="ivw-search"
          placeholder="ค้นหา HN / ชื่อ / ห้อง / ยา · Search">
   <button class="ivw-btn" id="ivw-clear">✕ Clear filters</button>
@@ -132,7 +146,9 @@
 </div>
 
 <div class="ivw-wardlist" id="ivw-wardlist"></div>
+<hr class="ivw-board-divider">
 <div class="ivw-board" id="ivw-board" hidden></div>
+<section id="ivw-change-view" class="ivw-change-view" hidden></section>
 
 <!-- Detail drawer -->
 <div class="ivw-drawer-back" id="ivw-drawer-back"></div>
@@ -147,22 +163,23 @@
 
   <div class="ivw-drawer-body">
     <dl class="ivw-kv">
-      <dt>ผู้ป่วย · Patient</dt><dd id="ivw-d-pt">—</dd>
+      <dt>Patient</dt><dd id="ivw-d-pt">—</dd>
       <dt>HN</dt>                 <dd id="ivw-d-hn">—</dd>
-      <dt>ห้อง · Room</dt>        <dd id="ivw-d-room">—</dd>
-      <dt>เวลาให้ยา · Slot</dt>   <dd id="ivw-d-slot">—</dd>
-      <dt>ขนาด · Dose</dt>        <dd id="ivw-d-dose">—</dd>
-      <dt>ตัวทำละลาย · Diluent</dt>
+      <dt>Room</dt>        <dd id="ivw-d-room">—</dd>
+      <dt>Slot</dt>   <dd id="ivw-d-slot">—</dd>
+      <dt>Dose</dt>        <dd id="ivw-d-dose">—</dd>
+      <dt>Diluent</dt>
       <dd><input list="ivw-dil-list" id="ivw-d-solvent-in" class="ivw-userinput"
                  placeholder="เลือกหรือพิมพ์เอง"></dd>
-      <dt>ความถี่ · Frequency</dt><dd id="ivw-d-freq">—</dd>
-      <dt>กำหนดให้ · Due</dt>     <dd id="ivw-d-due">—</dd>
-      <dt>เตรียมเมื่อ · Mixed</dt>
+      <dt>Frequency</dt><dd id="ivw-d-freq">—</dd>
+      <dt>Due</dt>     <dd id="ivw-d-due">—</dd>
+      <dt>Mixed</dt>
       <dd class="ivw-mixrow">
         <input type="datetime-local" id="ivw-d-mixed-in" class="ivw-userinput">
         <button class="ivw-btn ivw-btn-sm" id="ivw-d-mix-now" type="button">ตอนนี้</button>
       </dd>
-      <dt>หมดอายุ · Expires</dt>  <dd id="ivw-d-exp">—</dd>
+      <dt>Expires</dt>  <dd id="ivw-d-exp">—</dd>
+      <dt>Note</dt><dd><textarea id="ivw-d-note-in" class="ivw-userinput" rows="2" maxlength="4000" placeholder="Note"></textarea></dd>
     </dl>
 
     <!-- Per-dose signing. Defaults come from the header pickers; either can be
@@ -183,8 +200,8 @@
     <div class="ivw-section">
       <h4>สติกเกอร์ · Sticker</h4>
       <div class="ivw-stickerbar">
-        <button class="ivw-btn" id="ivw-d-print-ipd">🏷 IPD label · 8×3.5 cm</button>
-        <button class="ivw-btn" id="ivw-d-print-small">🏷 Small · 4×2 cm</button>
+        <button class="ivw-btn" id="ivw-d-print-ipd">🏷 Patient sticlker</button>
+        <button class="ivw-btn" id="ivw-d-print-small">🏷 Prep sticker</button>
       </div>
       <div class="ivw-sticker-preview" id="ivw-d-sticker"></div>
     </div>
@@ -205,6 +222,7 @@
 <script src="iv-drug-db.js"></script>
 <script src="iv-user.js"></script>
 <script src="iv-sticker-print.js"></script>
+<script src="iv-atb-scan.js"></script>
 <script src="page-iv-worklist.js"></script>
 </body>
 </html>

@@ -1,0 +1,165 @@
+{
+  "id": "e78e9a9f38b6ab348dbb289a172f711b",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "6772855464de4f02ce039b5c",
+      "visitUid": "6ad094a658760b0654e25431"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาย ภูธิตภัทร ลีสิริกุล",
+      "hn": "48-24-015494",
+      "an": "I2610160237",
+      "room": "804"
+    },
+    "meds": [
+      {
+        "drug": "Tamiflu (75 mg) Capsule #",
+        "code": "51102338000004",
+        "quantity": "8 Capsule",
+        "comment": "Take 1 Capsule 2 Times Daily After Breakfast and Dinner",
+        "note": "(ทานติดต่อกันจนหมด) ยาฆ่าเชื้อไวรัส",
+        "noteEn": "(Take Until Finished) Antiviral",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "total 5 วัน",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Ibuprofen 400 mg TABLET",
+        "code": "51142106000012",
+        "quantity": "6 Tablet",
+        "comment": "Take 1 Tablet 3 Times Daily After Breakfast Lunch and Dinner If needed",
+        "note": "(ทานหลังอาหารทันที) แก้ปวด-ลดไข้-ลดอักเสบของข้อและกล้ามเนื้อ",
+        "noteEn": "(ทานหลังอาหารทันที) แก้ปวด-ลดไข้-ลดอักเสบของข้อและกล้ามเนื้อ",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner If needed",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น เวลามีอาการ",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn",
+          "prn"
+        ]
+      },
+      {
+        "drug": "Ropect (10/100 mg) CAPSULE",
+        "code": "51018050601001",
+        "quantity": "6 Capsule",
+        "comment": "Take 1 Capsule 3 Times Daily After Breakfast Lunch and Dinner If needed",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner If needed",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น เวลามีอาการ",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn",
+          "prn"
+        ]
+      },
+      {
+        "drug": "Difflam Forte Throat Spray (15 Ml)",
+        "code": "51142114000003",
+        "quantity": "1 Bottle",
+        "comment": "Spray into the Mouth 1 SPRAY(S) 3 Times Daily Morning Noon Evening If needed",
+        "note": "พ่นคอตามคำแนะนำ หลีกเลี่ยงการใช้เกินขนาด",
+        "noteEn": "Spray into the throat as directed; do not exceed the recommended dose.",
+        "route": "(Mouth/Throat)",
+        "frequency": "3 Times Daily Morning Noon Evening If needed",
+        "frequencyTh": "วันละ 3 ครั้ง เช้า กลางวัน เย็น เวลามีอาการ",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn",
+          "prn"
+        ]
+      }
+    ],
+    "allMeds": 4,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "stale-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "ไม่มีนัดติดตามอาการ แต่ถ้าพบอาการผิดปรกติหรืออาการแย่ลง แนะนำให้กลับมาพบแพทย์เพื่อตรวจเพิ่มเติม",
+    "cacheSavedAt": 1792120193.3143587,
+    "refreshStatus": "refreshing"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792120370.8524091
+    }
+  ],
+  "createdAt": 1792120369.985975,
+  "displayContext": {
+    "patientName": "MR. BHUTIPHAT  LEESIRIKUL",
+    "hn": "48-24-015494",
+    "patientId": "48-24-015494",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "804",
+    "doctor": "",
+    "diagnosis": "Influenza due to identified influenza virus, Volume depletion",
+    "pharmacistName": "ภัทรานิษฐ์ คำตื้อ, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792120370.8524091
+}

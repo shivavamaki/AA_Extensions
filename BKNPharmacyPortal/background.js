@@ -522,6 +522,56 @@ function _arcusSetupXhrTap() {
    Unified message listener
 ───────────────────────────────────────────────────────────────────────── */
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg?.type === 'IV_ATB_SCAN_CONTEXT') {
+    if (!sender.url?.startsWith(chrome.runtime.getURL('src/features/iv-worklist/page-iv-worklist.html'))) {
+      sendResponse({ok: false, error: 'Only the IV worklist can request a scan'}); return false;
+    }
+    (async () => {
+      const tabs = await chrome.tabs.query({url: 'https://arcusair.bdms.co.th/*'});
+      const contexts = [];
+      for (const tab of tabs) {
+        try {
+          const frames = await chrome.scripting.executeScript({target: {tabId: tab.id}, world: 'MAIN', func: _arcusExtractAngularCtx});
+          const data = frames[0]?.result || {};
+          const stored = await chrome.storage.session.get('_bkn_hdrs_' + tab.id);
+          const headers = {...stored['_bkn_hdrs_' + tab.id], ...data._raw?.arcusHdrs};
+          const ctx = {...data.userCtx, incusToken: headers['incus-token'],
+            loginuid: headers.useruid || data.userCtx?.loginuid,
+            roleuid: headers.roleuid || data.userCtx?.roleuid,
+            organisationuid: headers.orguid || data.userCtx?.organisationuid,
+            parentorguid: headers.parentorguid || data.userCtx?.parentorguid,
+            departmentuid: headers.departmentuid || data.userCtx?.logindepartmentuid};
+          if (ctx.incusToken) contexts.push({ctx, active: tab.active === true});
+        } catch (_) { /* A closed or loading tab is not a usable session. */ }
+      }
+      if (!contexts.length) throw Error('Open a signed-in ArcusAir tab, refresh it, then retry.');
+      contexts.sort((a,b) => Number(b.active) - Number(a.active));
+      // Use one live session; patient IDs now come directly from Bed Board API.
+      sendResponse({ok: true, ...contexts[0]});
+    })().catch(error => sendResponse({ok: false, error: error.message}));
+    return true;
+  }
+
+  if (msg?.type === 'BKN_HMQ_STAFF_NAME') {
+    let url;
+    try { url = new URL(sender.url || ''); } catch (_) {}
+    if (!url || url.origin !== 'http://10.134.110.81:8765' ||
+        !['/static/hmq/dashboard.html', '/hmq-dashboard', '/hmq-dashboard.html'].includes(url.pathname)) {
+      sendResponse({ok: false}); return false;
+    }
+    (async () => {
+      const tabs = await chrome.tabs.query({url: 'https://arcusair.bdms.co.th/*'});
+      const results = await Promise.allSettled(tabs.map(tab => chrome.scripting.executeScript({
+        target: {tabId: tab.id},
+        func: () => (document.querySelector('.headUserDetBtn span.ng-binding')?.textContent || '').replace(/\s+/g, ' ').trim(),
+      })));
+      const names = [...new Set(results.flatMap(r => r.status === 'fulfilled' ?
+        r.value.map(frame => frame.result).filter(name => typeof name === 'string' && name.trim()) : []))];
+      sendResponse({ok: true, name: names.length === 1 ? names[0] : '', ambiguous: names.length > 1});
+    })().catch(() => sendResponse({ok: false}));
+    return true;
+  }
+
 
   /* ════════════════════════════════════════════════════════════════════
      1. SHARED LAYER — pharmacy server proxy

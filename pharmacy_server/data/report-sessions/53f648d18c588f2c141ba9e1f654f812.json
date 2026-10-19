@@ -1,0 +1,56 @@
+{
+  "id": "53f648d18c588f2c141ba9e1f654f812",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "6ad2e76023b31ce5f193bef4",
+      "visitUid": "6ad186c2c3377fddebfb8015"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {},
+    "meds": [],
+    "allMeds": 0,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "fresh-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "ไม่มีนัดติดตามอาการ แต่ถ้าพบอาการผิดปรกติหรืออาการแย่ลง แนะนำให้กลับมาพบแพทย์เพื่อตรวจเพิ่มเติม",
+    "cacheSavedAt": 1792299470.967262
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792299508.6754043
+    }
+  ],
+  "createdAt": 1792299507.524763,
+  "displayContext": {
+    "patientName": "MISS NAPHATRADA  BAOSANG",
+    "hn": "48-26-013073",
+    "patientId": "48-26-013073",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "403",
+    "doctor": "",
+    "diagnosis": "Acute bronchiolitis",
+    "pharmacistName": "อัปสร วัฒนาอุดมชัย, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792299508.6754043
+}

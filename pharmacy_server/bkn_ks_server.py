@@ -107,6 +107,8 @@ import medication_preparation
 import hm_report_cache
 import hm_report_loading
 import report_sessions
+
+SERVER_VERSION = '3.64.4'
 import hm_meal_slots
 import base64
 import copy
@@ -117,6 +119,7 @@ import json
 import mimetypes
 import os
 import re
+import gzip
 import secrets
 import shutil
 import sys
@@ -125,6 +128,7 @@ import ssl
 
 # Sibling module: IV Worklist store + CRUD (see iv_worklist.py).
 import iv_worklist
+import iv_atb_scan
 import tempfile
 import time
 import urllib.error
@@ -2383,7 +2387,7 @@ def _atomic_write_json(path, data):
 # os.replace, so the inode changes but the path does not; mtime is the signal.
 _JSON_CACHE = {}
 _JSON_CACHE_LOCK = threading.Lock()
-_JSON_CACHE_MAX = 4000        # bounded: ~a few days of live files, then evict
+_JSON_CACHE_MAX = 12000        # bounded: ~a few days of live files, then evict
 
 def _load_json_cached(path, file_stat=None):
     """Parsed JSON for `path`, reusing the last parse when the file is unchanged.
@@ -2404,6 +2408,9 @@ def _load_json_cached(path, file_stat=None):
         return None
     with _JSON_CACHE_LOCK:
         hit = _JSON_CACHE.get(key)
+        if hit is not None:
+            _JSON_CACHE.pop(key)
+            _JSON_CACHE[key] = hit
     if hit is not None:
         return copy.deepcopy(hit)
     try:
@@ -2412,10 +2419,8 @@ def _load_json_cached(path, file_stat=None):
         return None
     with _JSON_CACHE_LOCK:
         if len(_JSON_CACHE) >= _JSON_CACHE_MAX:
-            # Cheap bound: drop everything rather than track an LRU. This only
-            # happens after thousands of distinct files, and the next requests
-            # simply re-warm; correctness never depends on the cache.
-            _JSON_CACHE.clear()
+            # Evict one least-recently-used parse, never flush the whole cache.
+            _JSON_CACHE.pop(next(iter(_JSON_CACHE)), None)
         _JSON_CACHE[key] = doc
     return copy.deepcopy(doc)
 
@@ -2636,6 +2641,7 @@ def save_report_cache(report_key, date_key, data):
     _atomic_write_json(_report_cache_file(report_key, date_key), data)
 
 # ── HMR helpers ────────────────────────────────────────────────
+_HMR_WRITE_LOCK = threading.RLock()
 _VISITID_RE = re.compile(r'^I48-\d{2}-\d{6}$')
 _HN_RE      = re.compile(r'^48-\d{2}-\d{7}$')
 
@@ -2673,32 +2679,32 @@ def load_hmr(vid):
 
 def load_all_hmr(from_date=None, to_date=None):
     """Return all HMR records from live files and daily archives."""
-    if not HMR_DIR.exists():
+    try:
+        with os.scandir(HMR_DIR) as scan:
+            files = list(scan)
+    except FileNotFoundError:
         return []
     seen = {}
-    # Live individual files take priority. Cached by mtime like HMQ above —
-    # same one-file-per-record shape, same repeated re-parsing.
-    for p in HMR_DIR.glob('I*.json'):
-        doc = _load_json_cached(p)
-        if isinstance(doc, dict):
-            vid = doc.get('visitid')
-            if vid:
-                seen[vid] = doc
-    # Daily archive files fill in records no longer live. Skipped by filename
-    # when outside the requested window (see _archive_in_range) — these are kept
-    # forever, so an unfiltered scan grows by one file per day.
-    for mp in sorted(HMR_DIR.glob('HM_*.json')):
-        if not _archive_in_range(mp, from_date, to_date):
-            continue
+    def read(entry):
         try:
-            records = _load_json_cached(mp)
-            if isinstance(records, list):
-                for doc in records:
-                    vid = doc.get('visitid')
-                    if vid and vid not in seen:
-                        seen[vid] = doc
-        except Exception:
-            pass
+            return _load_json_cached(Path(entry.path), entry.stat())
+        except OSError:
+            return None
+    live = [entry for entry in files if entry.name.startswith('I') and entry.name.endswith('.json')]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        for doc in pool.map(read, live):
+            if isinstance(doc, dict) and doc.get('visitid'):
+                seen[doc['visitid']] = doc
+    for entry in sorted(files, key=lambda e: e.name):
+        if not (entry.name.startswith('HM_') and entry.name.endswith('.json')):
+            continue
+        if not _archive_in_range(Path(entry.path), from_date, to_date):
+            continue
+        records = read(entry)
+        if isinstance(records, list):
+            for doc in records:
+                if isinstance(doc, dict) and doc.get('visitid') and doc['visitid'] not in seen:
+                    seen[doc['visitid']] = doc
     result = list(seen.values())
     if from_date or to_date:
         def _date_key(d):
@@ -2991,10 +2997,11 @@ def load_all_hmq(from_date=None, to_date=None):
         except OSError:
             return None
 
-    for entry in live:
-        doc = read_entry(entry)
-        if isinstance(doc, dict) and doc.get('id'):
-            seen[doc['id']] = doc
+    # Bound concurrency to overlap independent SMB reads on a cold history load.
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        for doc in pool.map(read_entry, live):
+            if isinstance(doc, dict) and doc.get('id'):
+                seen[doc['id']] = doc
     # Preserve precedence: live entries, current archives, then legacy archives.
     archives.sort(key=lambda e: (not e.name.endswith('_HM_queue.json'), e.name))
     for entry in archives:
@@ -3040,6 +3047,248 @@ def _clean_room(raw):
     m = _HMQ_ROOM_TOKEN_RE.match(r)
     return m.group(0) if m else r
 
+PHARMACIST_LIST_FILE = RX_DIR / 'hmq-pharmacists.json'
+
+
+def clean_pharmacist_name(value):
+    """Extract the Thai staff name and title; discard action/date/time text."""
+    if not isinstance(value, str):
+        return None
+    value = re.sub(r'\s+', ' ', value).strip()
+    match = re.search(r'([ก-๙]+(?:[ \t]+[ก-๙]+)*)\s*,?\s*(ภ[กญ])\s*\.', value)
+    if not match:
+        return None
+    return f'{match.group(1).strip()}, {match.group(2)}.'
+
+
+def pharmacist_names_from_records(records):
+    """Use staff/actor fields only, never patient names or free-text notes."""
+    names = set()
+    for record in records:
+        values = [record.get(key) for key in ('addedBy', 'startedBy', 'completedBy', 'lastModifiedBy', 'noteBy')]
+        values.extend(line.get('user') for line in (record.get('auditLog') or []) if isinstance(line, dict))
+        names.update(name for value in values if (name := clean_pharmacist_name(value)))
+    return sorted(names)
+
+
+def historical_pharmacists():
+    # The saved master list is seeded explicitly, never rebuilt by a dashboard GET.
+    saved = _load_json_cached(PHARMACIST_LIST_FILE)
+    values = saved.get('names', []) if isinstance(saved, dict) else []
+    return sorted({name for value in values if (name := clean_pharmacist_name(value))})
+
+
+def _hmq_process_index(records):
+    by_visit, by_patient_day, by_patient = {}, {}, {}
+    for record in records:
+        by_visit[record.get('visitid')] = record
+        by_patient.setdefault(record.get('hn'), []).append(record)
+        key = (record.get('hn'), _bangkok_date_of(record.get('startedAt') or record.get('createdAt')))
+        by_patient_day.setdefault(key, []).append(record)
+    return by_visit, by_patient_day, by_patient
+
+
+def hmq_process_record(entry, records):
+    """Resolve a visit using a prebuilt index, retaining safe legacy matching."""
+    by_visit, by_patient_day, by_patient = records if isinstance(records, tuple) else _hmq_process_index(records)
+    vid = entry.get('visitid')
+    if vid:
+        record = by_visit.get(vid)
+        return record if record and record.get('hn') == entry.get('hn') else None
+    candidates = by_patient_day.get((entry.get('hn'), _bangkok_date_of(entry.get('createdAt'))), [])
+    if len(candidates) == 1:
+        return candidates[0]
+    if candidates:
+        return None  # ambiguous same-day records require an explicit visit
+    # A discharge case can start days after the HM admission record was opened.
+    # Require a unique record whose observed lifetime contains queue creation.
+    queue_time = str(entry.get('createdAt') or '')[:19]
+    spanning = [r for r in by_patient.get(entry.get('hn'), [])
+                if str(r.get('startedAt') or r.get('createdAt') or '')[:19] <= queue_time
+                and str(r.get('updatedAt') or r.get('lastModifiedAt') or '')[:19] >= queue_time]
+    return spanning[0] if len(spanning) == 1 else None
+
+
+def hmq_reporting_stamp(entry):
+    """Detection time is not the discharge date of a historical case."""
+    if entry.get('status') == 'done':
+        if entry.get('preDcAt'):
+            return entry.get('completedAt') or entry.get('createdAt')
+        for event in reversed(entry.get('auditLog') or []):
+            action = str(event.get('action') or '')
+            if action.startswith('Automatically completed'):
+                return entry.get('createdAt')
+            if action.startswith('Completed') or action.startswith('Complete'):
+                break
+        return entry.get('completedAt') or entry.get('createdAt')
+    return entry.get('createdAt')
+
+
+def complete_hmq_from_discharge(entry, record):
+    checks = record.get('checklist') or {}
+    medically_discharged = checks.get('dischargeStage') in (3, 4) or checks.get('dischargeStatus') in ('Medical Discharge', 'Final Discharge')
+    if entry.get('status') == 'predc' and checks.get('dischargeStage') == entry.get('preDcStage'):
+        return entry
+    if not medically_discharged or entry.get('status') == 'done' or entry.get('manualReopened'):
+        return entry
+    with _HMR_WRITE_LOCK:
+        current = load_hmq_entry(entry['id'])
+        if not current or current.get('status') == 'done' or current.get('manualReopened'):
+            return current or entry
+        if current.get('status') == 'predc' and checks.get('dischargeStage') == current.get('preDcStage'):
+            return current
+        now = _now_iso()
+        current.update(status='done', completedAt=now, visitid=record['visitid'])
+        current.setdefault('auditLog', []).append({'ts': now, 'user': 'System',
+            'action': 'Automatically completed — Medical Discharge / Final Discharge detected'})
+        save_hmq_entry(current)
+        return current
+
+
+def hmq_iv_antibiotics(entries):
+    try:
+        rows = iv_worklist.load_day(IV_WORKLIST_DIR.parent, _bangkok_today())
+        by_visit = {}
+        details_by_visit = {}
+        for row in rows:
+            if row.get('removedAt') or row.get('status') not in ('preparing', 'checked', 'sent'):
+                continue
+            drug = row.get('drug') or {}
+            preset = iv_worklist.find_prep(IV_WORKLIST_DIR.parent, drug.get('code'), drug.get('name'))
+            if not preset:
+                # Classification only: full ArcusAir names may not contain the
+                # pharmacy nickname (Piperacillin/Tazobactam vs PIP/TAZO).
+                # Do not reuse this fallback for dose/diluent preparation rules.
+                normalize = lambda value: ' '.join(str(value or '').split()).casefold()
+                name_key = normalize(drug.get('name'))
+                candidates = [item for item in iv_worklist._load_prep_db(IV_WORKLIST_DIR.parent)['by_code'].values()
+                              if name_key and normalize(item.get('itemName')) == name_key]
+                if candidates and all(str(item.get('type', '')).upper() == 'ATB' for item in candidates):
+                    preset = candidates[0]
+            if not preset or str(preset.get('type', '')).upper() != 'ATB':
+                continue
+            visit = row.get('visitNo') or row.get('visitid')
+            if not visit:
+                continue  # HN alone can point to a different admission
+            name = drug.get('nickname') or preset.get('nickname') or drug.get('name')
+            if name:
+                key = (row.get('hn'), visit)
+                by_visit.setdefault(key, set()).add(name)
+                status = row.get('status')
+                stamp_key = {'preparing': 'preparedAt', 'checked': 'checkedAt', 'sent': 'sentAt'}.get(status)
+                stamp = row.get(stamp_key) if stamp_key else None
+                if not stamp:
+                    events = [log for log in row.get('auditLog', []) if
+                              (status == 'sent' and 'sent' in str(log.get('action', '')).lower()) or
+                              (status == 'checked' and 'checked' in str(log.get('action', '')).lower()) or
+                              (status == 'preparing' and 'started preparing' in str(log.get('action', '')).lower())]
+                    stamp = events[-1].get('ts') if events else None
+                details_by_visit.setdefault(key, []).append({'id': row.get('id'), 'name': name,
+                    'adminTime': row.get('slot'), 'status': status, 'statusAt': stamp})
+        for entry in entries:
+            visit = (entry.get('hmProcess') or {}).get('visitid') or entry.get('visitid')
+            key = (entry.get('hn'), visit)
+            entry['ivAntibiotics'] = sorted(by_visit.get(key, set()))
+            entry['ivAntibioticDetails'] = sorted(details_by_visit.get(key, []), key=lambda item: str(item.get('adminTime') or ''))
+    except (OSError, ValueError, TypeError):
+        for entry in entries:
+            entry['ivAntibiotics'] = None
+            entry['ivAntibioticDetails'] = None
+    return entries
+
+
+def sync_hmr_reconcile_capture(record):
+    uid = record.get('medreconcileuid')
+    captured = isinstance(uid, str) and bool(re.fullmatch(r'[a-fA-F0-9]{24}', uid))
+    if not captured or (record.get('steps') or {}).get('medReconcile') == 'done':
+        return record, captured
+    with _HMR_WRITE_LOCK:
+        current = load_hmr(record['visitid'])
+        current_uid = (current or {}).get('medreconcileuid')
+        if not isinstance(current_uid, str) or not re.fullmatch(r'[a-fA-F0-9]{24}', current_uid):
+            return current or record, False
+        if (current.get('steps') or {}).get('medReconcile') != 'done':
+            current['steps'] = {**(current.get('steps') or {}), 'medReconcile': 'done'}
+            current.setdefault('auditLog', []).append({'ts': _now_iso(), 'user': 'System',
+                'action': 'Med Reconcile marked done — stored reconciliation capture verified'})
+            save_hmr(current['visitid'], current)
+        return current, True
+
+
+def hmq_with_process(entries):
+    if not entries:
+        return entries
+    # Build once: scanning every historical record for every queue row made
+    # all-patient requests quadratic and repeatedly parsed the same dates.
+    index = _hmq_process_index(load_all_hmr())
+    fields = ('visitid', 'checklist', 'steps', 'note', 'noteBy', 'noteAt', 'autoCheckChangedAt',
+              'lastModifiedBy', 'lastModifiedAt', 'updatedAt')
+    for entry in entries:
+        record = hmq_process_record(entry, index)
+        captured = False
+        if record:
+            record, captured = sync_hmr_reconcile_capture(record)
+            entry.update(complete_hmq_from_discharge(entry, record))
+        entry['hmProcess'] = {k: record.get(k) for k in fields} if record else None
+        if entry['hmProcess']:
+            entry['hmProcess']['medReconcileCaptured'] = captured
+    return hmq_iv_antibiotics(entries)
+
+
+def update_atb_request(record, value, user, entry=None):
+    previous = record.get('atbRequest') or {}
+    if value is True and not previous:
+        record['atbRequest'] = {'status': 'pending', 'requestedAt': _now_iso(), 'requestedBy': user,
+                               'name': (entry or {}).get('name', ''), 'ward': (entry or {}).get('ward', ''),
+                               'room': (entry or {}).get('room', '')}
+    elif value is True and previous.get('status') == 'cancelled':
+        record['atbRequest'] = {**previous, 'status': 'pending', 'requestedAt': _now_iso(), 'requestedBy': user}
+    elif value is not True and previous.get('status') == 'pending':
+        record['atbRequest'] = {**previous, 'status': 'cancelled'}
+
+
+def save_hmq_manual(entry_id, body):
+    with _HMR_WRITE_LOCK:
+        entry = load_hmq_entry(entry_id)
+        if not entry:
+            return None, 'Queue entry not found'
+        if entry.get('status') in ('done', 'predc'):
+            return None, 'Completed cases are read-only; revert to On Process first'
+        record = hmq_process_record(entry, load_all_hmr())
+        if not record:
+            return None, 'Open this patient in HM Process on Ward View to link the visit first'
+        user = str(body.get('user') or '').strip()
+        if not user:
+            return None, 'Staff name is required'
+        field, value = body.get('field'), body.get('value')
+        if field in ('hasAtb', 'controlledRemaining'):
+            if value is not None and not isinstance(value, bool):
+                return None, 'Invalid checklist value'
+            if field == 'controlledRemaining' and value is False:
+                return None, 'Controlled drugs accepts Complete or Pending'
+            record.setdefault('checklist', {})[field] = value
+        elif field in ('medReconcile', 'allocateDispensed'):
+            if value not in ('pending', 'done') and not (field == 'medReconcile' and value == 'skip'):
+                return None, 'Invalid step value'
+            record.setdefault('steps', {})[field] = value
+        elif field == 'note':
+            if not isinstance(value, str) or len(value) > 4000:
+                return None, 'Note must be text (maximum 4000 characters)'
+            record.update(note=value, noteBy=user, noteAt=_now_iso())
+        else:
+            return None, 'Only manual HM Process fields can be edited'
+        if field == 'hasAtb':
+            update_atb_request(record, value, user, entry)
+        now = _now_iso()
+        record.update(lastModifiedBy=user, lastModifiedAt=now)
+        record.setdefault('auditLog', []).append({'ts': now, 'user': user,
+            'action': f'HM dashboard: {field} = {value}'})
+        save_hmr(record['visitid'], record)
+        if not entry.get('visitid'):
+            entry['visitid'] = record['visitid']
+            save_hmq_entry(entry)
+        return record, None
+
 def _hmq_next_seq(today):
     """Next display queue number for today (Q1, Q2, …) — resets daily."""
     return len(load_all_hmq(today, today)) + 1
@@ -3047,12 +3296,13 @@ def _hmq_next_seq(today):
 def hmq_find_active_by_hn(hn):
     """Return today's queue entry for this HN if it's still 'new' or 'process'."""
     today = _hmq_today()
-    for rec in load_all_hmq(today, today):
-        if rec.get('hn') == hn and rec.get('status') in ('new', 'process'):
+    for rec in load_all_hmq():
+        if rec.get('hn') == hn and (rec.get('status') == 'predc' or
+                rec.get('status') in ('new', 'process') and _bangkok_date_of(rec.get('createdAt')) == today):
             return rec
     return None
 
-def create_hmq_entry(hn, name, ward, room, added_by):
+def create_hmq_entry(hn, name, ward, room, added_by, visitid=None):
     today = _hmq_today()
     seq = _hmq_next_seq(today)
     entry_id = f'HMQ-{today.replace("-", "")}-{seq:04d}'
@@ -3072,6 +3322,8 @@ def create_hmq_entry(hn, name, ward, room, added_by):
         'addedBy':     added_by,
         'auditLog':    [{'ts': now, 'user': added_by, 'action': 'Added to queue (New Case)'}],
     }
+    if visitid:
+        doc['visitid'] = visitid
     save_hmq_entry(doc)
     return doc
 
@@ -3092,11 +3344,17 @@ def transition_hmq_entry(entry_id, action, user):
         # and so it survives even if the log is ever trimmed.
         doc['startedBy'] = user
         doc.setdefault('auditLog', []).append({'ts': now, 'user': user, 'action': 'Started — moved to On Process'})
-    elif action == 'complete' and doc.get('status') == 'process':
+    elif action == 'complete' and doc.get('status') in ('process', 'predc'):
         doc['status']      = 'done'
         doc['completedAt'] = now
         doc.setdefault('auditLog', []).append({'ts': now, 'user': user, 'action': 'Completed'})
-    elif action == 'revert-process' and doc.get('status') == 'done':
+    elif action == 'pre-dc' and doc.get('status') == 'done':
+        record = hmq_process_record(doc, load_all_hmr())
+        doc.update(status='predc', preDcAt=now, completedAt=None, manualReopened=False,
+                   preDcStage=(record or {}).get('checklist', {}).get('dischargeStage'))
+        doc.setdefault('auditLog', []).append({'ts': now, 'user': user, 'action': 'Pre D/C — HM work ready; awaiting actual discharge'})
+    elif action == 'revert-process' and doc.get('status') in ('done', 'predc'):
+        doc['manualReopened'] = True
         doc['status']      = 'process'
         doc['completedAt'] = None
         doc.setdefault('auditLog', []).append({'ts': now, 'user': user, 'action': 'Reverted — Completed back to On Process'})
@@ -3812,6 +4070,14 @@ class Handler(BaseHTTPRequestHandler):
                     return None, None, None
                 return 'patient-captures', puid, visituid
 
+        if parts == ['api', 'hm-atb-requests']:
+            return 'hm-atb-list', None, None
+        if len(parts) == 3 and parts[:2] == ['api', 'hm-atb-requests']:
+            return ('hm-atb', parts[2], None) if _safe_visitid(parts[2]) else (None, None, None)
+
+        if parts == ['api', 'hmq-pharmacists']:
+            return 'hmq-pharmacists', None, None
+
         # /api/hmr               → ('hmr-list', None, None)
         # /api/hmr/{visitid}     → ('hmr', visitid, None)
         if len(parts) >= 2 and parts[0] == 'api' and parts[1] == 'hmr':
@@ -3843,6 +4109,10 @@ class Handler(BaseHTTPRequestHandler):
         if len(parts) >= 2 and parts[0] == 'api' and parts[1] == 'iv-worklist':
             if len(parts) == 2:
                 return 'iv-worklist-list', None, None
+            if parts[2] == 'scan-roster':
+                return 'iv-atb-roster', None, None
+            if parts[2] == 'scan-patient':
+                return 'iv-atb-scan', None, None
             if parts[2] == 'sync':
                 return 'iv-worklist-sync', None, None
             if parts[2] == 'by-visit' and len(parts) == 4:
@@ -3884,6 +4154,33 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     # GET
+    def _serve_iv_presets(self):
+        path = urllib.parse.urlsplit(self.path).path
+        root = Path(__file__).parent.parent / 'BKNPharmacyPortal' / 'src/features/iv-worklist'
+        if path in ('/iv-presets', '/iv-presets.html'):
+            html = (root / 'page-iv-presets.html').read_text(encoding='utf-8-sig')
+            html = html.replace('<script src="../../shared/shared-data-client.js"></script>', '')
+            for asset in ('page-iv-worklist.css', 'iv-version.js', 'page-iv-presets.js'):
+                html = html.replace('"' + asset + '"', '"/iv-presets-assets/' + asset + '"')
+            html = html.replace('href="page-iv-worklist.html"', 'href="/"')
+            html = html.replace('<div id="rows"></div>', '<p>Server-hosted presets · <a href="/index" target="_blank" rel="noopener">Sign in to the pharmacy server</a> if saving requires authentication.</p><div id="rows"></div>')
+            data = html.encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(data)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(data)
+            return True
+        if path.startswith('/iv-presets-assets/'):
+            asset = path.removeprefix('/iv-presets-assets/')
+            if asset not in ('page-iv-worklist.css', 'iv-version.js', 'page-iv-presets.js'):
+                self.send_json(404, {'error': 'Asset not found'})
+            else:
+                self._serve_file(root / asset, None)
+            return True
+        return False
+
     def _serve_hm_pilot(self):
         path = urllib.parse.urlsplit(self.path).path
         prefix = '/hm-pilot/'
@@ -3908,15 +4205,39 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(404, {'error': 'Pilot asset not installed'})
             return True
         if target.suffix != '.html':
-            self._serve_file(target, None)
-            return True
-        html = target.read_text(encoding='utf-8-sig').replace(
-            '../../shared/shared-data-client.js', '/static/hm-hosted.js')
-        data = html.encode('utf-8')
+            # Revalidate shared scripts/fonts instead of transferring them in full
+            # on every sheet opening. These assets contain no patient information.
+            stat = target.stat()
+            etag = f'"{stat.st_mtime_ns:x}-{stat.st_size:x}"'
+            if self.headers.get('If-None-Match') == etag:
+                self.send_response(304)
+                self.send_header('ETag', etag)
+                self.send_header('Cache-Control', 'private, no-cache')
+                self.send_header('Vary', 'Accept-Encoding')
+                self.end_headers()
+                return True
+            data = target.read_bytes()
+            content_type = mimetypes.guess_type(str(target))[0] or 'application/octet-stream'
+        else:
+            html = target.read_text(encoding='utf-8-sig').replace(
+                '../../shared/shared-data-client.js', '/static/hm-hosted.js?v=20261014-loading')
+            # Download scripts in parallel, execute in the existing dependency order.
+            html = re.sub(r'<script(\s+src=)', r'<script defer\1', html)
+            data = html.encode('utf-8')
+            content_type = 'text/html; charset=utf-8'
+            etag = None
+        compressed = target.suffix in ('.html', '.js', '.css') and 'gzip' in self.headers.get('Accept-Encoding', '')
+        if compressed:
+            data = gzip.compress(data, compresslevel=5)
         self.send_response(200)
-        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Content-Type', content_type)
         self.send_header('Content-Length', str(len(data)))
-        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Cache-Control', 'no-store' if etag is None else 'private, no-cache')
+        self.send_header('Vary', 'Accept-Encoding')
+        if etag:
+            self.send_header('ETag', etag)
+        if compressed:
+            self.send_header('Content-Encoding', 'gzip')
         self.send_header('Referrer-Policy', 'no-referrer')
         self.end_headers()
         self.wfile.write(data)
@@ -4006,6 +4327,7 @@ class Handler(BaseHTTPRequestHandler):
         return True
 
     def do_GET(self):
+        if self._serve_iv_presets(): return
         if self._handle_medication_preparation(): return
         if self._serve_hm_pilot(): return
         if self._handle_report_session(): return
@@ -4131,7 +4453,7 @@ class Handler(BaseHTTPRequestHandler):
 
         # ── API ────────────────────────────────────────────────
         if clean in ('/api/health', '/api/server-status'):
-            self.send_json(200, dashboard_status())
+            self.send_json(200, {**dashboard_status(), 'serverVersion': SERVER_VERSION, 'extensionVersion': _ext_manifest_version()})
             return
 
         # ArcusAir upstream call monitoring (counts, latency, error rate).
@@ -4247,6 +4569,15 @@ class Handler(BaseHTTPRequestHandler):
         elif rtype == 'hmr':
             doc = load_hmr(key)
             self.send_json(200, doc or {})
+        elif rtype == 'hm-atb-list':
+            rows = []
+            for record in load_all_hmr():
+                request = record.get('atbRequest') or {}
+                if request.get('status') == 'pending':
+                    rows.append({**request, 'visitid': record['visitid'], 'hn': record.get('hn')})
+            self.send_json(200, sorted(rows, key=lambda r: r.get('requestedAt') or ''))
+        elif rtype == 'hmq-pharmacists':
+            self.send_json(200, {'names': historical_pharmacists()})
         elif rtype == 'hmr-list':
             qs        = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
             from_date = (qs.get('from') or [None])[0]
@@ -4269,7 +4600,22 @@ class Handler(BaseHTTPRequestHandler):
             # wants everything must ask for it explicitly with all=1.
             if not from_date and not to_date and not (qs.get('all') or [''])[0]:
                 from_date = to_date = _hmq_today()
-            self.send_json(200, load_all_hmq(from_date, to_date))
+            if (qs.get('includePreDc') or [''])[0] == '1':
+                entries = load_all_hmq()
+                def in_window(entry):
+                    if entry.get('status') == 'predc':
+                        return True
+                    stamp = hmq_reporting_stamp(entry)
+                    day = _bangkok_date_of(stamp)
+                    return (not from_date or day >= from_date) and (not to_date or day <= to_date)
+                entries = [entry for entry in entries if in_window(entry)]
+            else:
+                entries = load_all_hmq(from_date, to_date)
+            if (qs.get('process') or [''])[0] == '1':
+                entries = hmq_with_process(entries)
+            for entry in entries:
+                entry['reportingAt'] = hmq_reporting_stamp(entry)
+            self.send_json(200, entries)
         elif rtype == 'iv-worklist-list':
             qs = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
             date  = (qs.get('date') or [None])[0]
@@ -4366,12 +4712,12 @@ class Handler(BaseHTTPRequestHandler):
             'kpi-day', 'kpi-section', 'ks', 'rx', 'rx-note',
             'med-image-upload', 'ks-file-upload', 'schedule',
             'patient', 'patient-context', 'patient-adr', 'patient-medcache',
-            'patient-captures', 'report-cache', 'hmr', 'hmq', 'opd-queue',
+            'patient-captures', 'report-cache', 'hmr', 'hmq', 'hm-atb', 'opd-queue',
             # The IV board is ordinary ward work, like hmr/hmq: the trusted
             # extension writes it without a login. Leaving it out of this list
             # made every edit fall through to the role check and pop
             # 'Authentication required' at the hood.
-            'iv-worklist', 'iv-worklist-sync',
+            'iv-worklist', 'iv-worklist-sync', 'iv-atb-scan', 'iv-atb-roster',
         )
         # IV-Sticker master data (iv-drugs / iv-staff) is admin-only: editable
         # solely through the Pattern Editor's "IV Sticker DB" tab by a logged-in
@@ -4384,6 +4730,13 @@ class Handler(BaseHTTPRequestHandler):
         # like the workflow queue it drives. Cross-origin is still blocked by CORS.
         if rtype == 'opd-queue':
             ext_data_write = True
+        # First-party HM dashboard writes require a matching origin and trusted LAN.
+        if rtype == 'hmq':
+            origin = urllib.parse.urlsplit(self.headers.get('Origin', ''))
+            if (origin.scheme in ('http', 'https') and
+                    origin.netloc == self.headers.get('Host', '') and
+                    _ip_is_trusted(self.client_address[0])):
+                ext_data_write = True
         if not self._allow_write(ext_data_write): return
 
         if rtype == 'med-image-upload':
@@ -4591,39 +4944,65 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(200, {'ok': True, 'rows': len(entry['rows'])})
 
         elif rtype == 'hmr':
-            # Read-merge-write so multiple PCs can edit concurrently.
-            # Checklist/step fields: last-write-wins.
-            # auditLog: always append — entries from body are added to existing list.
-            if not isinstance(body, dict):
-                self.send_json(400, {'error': 'Body must be a JSON object'}); return
-            doc = load_hmr(key) or {
-                'visitid':   key,
-                'createdAt': _now_iso(),
-                'auditLog':  [],
-            }
-            protected = {'visitid', 'createdAt', 'auditLog', 'updatedAt'}
-            # MERGE nested dicts, don't replace them. Callers send PARTIAL
-            # patches — step 7 saves {'steps': {'allocateDispensed': 'done'}} —
-            # and a plain doc[k] = v replaced the whole `steps` object, wiping
-            # every other step. That is what made a completed Med Reconcile
-            # revert to pending as soon as Allocate/Dispense finished.
-            # Only `steps` and `checklist` merge; everything else is still
-            # last-write-wins, and an explicit null clears a nested key.
-            MERGE_KEYS = ('steps', 'checklist')
-            for k, v in body.items():
-                if k in protected:
-                    continue
-                if k in MERGE_KEYS and isinstance(v, dict) and isinstance(doc.get(k), dict):
-                    doc[k] = {**doc[k], **v}
-                else:
-                    doc[k] = v
-            # Append incoming audit log entries (never overwrite existing)
-            incoming_log = body.get('auditLog')
-            if isinstance(incoming_log, list):
-                existing = doc.get('auditLog') or []
-                existing.extend(incoming_log)
-                doc['auditLog'] = existing
-            save_hmr(key, doc)
+            with _HMR_WRITE_LOCK:
+                # Read-merge-write so multiple PCs can edit concurrently.
+                # Checklist/step fields: last-write-wins.
+                # auditLog: always append — entries from body are added to existing list.
+                if not isinstance(body, dict):
+                    self.send_json(400, {'error': 'Body must be a JSON object'}); return
+                doc = load_hmr(key) or {
+                    'visitid':   key,
+                    'createdAt': _now_iso(),
+                    'auditLog':  [],
+                }
+                protected = {'visitid', 'createdAt', 'auditLog', 'updatedAt', 'autoCheckChangedAt'}
+                # MERGE nested dicts, don't replace them. Callers send PARTIAL
+                # patches — step 7 saves {'steps': {'allocateDispensed': 'done'}} —
+                # and a plain doc[k] = v replaced the whole `steps` object, wiping
+                # every other step. That is what made a completed Med Reconcile
+                # revert to pending as soon as Allocate/Dispense finished.
+                # Only `steps` and `checklist` merge; everything else is still
+                # last-write-wins, and an explicit null clears a nested key.
+                MERGE_KEYS = ('steps', 'checklist')
+                auto_keys = {'dischargeStage', 'dischargeStatus', 'medReturned', 'homemedordered', 'standingOrdersOff'}
+                auto_patch = body.get('checklist')
+                previous_checks = doc.get('checklist') or {}
+                auto_changed = isinstance(auto_patch, dict) and any(
+                    k in auto_keys and previous_checks.get(k) != value for k, value in auto_patch.items())
+                for k, v in body.items():
+                    if k in protected:
+                        continue
+                    if k in MERGE_KEYS and isinstance(v, dict) and isinstance(doc.get(k), dict):
+                        doc[k] = {**doc[k], **v}
+                    else:
+                        doc[k] = v
+                if auto_changed:
+                    doc['autoCheckChangedAt'] = _now_iso()
+                # Append incoming audit log entries (never overwrite existing)
+                incoming_log = body.get('auditLog')
+                if isinstance(incoming_log, list):
+                    existing = doc.get('auditLog') or []
+                    existing.extend(incoming_log)
+                    doc['auditLog'] = existing
+                if isinstance(body.get('checklist'), dict) and 'hasAtb' in body['checklist']:
+                    update_atb_request(doc, body['checklist']['hasAtb'], body.get('lastModifiedBy') or 'Unknown')
+                save_hmr(key, doc)
+                self.send_json(200, {'ok': True})
+
+
+        elif rtype == 'hm-atb':
+            user = str(body.get('user') or '').strip()
+            if body.get('action') != 'acknowledge' or not user:
+                self.send_json(400, {'error': 'Acknowledge action and staff name required'}); return
+            with _HMR_WRITE_LOCK:
+                record = load_hmr(key)
+                request = (record or {}).get('atbRequest') or {}
+                if request.get('status') != 'pending':
+                    self.send_json(409, {'error': 'Request is no longer pending'}); return
+                now = _now_iso()
+                record['atbRequest'] = {**request, 'status': 'acknowledged', 'acknowledgedBy': user, 'acknowledgedAt': now}
+                record.setdefault('auditLog', []).append({'ts': now, 'user': user, 'action': 'IV worklist acknowledged ATB before discharge request'})
+                save_hmr(key, record)
             self.send_json(200, {'ok': True})
 
         elif rtype == 'opd-queue':
@@ -4648,7 +5027,13 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(body, dict):
                 self.send_json(400, {'error': 'Body must be a JSON object'}); return
             date = (body.get('date') or '').strip() or None
-            if body.get('fields'):
+            if body.get('action') == 'remove':
+                row, err = iv_worklist.remove_from_queue(
+                    IV_WORKLIST_DIR.parent, key, body.get('user'), _atomic_write_json, date)
+            elif body.get('action') == 'acknowledge-cancellation':
+                row, err = iv_worklist.acknowledge_cancellation(
+                    IV_WORKLIST_DIR.parent, key, body.get('user'), _atomic_write_json, date)
+            elif body.get('fields'):
                 row, err = iv_worklist.patch_fields(
                     IV_WORKLIST_DIR.parent, key, body['fields'], _atomic_write_json, date)
             else:
@@ -4674,6 +5059,22 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(400, {'error': 'Body must be a JSON object'}); return
             action = body.get('action')
             user   = body.get('user') or 'Unknown'
+            if action == 'manual-check':
+                record, error = save_hmq_manual(key, body)
+                if error:
+                    self.send_json(400, {'error': error}); return
+                self.send_json(200, {'ok': True}); return
+            if action == 'link-visit':
+                vid = body.get('visitid')
+                entry = load_hmq_entry(key)
+                record = load_hmr(vid) if isinstance(vid, str) and _safe_visitid(vid) else None
+                if not entry or not record or record.get('hn') != entry.get('hn'):
+                    self.send_json(400, {'error': 'Visit does not match queue patient'}); return
+                if entry.get('visitid') and entry['visitid'] != vid:
+                    self.send_json(409, {'error': 'Queue entry already linked to another visit'}); return
+                entry['visitid'] = vid
+                save_hmq_entry(entry)
+                self.send_json(200, entry); return
             if action == 'update-loc':
                 doc = update_hmq_location(key, (body.get('ward') or '').strip(),
                                           (body.get('room') or '').strip(), user)
@@ -4694,8 +5095,8 @@ class Handler(BaseHTTPRequestHandler):
                 if doc is None:
                     self.send_json(404, {'error': 'Queue entry not found'}); return
                 self.send_json(200, doc); return
-            if action not in ('start', 'complete', 'revert-process', 'revert-new'):
-                self.send_json(400, {'error': "action must be 'start', 'complete', 'revert-process', 'revert-new', 'update-loc', or 'log'"}); return
+            if action not in ('start', 'complete', 'revert-process', 'revert-new', 'pre-dc'):
+                self.send_json(400, {'error': "action must be 'start', 'complete', 'revert-process', 'revert-new', 'pre-dc', 'update-loc', or 'log'"}); return
             doc = transition_hmq_entry(key, action, user)
             if doc is None:
                 self.send_json(404, {'error': 'Queue entry not found'}); return
@@ -4841,6 +5242,98 @@ class Handler(BaseHTTPRequestHandler):
             stored = add_opd_queue_case(body)
             self.send_json(201, {'ok': True, 'case': stored}); return
 
+        if rtype == 'iv-atb-roster':
+            ctx = body.get('ctx') or {}
+            if not isinstance(ctx, dict) or not all(ctx.get(k) for k in
+                    ('incusToken', 'loginuid', 'roleuid', 'organisationuid', 'parentorguid', 'departmentuid')):
+                self.send_json(400, {'error': 'Open a signed-in ArcusAir tab and retry.'}); return
+            page = body.get('page', 1)
+            if not isinstance(page, int) or isinstance(page, bool) or not 1 <= page <= 100:
+                self.send_json(400, {'error': 'Invalid roster page'}); return
+            try:
+                raw = _arcus_post_json(ARCUS_BASE + '/inpatient/wardlayout/bedboard', ctx, {
+                    'page': page, 'limit': 30, 'includefinaldischarge': False,
+                    'includeaddress': True, 'entypeuid': '5b3c67b88c9df34c3e943525',
+                    'withPhoto': False}, retries=0, timeout=15)
+                patients = iv_atb_scan.bedboard_patients(raw, _bangkok_today())
+                self.send_json(200, {'patients': patients, 'hasMore': len(raw['patientvisits']) == 30})
+            except Exception:
+                self.send_json(502, {'error': 'Could not read the Bed Board patient list. Refresh your ArcusAir session and retry; scan coverage is incomplete.'})
+            return
+
+        if rtype == 'iv-atb-scan':
+            ctx = body.get('ctx') or {}
+            patient = body.get('patient') or {}
+            if not isinstance(ctx, dict) or not isinstance(patient, dict):
+                self.send_json(400, {'error': 'Invalid scan context'}); return
+            if body.get('apply') and body.get('date') != _bangkok_today():
+                self.send_json(409, {'error': 'Scan date changed. Rescan current orders.'}); return
+            if not all(re.fullmatch(r'[a-fA-F0-9]{24}', str(ctx.get(key) or '')) for key in ('patientuid', 'patientvisituid')):
+                self.send_json(400, {'error': 'Valid patient and visit UIDs are required'}); return
+            if not all(ctx.get(key) for key in ('incusToken', 'loginuid', 'roleuid', 'organisationuid', 'parentorguid', 'departmentuid')):
+                self.send_json(400, {'error': 'ArcusAir session incomplete. Refresh Ward Board and retry.'}); return
+            if not re.fullmatch(r'I48-\d{2}-\d{6,7}', str(patient.get('visitNo') or '')):
+                self.send_json(400, {'error': 'Admission number required'}); return
+            patient.update(patientuid=ctx['patientuid'], patientvisituid=ctx['patientvisituid'])
+            try:
+                cached = None if body.get('force') or body.get('apply') else iv_atb_scan.scan_cache(
+                    IV_WORKLIST_DIR.parent, _bangkok_today(), ctx['organisationuid'], ctx['patientvisituid'])
+                items = list(cached['orderitems']) if cached else []
+                if not cached:
+                    scan_deadline = time.monotonic() + 60
+                    for page in range(1, 101):
+                        if time.monotonic() > scan_deadline:
+                            raise ValueError('Scan time limit reached; response incomplete')
+                        result = _arcus_post_json(ARCUS_ORDERITEM_URL, ctx, {
+                            'pagesize': 30, 'pagenumber': page, 'patientuid': ctx['patientuid'],
+                            'patientvisituid': ctx['patientvisituid'], 'ordertype': 'CONTINOUSORDERS',
+                            'ordertypeuid': '5796e65d1526f6ebabe3b4a5', 'filtersearch': True,
+                            'isactive': True, 'sortorder': '-orderdate'}, retries=0, timeout=15)
+                        chunk = result.get('orderitems')
+                        if not isinstance(chunk, list):
+                            raise ValueError('Unexpected ArcusAir order response; scan not completed')
+                        items.extend(chunk)
+                        if len(chunk) < 30:
+                            break
+                    else:
+                        raise ValueError('Order pagination limit reached; scan not completed')
+
+                def preset(code, name):
+                    master = iv_worklist._load_prep_db(IV_WORKLIST_DIR.parent)['by_code']
+                    if str(code) in master:
+                        return master[str(code)]
+                    normalize = lambda value: ' '.join(str(value or '').split()).casefold()
+                    matches = [v for v in iv_worklist._load_prep_db(IV_WORKLIST_DIR.parent)['by_code'].values()
+                               if normalize(v.get('itemName')) == normalize(name)]
+                    return matches[0] if len(matches) == 1 else None
+                orders = iv_atb_scan.candidates({'orderitems': items}, patient, preset, _bangkok_today())
+                fetched = cached or iv_atb_scan.scan_cache(IV_WORKLIST_DIR.parent, _bangkok_today(),
+                    ctx['organisationuid'], ctx['patientvisituid'], items, _atomic_write_json)
+                if body.get('apply') is True:
+                    user = str(body.get('user') or '').strip()
+                    selected = body.get('selected')
+                    if not user or not isinstance(selected, list) or not selected:
+                        self.send_json(400, {'error': 'Staff name and selected orders are required'}); return
+                    rows = [row for order in orders if order['orderItemId'] in selected and not order['reason'] for row in order['rows']]
+                    with iv_worklist._lock:
+                        existing = iv_worklist.load_day(IV_WORKLIST_DIR.parent, _bangkok_today())
+                        rows, skipped = iv_atb_scan.prepare_import(rows, existing, user)
+                        result = iv_worklist.sync_doses(IV_WORKLIST_DIR.parent, rows, _atomic_write_json, additive=True)
+                    self.send_json(200, {'result': result, 'skipped': skipped, 'importedDoses': len(rows)})
+                else:
+                    existing = iv_worklist.load_day(IV_WORKLIST_DIR.parent, _bangkok_today())
+                    for order in orders:
+                        matches = [r for r in existing if r.get('hn') == patient.get('hn') and
+                            (r.get('visitNo') == patient.get('visitNo') or r.get('patientvisituid') == patient['patientvisituid']) and
+                            (r.get('orderItemId') == order['orderItemId'] or r.get('drug', {}).get('name', '').strip() == order['name'].strip())]
+                        order['queueStatus'] = ', '.join(sorted(set('Removed' if r.get('removedAt') else r.get('status', '') for r in matches))) or 'New'
+                        order.pop('rows', None)
+                    self.send_json(200, {'orders': orders, 'cached': cached is not None, 'fetchedAt': fetched['fetchedAt']})
+            except Exception as error:
+                _record_request('POST', '/api/iv-worklist/scan-patient', 'err')
+                self.send_json(502, {'error': 'Could not read current ArcusAir orders. Session may have expired, or the response was incomplete.'})
+            return
+
         # ── IV Worklist: upsert today's doses from the extractor ──
         if rtype == 'iv-worklist-sync':
             # Idempotent by (visit, order, date, slot): the getter runs all day,
@@ -4852,7 +5345,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(400, {'error': 'rows must be a list'}); return
             res = iv_worklist.sync_doses(
                 IV_WORKLIST_DIR.parent, rows, _atomic_write_json,
-                (body.get('date') or '').strip() or None)
+                (body.get('date') or '').strip() or None, additive=body.get('additive') is True)
             self.send_json(200, res); return
 
         # ── HMQ: add a new case to today's queue ────────────────
@@ -4864,10 +5357,17 @@ class Handler(BaseHTTPRequestHandler):
             ward     = (body.get('ward') or '').strip()
             room     = (body.get('room') or '').strip()
             added_by = (body.get('addedBy') or 'Unknown').strip()
+            visitid = body.get('visitid')
+            if visitid and (not isinstance(visitid, str) or not _safe_visitid(visitid)):
+                self.send_json(400, {'error': 'Invalid visit ID'}); return
+            if visitid:
+                record = load_hmr(visitid)
+                if not record or record.get('hn') != hn:
+                    self.send_json(400, {'error': 'Visit does not match patient'}); return
             dup = hmq_find_active_by_hn(hn)
             if dup:
                 self.send_json(409, {'error': 'duplicate', 'existing': dup}); return
-            doc = create_hmq_entry(hn, name, ward, room, added_by)
+            doc = create_hmq_entry(hn, name, ward, room, added_by, visitid)
             self.send_json(201, doc); return
 
         # ── Jasper report server-side fetch (trusted extension only) ─

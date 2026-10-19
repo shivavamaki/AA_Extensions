@@ -1,0 +1,96 @@
+{
+  "id": "8f2e03997d70f67f05c76c95172c46b3",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "69dd9f13069a3397126bdfda",
+      "visitUid": "6ad41f4383b8b0ccf7ff20f9"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาง ดวงใจ นามวงษา",
+      "hn": "48-26-004471",
+      "an": "I2610190172",
+      "room": "822"
+    },
+    "meds": [
+      {
+        "drug": "Lorazepam 1 mg TABLET #",
+        "code": "51141916000001",
+        "quantity": "14 Tablet",
+        "comment": "Take 1 Tablet Once Daily At Bed Time If Needed For Insomnia",
+        "note": "D (ไม่ทานพร้อมอาหารที่มีไขมันสูง)",
+        "noteEn": "D (Do not take with food contained high lipid)",
+        "route": "Orally",
+        "frequency": "Once Daily At Bed Time If Needed For Insomnia",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน เวลานอนไม่หลับ",
+        "dosage": "1",
+        "provider": "เลืองยศ ทองเที่ยง, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      }
+    ],
+    "allMeds": 1,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "live",
+    "allergies": {
+      "nkda": false,
+      "items": [
+        {
+          "type": "drug",
+          "allergen": "Ioversol",
+          "reaction": "ผื่นแดงคันที่หลัง"
+        },
+        {
+          "type": "drug",
+          "allergen": "Optiray (350)(100Ml) (Vial) Injection ><",
+          "reaction": "ผื่นแดงคันที่หลัง"
+        }
+      ],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 1 พฤศจิกายน 2569 เวลา 15:40 น.\tที่แผนก Medicine Unit กับ เลืองยศ ทองเที่ยง, นพ. หมายเหตุ 9.00 น นัดCMT Cycle 12 +เจาะ CBC,Cr,UAก่อนให้ยา"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792379178.630404
+    }
+  ],
+  "createdAt": 1792379176.6528432,
+  "displayContext": {
+    "patientName": "MRS. DUANGCHAI  NAMUAONGSA",
+    "hn": "48-26-004471",
+    "patientId": "48-26-004471",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "822",
+    "doctor": "",
+    "diagnosis": "Malignant neoplasm of colon, Secondary and unspecified malignant neoplasm of lymph nodes, Secondary malignant neoplasm of liver and intrahepatic bile duct",
+    "pharmacistName": "อคิราภ์ วีรภัทรสกุล, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792379178.630404
+}

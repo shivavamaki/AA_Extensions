@@ -1,0 +1,225 @@
+{
+  "id": "88da22798e566c727f95d27c3e85aec9",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "5cca9151cbc0a584ae5e51e1",
+      "visitUid": "6acf49270c43ae4bd6efd69a"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "ด.ญ. นภชนก นามมณี",
+      "hn": "48-19-005484",
+      "an": "I2610160541",
+      "room": "905"
+    },
+    "meds": [
+      {
+        "drug": "Prednisolone 5 mg/5 mL SYRUP 60 mL",
+        "code": "51181751000003",
+        "quantity": "1 Bottle",
+        "comment": "Take 7.5 MilliLitre 2 Times Daily After Breakfast and Dinner",
+        "note": "ทานถึงมื้อเข้า 19 ต.ค.69\n(ยาลดการอักเสบ รับประทานหลังอาหารทันที)",
+        "noteEn": "ทานถึงมื้อเข้า 19 ต.ค.69\n(Antiinflammation, Take After Meal Immediately )",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "7.5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "ทานถึงมื้อเข้า 19 ต.ค.69",
+        "comments": "ทานต่อที่บ้านอีก 3 วัน",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Lidocaine 2% VISCOUS (mL)",
+        "code": "51142937000006",
+        "quantity": "10 MilliLitre",
+        "comment": "Apply to the Ulcer in Mouth 1 MilliLitre 3 Times Daily Before Breakfast Lunch and Dinner",
+        "note": "ใช้ในปากตามแพทย์สั่ง ระวังการกิน/ดื่มขณะปากยังชา",
+        "noteEn": "Use in the mouth as prescribed; avoid eating/drinking while numb.",
+        "route": "(Mouth/Throat)",
+        "frequency": "3 Times Daily Before Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง ก่อนอาหาร เช้า กลางวัน เย็น",
+        "dosage": "1",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "bbf",
+          "blu",
+          "bdn"
+        ]
+      },
+      {
+        "drug": "Ibuprofen Ped 100mg/5mL SUSP 60mL",
+        "code": "51142106000013",
+        "quantity": "1 Bottle",
+        "comment": "Take 7.5 MilliLitre Every 6 Hours If Needed For High Fever",
+        "note": "(ทานหลังอาหารทันที) แก้ปวด-ลดไข้-ลดอักเสบของข้อและกล้ามเนื้อ",
+        "noteEn": "(Take after meal immediately) For pain-fever-inflammation",
+        "route": "Orally",
+        "frequency": "Every 6 Hours If Needed For High Fever",
+        "frequencyTh": "ทุก 6 ชั่วโมง เวลามีไข้สูง",
+        "dosage": "7.5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      },
+      {
+        "drug": "Betadine Throat Spray (12 mL)",
+        "code": "51102707000073",
+        "quantity": "1 Box",
+        "comment": "Spray into the Mouth 1 SPRAY(S) 3 Times Daily Morning Noon Evening If needed",
+        "note": "พ่นคอตามคำแนะนำ หลีกเลี่ยงการใช้เกินขนาด",
+        "noteEn": "Spray into the throat as directed; do not exceed the recommended dose.",
+        "route": "(Mouth/Throat)",
+        "frequency": "3 Times Daily Morning Noon Evening If needed",
+        "frequencyTh": "วันละ 3 ครั้ง เช้า กลางวัน เย็น เวลามีอาการ",
+        "dosage": "1",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn",
+          "prn"
+        ]
+      },
+      {
+        "drug": "Amoxi/Clav ES 642.9 mg/5mL SUSP 70 mL",
+        "code": "51010010318012",
+        "quantity": "1 Bottle",
+        "comment": "Take 7 MilliLitre 2 Times Daily After Breakfast and Dinner",
+        "note": "ยาฆ่าเชื้อ (ทานติดต่อกันทุกวันจนหมด,เก็บในตู้เย็น หลังผสมอยู่ได้ 7 วัน)",
+        "noteEn": "Antibiotic, Take Until Finished, after mixing can kept in refrigerator for 7 days",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "7",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "HM",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Tempra Forte Syr **ฟ้า**(250 mg/5 mL) (60Ml)",
+        "code": "51142001000019",
+        "quantity": "1 Bottle",
+        "comment": "Take 6 MilliLitre Every 4 Hours If Needed For Fever",
+        "note": "(เขย่าขวดก่อนใช้ยา) ยาแก้ปวด-ลดไข้",
+        "noteEn": "(Shake Well Before Use) For Pain Or Fever",
+        "route": "Orally",
+        "frequency": "Every 4 Hours If Needed For Fever",
+        "frequencyTh": "ทุก 4 ชั่วโมง เวลามีไข้",
+        "dosage": "6",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      },
+      {
+        "drug": "Aerius Oral Solution 60 Ml",
+        "code": "51161633000002",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre Once Daily After Dinner",
+        "note": "แก้แพ้ แก้คัน ลดน้ำมูก",
+        "noteEn": "For allergy runny nose",
+        "route": "Orally",
+        "frequency": "Once Daily After Dinner",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเย็น",
+        "dosage": "5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "adn"
+        ]
+      }
+    ],
+    "allMeds": 7,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "live",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 15 สิงหาคม 2570 เวลา 10:00 น.\tที่แผนก Pediatrics กับ รัฐพล อุปลา, ศ. นพ. หมายเหตุ วัคซีนไข้หวัดใหญ่ประจำปี"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792132190.603058
+    }
+  ],
+  "createdAt": 1792132188.2632966,
+  "displayContext": {
+    "patientName": "MISS NAPHACHANOK  NAMMANEE",
+    "hn": "48-19-005484",
+    "patientId": "48-19-005484",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "905",
+    "doctor": "",
+    "diagnosis": "Enteroviral vesicular pharyngitis",
+    "pharmacistName": "ภัทรานิษฐ์ คำตื้อ, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792132190.603058
+}

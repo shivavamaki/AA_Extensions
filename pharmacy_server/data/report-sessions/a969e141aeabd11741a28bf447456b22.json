@@ -1,0 +1,204 @@
+{
+  "id": "a969e141aeabd11741a28bf447456b22",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "60e160d35643a4190fcddfd2",
+      "visitUid": "6acd356bfa7b07f92f7d5431"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "ด.ช. สุประวีณ์ วาฤาษี",
+      "hn": "48-21-007870",
+      "an": "I2610150174",
+      "room": "420"
+    },
+    "meds": [
+      {
+        "drug": "Azithromycin 200mg/5mL SUSP (15 mL)",
+        "code": "51101572000010",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre Once Daily Before Dinner",
+        "note": "ยาฆ่าเชื้อ (ทานติดต่อกันจนหมด, ก่อนอาหาร 1 ชั่วโมง, เก็บที่อุณหภูมิห้องหลังผสมอยู่ได้ 10 วัน)",
+        "noteEn": "Antibiotic (Take 1 Hour Before Meal and Take Until Finished), kept in room temperature after mixing 10 days",
+        "route": "Orally",
+        "frequency": "Once Daily Before Dinner",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนอาหารเย็น",
+        "dosage": "5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "HM",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "bdn"
+        ]
+      },
+      {
+        "drug": "Prospan Cough SYRUP (100 mL)",
+        "code": "51018050601024",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre 2 Times Daily After Breakfast and Dinner",
+        "note": "ยาแก้ไอ ละลายเสมหะ",
+        "noteEn": "Mucolytic",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Aerius Oral Solution 60 Ml",
+        "code": "51161633000002",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre Once Daily After Dinner",
+        "note": "แก้แพ้ แก้คัน ลดน้ำมูก",
+        "noteEn": "For allergy runny nose",
+        "route": "Orally",
+        "frequency": "Once Daily After Dinner",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเย็น",
+        "dosage": "5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "adn"
+        ]
+      },
+      {
+        "drug": "Tempra Forte Syr **ฟ้า**(250 mg/5 mL) (60Ml)",
+        "code": "51142001000019",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre Every 4 Hours If Needed For Fever",
+        "note": "(เขย่าขวดก่อนใช้ยา) ยาแก้ปวด-ลดไข้",
+        "noteEn": "(Shake Well Before Use) For Pain Or Fever",
+        "route": "Orally",
+        "frequency": "Every 4 Hours If Needed For Fever",
+        "frequencyTh": "ทุก 4 ชั่วโมง เวลามีไข้",
+        "dosage": "5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      },
+      {
+        "drug": "Ibuprofen Ped 100mg/5mL SUSP 60mL",
+        "code": "51142106000013",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre Every 6 Hours If Needed For High Fever",
+        "note": "(ทานหลังอาหารทันที) แก้ปวด-ลดไข้-ลดอักเสบของข้อและกล้ามเนื้อ",
+        "noteEn": "(Take after meal immediately) For pain-fever-inflammation",
+        "route": "Orally",
+        "frequency": "Every 6 Hours If Needed For High Fever",
+        "frequencyTh": "ทุก 6 ชั่วโมง เวลามีไข้สูง",
+        "dosage": "5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      },
+      {
+        "drug": "Pseudoephedrine 30 mg/5 mL SYRUP 60 mL",
+        "code": "51151719000003",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "ยาแก้คัดจมูก",
+        "noteEn": "Stuffy nose",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      }
+    ],
+    "allMeds": 6,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "live",
+    "allergies": {
+      "nkda": false,
+      "items": [
+        {
+          "type": "drug",
+          "allergen": "amoxicillin trihydrate, clavulanic acid",
+          "reaction": "ถ่ายเหลว"
+        }
+      ],
+      "hasRecord": true
+    },
+    "appointmentText": "ไม่มีนัดติดตามอาการ แต่ถ้าพบอาการผิดปรกติหรืออาการแย่ลง แนะนำให้กลับมาพบแพทย์เพื่อตรวจเพิ่มเติม"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792030917.3718953
+    }
+  ],
+  "createdAt": 1792030915.1045632,
+  "displayContext": {
+    "patientName": "MASTER SU PRA WI  WARUESI",
+    "hn": "48-21-007870",
+    "patientId": "48-21-007870",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "ICU02",
+    "doctor": "",
+    "diagnosis": "Acute pharyngitis, unspecified, Volume depletion, Acute obstructive laryngitis [croup]",
+    "pharmacistName": "อุดมชัย พลวิทูรย์, ภก."
+  },
+  "error": null,
+  "updatedAt": 1792030917.3718953
+}

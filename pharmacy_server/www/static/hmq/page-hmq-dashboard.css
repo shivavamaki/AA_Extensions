@@ -483,3 +483,231 @@ button:focus-visible, input:focus-visible, .hmqd-master-scroll:focus-visible { o
 .hmqd-group.new th { background: #d3e3fc; }
 .hmqd-group span { margin-left: 12px; font-size: 11px; font-weight: 400; }
 .hmqd-master-table .hmqd-group-empty { text-align: left; padding: 12px; color: #52665b; background: #fff; }
+
+/* HM Master worksheet, matching the pharmacy reference sheet. */
+.hmqd-master-table { min-width: 2336px; width: 2336px; font-size: 12px; color: #000; }
+.hmqd-master-table th, .hmqd-master-table td { border-color: #333; padding: 4px 5px; line-height: 1.35; }
+.hmqd-master-table th { height: 70px; background: #e2efda; font-weight: 700; }
+.hmqd-master-table th:nth-child(n) { width: auto; text-align: center; }
+.hmqd-master-table .freeze-hn { left: 0; width: 115px; text-align: left; }
+.hmqd-master-table .freeze-name { left: 115px; width: 210px; text-align: left; }
+.hmqd-master-table th.sheet-return { background: #ffc000; }
+.hmqd-master-table th.sheet-special { color: #f00; }
+.hmqd-master-table .hmqd-master-row.done, .hmqd-status-filter.done { background: #b9df9c; }
+.hmqd-master-table .hmqd-master-row.proc, .hmqd-status-filter.proc { background: #facdeb; }
+.hmqd-master-table .hmqd-master-row.new, .hmqd-status-filter.new { background: #ffff00; }
+.hmqd-master-table .master-remark { text-align: left; font-size: 11px; }
+.hmqd-master-table .sheet-check { font-size: 18px; }
+.sheet-unknown { color: #64715d; font-size: 12px; }
+.hmqd-master-date { color: #f00; font-size: 27px; }
+.hmqd-master-scroll { max-height: calc(100vh - 285px); }
+
+/* Shared HM Process: automatic observations and editable manual fields. */
+.hmqd-master-table { width: 1944px; min-width: 1944px; }
+.hmqd-master-table thead tr.sheet-groups th { top: 0; height: 32px; background: #dce7dc; }
+.hmqd-master-table thead tr:not(.sheet-groups) th { top: 32px; height: 60px; }
+.hmqd-master-table .sheet-groups .sheet-auto-group, .hmqd-master-table th.sheet-auto { background: #d9eaf7; }
+.hmqd-master-table .sheet-groups .sheet-manual-group, .hmqd-master-table th.sheet-manual { background: #fff0c5; }
+.sheet-manual select { width: 100%; padding: 5px 2px; font: inherit; border: 1px solid #839782; border-radius: 3px; background: #ffffffd9; color: #172b26; }
+.sheet-manual select:disabled { opacity: .6; }
+.sheet-actions .hmqd-btn, .sheet-note { font-size: 11px; padding: 4px 6px; margin: 3px; }
+.master-remark small, .sheet-actions small { display: block; font-size: 10px; margin: 3px 0; }
+.sheet-link-warning { color: #7a4800; }
+
+
+/* Match the KPI board's pastel blue, teal, and green palette. */
+:root { --hm-bg: #f4f6fb; --hm-surface: #fff; --hm-border: #dde2ef; --hm-border2: #c8d0e5; --hm-text: #2d3548; --hm-text2: #5a6480; --hm-blue: #6b9bd2; --hm-blue-bg: #ddeaf8; --hm-blue-txt: #3a6fa3; --hm-teal-bg: #d6f0f0; --hm-teal-txt: #2e7f7f; --hm-green-bg: #d9f2e4; --hm-green-txt: #2d7a50; --hm-yellow-bg: #fdf2d9; }
+body { background: var(--hm-bg); color: var(--hm-text); }
+.hmqd-header { border-top-color: var(--hm-blue); border-bottom-color: var(--hm-border); color: var(--hm-text); box-shadow: 0 1px 6px rgba(80,100,160,.07); }
+.hmqd-title, .hmqd-master-heading strong { color: var(--hm-text); }
+.hmqd-header a, .hmqd-master-date { color: var(--hm-blue-txt); }
+.hmqd-total-badge { background: var(--hm-teal-bg); color: var(--hm-teal-txt); border-color: #a8dede; }
+.hmqd-tabs, .hmqd-toolbar { border-color: var(--hm-border); }
+.hmqd-tab.is-active { color: var(--hm-blue-txt); border-bottom-color: var(--hm-blue); }
+.hmqd-field label, .hmqd-updated, .hmqd-master-footer { color: var(--hm-text2); }
+.hmqd-field input, .hmqd-btn { border-color: var(--hm-border2); border-radius: 6px; color: var(--hm-text2); }
+.hmqd-btn.active, .hmqd-btn-primary { background: var(--hm-blue-txt); color: #fff; border-color: var(--hm-blue-txt); }
+.hmqd-btn-primary:hover, .hmqd-btn.active:hover { background: #305d89; }
+.hmqd-btn:hover { border-color: var(--hm-blue); }
+.hmqd-master { border-color: var(--hm-border); border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(80,100,160,.08), 0 2px 12px rgba(80,100,160,.06); }
+.hmqd-master-table { width: 1991px; min-width: 1991px; color: var(--hm-text); }
+.hmqd-master-scroll, .hmqd-master-table th, .hmqd-master-table td { border-color: var(--hm-border2); }
+.hmqd-master-table th:last-child { width: 105px; }
+.hmqd-master-table thead tr.sheet-groups th { background: #eef1f8; }
+.hmqd-master-table th { background: #eef1f8; }
+.hmqd-master-table .sheet-groups .sheet-auto-group, .hmqd-master-table th.sheet-auto { background: var(--hm-blue-bg); color: var(--hm-blue-txt); }
+.hmqd-master-table .sheet-groups .sheet-manual-group, .hmqd-master-table th.sheet-manual { background: var(--hm-teal-bg); color: var(--hm-teal-txt); }
+.hmqd-master-table .hmqd-master-row.done, .hmqd-status-filter.done { background: var(--hm-green-bg); }
+.hmqd-master-table .hmqd-master-row.proc, .hmqd-status-filter.proc { background: var(--hm-blue-bg); }
+.hmqd-master-table .hmqd-master-row.new, .hmqd-status-filter.new { background: var(--hm-yellow-bg); }
+.hmqd-status-filter { border-color: var(--hm-border2); color: var(--hm-text); border-radius: 6px; }
+.hmqd-status-filter[aria-pressed="true"] { outline-color: var(--hm-blue); }
+.sheet-manual select { border-color: var(--hm-border2); color: var(--hm-text); }
+.hmqd-master-footer { background: #eef1f8; }
+.hmqd-master-table .hmqd-log-btn { padding: 6px 8px; border: 1px solid var(--hm-border2); border-radius: 6px; background: #fff; color: var(--hm-blue-txt); white-space: nowrap; font-size: 11px; }
+.hmqd-log-btn:hover { background: var(--hm-blue-bg); }
+.hmqd-modal { width: min(640px, calc(100vw - 32px)); max-height: 80vh; border: 1px solid var(--hm-border); }
+.hmqd-modal-hdr { background: var(--hm-blue-bg); color: var(--hm-text); border-bottom: 1px solid var(--hm-border2); }
+.hmqd-modal-close { color: var(--hm-text2); background: #fff; border-color: var(--hm-border2); }
+.hmqd-modal-body .hmqd-log-text { white-space: normal; overflow: visible; background: transparent; border: none; color: var(--hm-text); }
+.hmqd-log-time, .hmqd-log-user { color: var(--hm-text2); }
+.hmqd-log-source { display: inline-block; padding: 1px 5px; border-radius: 4px; background: var(--hm-teal-bg); color: var(--hm-teal-txt); font-size: 10px; }
+.hmqd-log-notice { padding: 12px 15px; color: var(--hm-text2); background: #eef1f8; font-size: 12px; }
+button:focus-visible, input:focus-visible, .hmqd-master-scroll:focus-visible { outline-color: var(--hm-blue-txt); }
+
+#hmqd-pharmacist-select { padding: 6px 9px; border: 1px solid var(--hm-border2); border-radius: 6px; background: #fff; color: var(--hm-text); font: inherit; max-width: 260px; }
+
+/* Compact unified header and department-based pastel groups. */
+.hmqd-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 14px 18px 12px; gap: 12px 20px; background: #fff; border-top: 4px solid #b3a3d5; }
+.hmqd-header-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.hmqd-header-top > a { font-size: 11px; white-space: nowrap; }
+.hmqd-header-icon { background: #ece6f8; border-radius: 10px; padding: 7px; font-size: 20px; }
+.hmqd-title { font-size: 17px; }
+.hmqd-header-text { min-width: 120px; }
+.hmqd-subtitle { color: #8e97b0; font-size: 11px; }
+.hmqd-tabs { align-self: center; padding: 0; border: 1px solid #dde2ef; border-radius: 8px; background: #f4f6fb; gap: 2px; }
+.hmqd-tab { padding: 9px 12px; border: none; border-radius: 7px; font-size: 12px; }
+.hmqd-tab.is-active { background: #ece6f8; color: #66528d; border: none; }
+.hmqd-toolbar { grid-column: 1 / -1; display: flex; align-items: flex-end; flex-wrap: wrap; padding: 12px 0 0; gap: 8px 10px; border-top: 1px solid #eef1f8; border-bottom: none; }
+.hmqd-field { gap: 4px; }
+.hmqd-field label { font-size: 9px; letter-spacing: .03em; }
+.hmqd-field input[type="date"] { width: 130px; }
+.hmqd-field input[type="search"] { width: 215px; min-width: 170px; }
+.hmqd-btn { padding: 7px 9px; font-size: 11px; }
+.hmqd-quick-ranges { display: flex; flex-wrap: wrap; gap: 4px; }
+.hmqd-staff-field { display: grid; grid-template-columns: minmax(150px, 210px) 155px; column-gap: 6px; }
+.hmqd-staff-field label, #hmqd-staff-hint { grid-column: 1 / -1; }
+#hmqd-pharmacist-select { width: 100%; max-width: none; min-width: 0; font-size: 11px; }
+
+#hmqd-staff-hint { color: #8e97b0; font-size: 10px; min-height: 14px; }
+.hmqd-updated { font-size: 10px; align-self: center; }
+.hmqd-master-table .hmqd-master-row { background: hsl(var(--department-hue, 220) 58% 94%) !important; }
+.hmqd-master-table .hmqd-master-row:hover { background: hsl(var(--department-hue, 220) 58% 90%) !important; filter: none; }
+.hmqd-master-table .hmqd-department-group th { position: static; height: auto; padding: 8px 12px; text-align: left; background: hsl(var(--department-hue, 220) 48% 86%); color: #2d3548; border-top: 2px solid hsl(var(--department-hue, 220) 32% 72%); font-weight: 700; }
+.hmqd-department-group span { margin-left: 10px; font-weight: 400; font-size: 11px; }
+.sheet-actions small { display: inline-block; border: 1px solid #c8d0e5; border-radius: 12px; padding: 2px 7px; background: #ffffffc9; color: #2d3548; }
+@media (max-width: 1100px) { .hmqd-header { grid-template-columns: 1fr; } .hmqd-tabs { justify-self: start; } .hmqd-toolbar { grid-column: 1; } }
+@media (max-width: 600px) { .hmqd-header { padding: 10px; } .hmqd-header-top { gap: 8px; flex-wrap: wrap; } .hmqd-staff-field { grid-template-columns: 1fr 1fr; width: 100%; } .hmqd-toolbar .hmqd-field:has(#hmqd-search) { width: 100%; } .hmqd-field input[type="search"] { width: 100%; } }
+
+/* Waiting alerts override department pastels; completed/in-process rows retain them. */
+.hmqd-master-table .hmqd-master-row.wait-warning, .hmqd-master-table .hmqd-master-row.wait-warning:hover { background: #fde2e2 !important; }
+.hmqd-master-table .hmqd-master-row.wait-priority, .hmqd-master-table .hmqd-master-row.wait-priority:hover { background: #963535 !important; color: #fff; }
+.hmqd-master-table .hmqd-priority-group th { position: static; height: auto; padding: 10px 12px; background: #702626; color: #fff; text-align: left; }
+.hmqd-priority-group span { font-size: 11px; font-weight: 400; margin-left: 12px; }
+.hmqd-wait-badge { display: block; width: fit-content; margin-top: 4px; padding: 2px 6px; border-radius: 5px; background: #ffffffd9; color: #963535; font-size: 10px; font-weight: 600; }
+.wait-priority .master-remark small, .wait-priority .sheet-link-warning { color: #fff; }
+
+/* Compact viewport layout: one header row with horizontal overflow on small screens. */
+.hmqd-header { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; padding: 8px 10px; overflow-x: auto; }
+.hmqd-header-top { flex: 0 0 auto; gap: 6px; }
+.hmqd-header-top > a, .hmqd-subtitle, .hmqd-header-icon { display: none; }
+.hmqd-title { font-size: 13px; white-space: nowrap; }
+.hmqd-tabs { flex: 0 0 auto; }
+.hmqd-tab { padding: 7px; font-size: 11px; white-space: nowrap; }
+.hmqd-toolbar { display: flex; flex: 1 0 auto; flex-wrap: nowrap; align-items: center; gap: 6px; padding: 0; border: none; }
+.hmqd-field label, #hmqd-staff-hint, .hmqd-spacer { display: none; }
+.hmqd-field input[type="date"] { width: 112px; padding: 5px; font-size: 11px; }
+.hmqd-field input[type="search"] { width: 140px; min-width: 100px; }
+.hmqd-quick-ranges { flex-wrap: nowrap; }
+.hmqd-quick-ranges .hmqd-btn { padding: 5px; font-size: 10px; white-space: nowrap; }
+.hmqd-staff-field { display: flex; flex-wrap: nowrap; width: auto; }
+#hmqd-pharmacist-select { width: 155px; }
+
+.hmqd-updated { white-space: nowrap; }
+.hmqd-master { margin: 8px; }
+.hmqd-master-heading { padding: 8px 10px; }
+.hmqd-master-date { font-size: 17px; }
+.hmqd-master-heading strong { font-size: 14px; }
+.hmqd-status-filters { padding: 0 10px 8px; }
+.hmqd-master-scroll { max-height: calc(100vh - 175px); }
+.hmqd-master-table { width: 100%; min-width: 1120px; table-layout: fixed; font-size: 10px; }
+.hmqd-master-table col { width: auto !important; }
+.hmqd-master-table col:nth-child(1) { width: 28px !important; }
+.hmqd-master-table col:nth-child(2) { width: 45px !important; }
+.hmqd-master-table col:nth-child(3) { width: 150px !important; }
+.hmqd-master-table col:nth-child(12) { width: 150px !important; }
+.hmqd-master-table col:nth-child(13) { width: 100px !important; }
+.hmqd-master-table col:nth-child(14) { width: 75px !important; }
+.hmqd-master-table th, .hmqd-master-table td { padding: 4px; }
+.hmqd-master-table .freeze-hn { width: 90px; left: 0; }
+.hmqd-master-table .freeze-name { width: 150px; left: 0; }
+.sheet-manual select { font-size: 10px; padding: 4px 1px; }
+.hmqd-master-table .hmqd-log-btn, .sheet-actions .hmqd-btn, .sheet-note { font-size: 10px; padding: 4px; }
+#hmqd-note-editor { display: block; width: 100%; min-height: 75px; resize: vertical; padding: 5px; font: inherit; border: 1px solid #c8d0e5; border-radius: 5px; background: #fff; color: #2d3548; }
+.hmqd-note-actions { display: flex; gap: 4px; padding-top: 5px; }
+
+.hmqd-patient-hn { display: block; margin-top: 3px; font-size: 10px; font-weight: 400; opacity: .85; }
+
+/* Auto checks: compact topic widths and green confirmed cells. */
+.hmqd-master-table col:nth-child(4) { width: 90px !important; }
+.hmqd-master-table col:nth-child(5), .hmqd-master-table col:nth-child(6) { width: 65px !important; }
+.hmqd-master-table col:nth-child(7) { width: 75px !important; }
+.hmqd-master-table th.sheet-auto { padding: 4px 3px; line-height: 1.2; overflow-wrap: normal; }
+.hmqd-master-table td.sheet-auto { padding: 4px 3px; text-align: center; }
+.hmqd-master-table td.auto-yes { background: #d9f2e4 !important; color: #2d7a50 !important; font-weight: 600; }
+
+/* Fit manual checks to their topics; reserve room for pharmacist notes. */
+.hmqd-master-table col:nth-child(8) { width: 85px !important; }
+.hmqd-master-table col:nth-child(9) { width: 90px !important; }
+.hmqd-master-table col:nth-child(10) { width: 85px !important; }
+.hmqd-master-table col:nth-child(11) { width: 95px !important; }
+.hmqd-master-table col:nth-child(12) { width: 280px !important; }
+.hmqd-master-table th.sheet-manual { padding: 4px 3px; line-height: 1.2; overflow-wrap: normal; }
+.hmqd-master-table .master-remark { font-size: 11px; white-space: pre-wrap; }
+#hmqd-note-editor { min-height: 95px; }
+.hmqd-patient-focus td { box-shadow: inset 0 2px #6b9bd2, inset 0 -2px #6b9bd2; }
+.hmqd-patient-focus { outline: 2px solid #6b9bd2; outline-offset: -2px; }
+
+/* Completed cases are visually distinct and read-only until explicitly reopened. */
+.hmqd-master-table .hmqd-master-row.done, .hmqd-master-table .hmqd-master-row.done:hover { background: #ddeaf8 !important; color: #2d3548; }
+.hmqd-master-row.done td.freeze-name { background: #ddeaf8; }
+.hmqd-master-row.done button:disabled, .hmqd-master-row.done select:disabled { opacity: .65; cursor: not-allowed; }
+
+/* Larger patient identity text: 1.5 times the existing 10px size. */
+.hmqd-master-table td.freeze-name, .hmqd-master-table .hmqd-patient-hn { font-size: 15px; }
+
+/* White data surface; color belongs to headings and explicit status markers. */
+.hmqd-master-table .hmqd-master-row,
+.hmqd-master-table .hmqd-master-row:hover,
+.hmqd-master-table .hmqd-master-row.done,
+.hmqd-master-table .hmqd-master-row.done:hover,
+.hmqd-master-table .hmqd-master-row.wait-warning,
+.hmqd-master-table .hmqd-master-row.wait-warning:hover,
+.hmqd-master-table .hmqd-master-row.wait-priority,
+.hmqd-master-table .hmqd-master-row.wait-priority:hover { background: #fff !important; color: #2d3548; }
+.hmqd-master-table .hmqd-master-row td,
+.hmqd-master-table .hmqd-master-row td.auto-yes,
+.hmqd-master-table .hmqd-master-row td.freeze-name { background: #fff !important; }
+.hmqd-master-table td.master-room { font-size: 15px; font-weight: 700; }
+.wait-priority .master-remark small, .wait-priority .sheet-link-warning { color: #7a4800; }
+/* Plain status text is distinct from interactive controls. */
+.sheet-actions > small { display: block; border: none; border-radius: 0; padding: 0; margin: 0 0 5px; background: transparent; color: #5a6480; font-size: 10px; font-weight: 600; }
+.hmqd-btn, .hmqd-tab, .hmqd-status-filter, .hmqd-master-table .hmqd-log-btn,
+.hmqd-modal-close { border: 1px solid #a7bbd5; border-bottom: 3px solid #91a8c6; border-radius: 6px; background: #f3f7fc; color: #274d78; box-shadow: 0 1px 3px rgba(39,77,120,.12); font-weight: 600; cursor: pointer; transition: background .12s, transform .12s, box-shadow .12s; }
+.hmqd-btn:hover:not(:disabled), .hmqd-tab:hover, .hmqd-status-filter:hover,
+.hmqd-master-table .hmqd-log-btn:hover:not(:disabled), .hmqd-modal-close:hover { background: #ddeaf8; box-shadow: 0 2px 5px rgba(39,77,120,.2); }
+.hmqd-btn:active:not(:disabled), .hmqd-tab:active, .hmqd-status-filter:active,
+.hmqd-master-table .hmqd-log-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+.sheet-actions button[data-action="start"], .hmqd-btn-primary { background: #3a6fa3; color: #fff; border-color: #305d89; border-bottom-color: #254b72; padding: 6px 10px; }
+.sheet-actions button[data-action="start"]:hover:not(:disabled), .hmqd-btn-primary:hover:not(:disabled) { background: #305d89; color: #fff; }
+.hmqd-btn:disabled, .hmqd-master-table .hmqd-log-btn:disabled { cursor: not-allowed; opacity: .5; box-shadow: none; border-bottom-width: 1px; }
+
+.hmqd-master-table .hmqd-status-group th { position: static; height: auto; padding: 8px 12px; text-align: left; font-weight: 700; }
+.hmqd-master-table .hmqd-status-group.done th { background: #d9f2e4; }
+.hmqd-master-table .hmqd-status-group.proc th { background: #ddeaf8; }
+.hmqd-master-table .hmqd-status-group.new th { background: #fdf2d9; }
+.hmqd-status-group span { margin-left: 10px; font-size: 11px; font-weight: 400; }
+
+.hmqd-master-table .hmqd-status-group.predc th, .hmqd-status-filter.predc { background: #ece6f8; color: #66528d; }
+
+.hmqd-iv-antibiotics { display: block; margin-bottom: 5px; font-size: 11px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.hmqd-master-table col:nth-child(8) { width: 135px !important; }
+
+.hmqd-iv-dose + .hmqd-iv-dose { margin-top: 5px; }
+.hmqd-iv-dose small { display: block; margin-top: 2px; font-size: 10px; color: #5a6480; font-weight: 400; }
+
+.hmqd-staff-field { display: flex; flex-direction: column; width: auto; }
+#hmqd-pharmacist-select { width: 210px; }
+
+.hmqd-search-controls { display: flex; align-items: center; gap: 4px; }
+.hmqd-search-controls input { min-width: 0; }

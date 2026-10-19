@@ -1,0 +1,180 @@
+{
+  "id": "d568a2f6004fdd0569542a69d02f3af9",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "5c066f8d3e4efabebdd4563e",
+      "visitUid": "6ad1c47dbd5022e740233a64"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "ด.ญ. ธัญชนก บุญทองเถิง",
+      "hn": "48-18-016791",
+      "an": "I2610180372",
+      "room": "918"
+    },
+    "meds": [
+      {
+        "drug": "Paracetamol 500 mg TABLET",
+        "code": "51142001000033",
+        "quantity": "10 Tablet",
+        "comment": "Take 1 Tablet Every 6 Hours If Needed",
+        "note": "ยาแก้ปวด-ลดไข้ // ไม่ควรทานเกิน 6 เม็ดต่อวัน",
+        "noteEn": "For Pain or Fever // Not take more than 6 tablets per day",
+        "route": "Orally",
+        "frequency": "Every 6 Hours If Needed",
+        "frequencyTh": "ทุก 6 ชั่วโมง เวลามีอาการ",
+        "dosage": "1",
+        "provider": "ประทับใจ นิ่มบริบูรณ์พร, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "prn"
+        ]
+      },
+      {
+        "drug": "30 mg Pseudoephedrine TABLET ><",
+        "code": "51151743000002",
+        "quantity": "5 Tablet",
+        "comment": "Take 1 Tablet 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "แก้คัดจมูก หูอื้อ หรืออาการตามแพทย์สั่ง อาจทำให้ใจสั่น",
+        "noteEn": "Stuffy nose Or As Doctor Directed May cause palpitation",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "1",
+        "provider": "ประทับใจ นิ่มบริบูรณ์พร, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Avamys Nasal Spray (27.5 Mcg/D) (60 Doses)",
+        "code": "51181722000002",
+        "quantity": "1 Bottle",
+        "comment": "Spray into the nostril 1 SPRAY(S) Once Daily in the Evening",
+        "note": "สำหรับการใช้ครั้งแรก ให้พ่นยาทิ้งก่อน 6 ครั้ง ,(ยาใชัภายนอก ห้ามรับประทาน) เขย่าขวดก่อนใช้",
+        "noteEn": "The first time: spray in the air (away from you) 6 times ,(For External Use Only) Shake well before use",
+        "route": "(Nasal)",
+        "frequency": "Once Daily in the Evening",
+        "frequencyTh": "วันละ 1 ครั้ง เย็น",
+        "dosage": "1",
+        "provider": "ประทับใจ นิ่มบริบูรณ์พร, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "adn"
+        ]
+      },
+      {
+        "drug": "Otrivin Md Nasal Spray For Children 0.05%(10Ml)",
+        "code": "51161903000002",
+        "quantity": "1 Bottle",
+        "comment": "Spray into Nostril 1 SPRAY(S) 2 Time Daily Morning and Evening",
+        "note": "( เวลาคัดแน่นจมูก ) ไม่ควรใช้ติดต่อกันเกิน 5 วัน",
+        "noteEn": "( When stuffy nose ) External Use Only,Do Not use more than 5 days.",
+        "route": "(Nasal)",
+        "frequency": "2 Time Daily Morning and Evening",
+        "frequencyTh": "วันละ 2 ครั้ง เช้า เย็น",
+        "dosage": "1",
+        "provider": "ประทับใจ นิ่มบริบูรณ์พร, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "x 3 days",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Augmentin (1 Gm) Tablet #",
+        "code": "51010010318007",
+        "quantity": "8 Tablet",
+        "comment": "Take 1 Tablet 2 Times Daily After Breakfast and Dinner",
+        "note": "(ทานยาติดต่อกันทุกวันจนยาหมด),(ถ้ายังไม่ทาน-อย่าแกะเม็ดยาออกจากแผง)ยาฆ่าเชื้อ",
+        "noteEn": "(Take Until Finished)(Store in the original package), Antibiotic",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "1",
+        "provider": "ประทับใจ นิ่มบริบูรณ์พร, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      }
+    ],
+    "allMeds": 5,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "live",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 2 พฤษภาคม 2570 เวลา 11:40 น.\tที่แผนก Pediatrics กับ รัฐพล อุปลา, ศ. นพ. หมายเหตุ ไข้หวัดใหญ่ประจำปี"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792300837.598978
+    }
+  ],
+  "createdAt": 1792300836.308381,
+  "displayContext": {
+    "patientName": "MISS THUNCHANOK  BOONTONGTOENG",
+    "hn": "48-18-016791",
+    "patientId": "48-18-016791",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "918",
+    "doctor": "",
+    "diagnosis": "Volume depletion, Streptococcal tonsillitis",
+    "pharmacistName": "ชนินาถ ทรงศิริ, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792300837.598978
+}

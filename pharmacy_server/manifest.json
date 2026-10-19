@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "name": "BKN Pharmacy Server",
+  "version": "3.64.4",
+  "extensionVersion": "3.64.4",
+  "releaseDate": "2026-10-15",
+  "ivPresetsPath": "/iv-presets"
+}

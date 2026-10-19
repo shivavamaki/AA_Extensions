@@ -15,6 +15,14 @@
 (function () {
   'use strict';
 
+  if (location.protocol === 'chrome-extension:') {
+    (async () => {
+      const base = await window.BKNData.getServerUrl();
+      location.replace(base.replace(/\/$/, '') + '/iv-presets');
+    })().catch(error => { document.getElementById('msg').textContent = 'Could not open server editor: ' + error.message; });
+    return;
+  }
+
   const $ = id => document.getElementById(id);
   const state = { db: null, original: null, filter: 'all', q: '', expanded: new Set() };
 
@@ -24,7 +32,10 @@
     if (window.BKNData && window.BKNData.serverFetch) {
       return window.BKNData.serverFetch(path, opts);
     }
-    const r = await fetch(path, opts);
+    const token = localStorage.getItem('admin_token') || '';
+    const r = await fetch(path, {...opts, credentials: 'same-origin', cache: 'no-store',
+      headers: {...opts?.headers, ...(token ? {Authorization: 'Bearer ' + token} : {})},
+      signal: AbortSignal.timeout(30000)});
     let json = null;
     try { json = await r.json(); } catch (_) {}
     return { ok: r.ok, status: r.status, json };

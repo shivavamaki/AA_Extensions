@@ -1,0 +1,222 @@
+{
+  "id": "ff9c3868b6ab8026d9de2c3da90c7ea0",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "616259f45c533f0768f6572b",
+      "visitUid": "6ad30cc51d7c0823e9e5d644"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "ด.ญ. พลอยลลิล กุลจิตติเธียร",
+      "hn": "48-21-016796",
+      "an": "I2610180508",
+      "room": "416"
+    },
+    "meds": [
+      {
+        "drug": "Salbutamol 2.5 mg/2.5 mL SOL Nebule",
+        "code": "51161508000011",
+        "quantity": "8 Tube",
+        "comment": "Inhale with Nebulizer 0.5 Tube Every 6 hours",
+        "note": "ใช้พ่นผ่านเครื่อง nebulizer ตามแพทย์สั่ง ห้ามรับประทาน",
+        "noteEn": "Use via nebulizer as prescribed; do not swallow.",
+        "route": "Inhalation",
+        "frequency": "Every 6 hours",
+        "frequencyTh": "ทุก 6 ชั่วโมง",
+        "dosage": "0.5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": []
+      },
+      {
+        "drug": "Amoxi/Clav ES 642.9 mg/5mL SUSP 70 mL",
+        "code": "51010010318012",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre 2 Times Daily After Breakfast and Dinner",
+        "note": "ยาฆ่าเชื้อ (ทานติดต่อกันทุกวันจนหมด,เก็บในตู้เย็น หลังผสมอยู่ได้ 7 วัน)",
+        "noteEn": "Antibiotic, Take Until Finished, after mixing can kept in refrigerator for 7 days",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Pseudoephedrine 30 mg/5 mL SYRUP 60 mL",
+        "code": "51151719000003",
+        "quantity": "1 Bottle",
+        "comment": "Take 4 MilliLitre 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "ยาแก้คัดจมูก",
+        "noteEn": "Stuffy nose",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "4",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      },
+      {
+        "drug": "fluiFORT (9 Gm/100 Ml) Syr 120 Ml",
+        "code": "51161805000008",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre 2 Times Daily After Breakfast and Dinner",
+        "note": "(เขย่าขวดก่อนรับประทาน)ยาละลายเสมหะ",
+        "noteEn": "(Shake Well Before Use) Mucolytic",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Ibuprofen Ped 100mg/5mL SUSP 60mL",
+        "code": "51142106000013",
+        "quantity": "1 Bottle",
+        "comment": "Take 6 MilliLitre Every 6 Hours If Needed For High Fever",
+        "note": "(ทานหลังอาหารทันที) แก้ปวด-ลดไข้-ลดอักเสบของข้อและกล้ามเนื้อ",
+        "noteEn": "(Take after meal immediately) For pain-fever-inflammation",
+        "route": "Orally",
+        "frequency": "Every 6 Hours If Needed For High Fever",
+        "frequencyTh": "ทุก 6 ชั่วโมง เวลามีไข้สูง",
+        "dosage": "6",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      },
+      {
+        "drug": "Tempra Forte Syr **ฟ้า**(250 mg/5 mL) (60Ml)",
+        "code": "51142001000019",
+        "quantity": "1 Bottle",
+        "comment": "Take 4 MilliLitre Every 4 Hours If Needed For Fever",
+        "note": "(เขย่าขวดก่อนใช้ยา) ยาแก้ปวด-ลดไข้",
+        "noteEn": "(Shake Well Before Use) For Pain Or Fever",
+        "route": "Orally",
+        "frequency": "Every 4 Hours If Needed For Fever",
+        "frequencyTh": "ทุก 4 ชั่วโมง เวลามีไข้",
+        "dosage": "4",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      },
+      {
+        "drug": "Ketotifen (1Mg/5Ml) Syr 60 Ml Bot",
+        "code": "51161638000002",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre 2 Times Daily After Breakfast and Dinner",
+        "note": "ยาแก้แพ้ ยาต่อต้านสารก่อภูมิแพ้ (รับประทานยานี้แล้วอาจง่วงนอน)",
+        "noteEn": "Antihistamine $ Antiallergics (May Cause Drowsiness)",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "5",
+        "provider": "รัฐพล อุปลา, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      }
+    ],
+    "allMeds": 7,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "fresh-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 29 พฤษภาคม 2570 เวลา 12:40 น.\tที่แผนก Pediatrics กับ รัฐพล อุปลา, ศ. นพ. หมายเหตุ ไข้หวัดใหญ่ประจำปี",
+    "cacheSavedAt": 1792300453.0546281
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792300472.7695012
+    }
+  ],
+  "createdAt": 1792300471.86758,
+  "displayContext": {
+    "patientName": "MISS PLOYLALIN  KUNCHITTITHIAN",
+    "hn": "48-21-016796",
+    "patientId": "48-21-016796",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "416",
+    "doctor": "",
+    "diagnosis": "Acute obstructive laryngitis [croup]",
+    "pharmacistName": "พิจาริน แก้วจินดา, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792300472.7695012
+}

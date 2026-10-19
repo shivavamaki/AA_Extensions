@@ -1,0 +1,275 @@
+{
+  "id": "c92e02c1efc13880310de78c80269777",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "64e94e63451d7e066b38e3f1",
+      "visitUid": "6ad081fabafcce633336d5c4"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "ด.ญ. เฌอปัน โล่ห์อภิรักษ์กุล",
+      "hn": "48-23-009922",
+      "an": "I2610180236",
+      "room": "923"
+    },
+    "meds": [
+      {
+        "drug": "Montelukast 4 mg GRANULES",
+        "code": "51161569150000",
+        "quantity": "7 Pack",
+        "comment": "Take 1 Pack Once Daily Before Bedtime",
+        "note": "",
+        "noteEn": "",
+        "route": "Orally",
+        "frequency": "Once Daily Before Bedtime",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน",
+        "dosage": "1",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      },
+      {
+        "drug": "VENtolin Evohaler (200 Dose)",
+        "code": "51161508000005",
+        "quantity": "1 Bottle",
+        "comment": "Inhale through the Mouth 1 PUFF_PU Every 4 Hours When have Symptom",
+        "note": "สูดยาตามเทคนิคของอุปกรณ์และจำนวนครั้งที่แพทย์สั่ง",
+        "noteEn": "Inhale using the device correctly and the prescribed number of puffs.",
+        "route": "(Mouth/Throat)",
+        "frequency": "Every 4 Hours When have Symptom",
+        "frequencyTh": "ทุก 4 ชั่วโมง เวลามีอาการ",
+        "dosage": "1",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "prn"
+        ]
+      },
+      {
+        "drug": "Ibuprofen Ped 100mg/5mL SUSP 60mL",
+        "code": "51142106000013",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre Every 6 Hours If Needed For High Fever",
+        "note": "(ทานหลังอาหารทันที) แก้ปวด-ลดไข้-ลดอักเสบของข้อและกล้ามเนื้อ",
+        "noteEn": "(Take after meal immediately) For pain-fever-inflammation",
+        "route": "Orally",
+        "frequency": "Every 6 Hours If Needed For High Fever",
+        "frequencyTh": "ทุก 6 ชั่วโมง เวลามีไข้สูง",
+        "dosage": "5",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      },
+      {
+        "drug": "Pseudoephedrine 30 mg/5 mL SYRUP 60 mL",
+        "code": "51151719000003",
+        "quantity": "1 Bottle",
+        "comment": "Take 3 MilliLitre 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "ยาแก้คัดจมูก",
+        "noteEn": "Stuffy nose",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "3",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      },
+      {
+        "drug": "fluiFORT (9 Gm/100 Ml) Syr 120 Ml",
+        "code": "51161805000008",
+        "quantity": "1 Bottle",
+        "comment": "Take 4 MilliLitre 2 Times Daily After Breakfast and Dinner",
+        "note": "(เขย่าขวดก่อนรับประทาน)ยาละลายเสมหะ",
+        "noteEn": "(Shake Well Before Use) Mucolytic",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "4",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Tylenol **160Mg/5Ml** Susp 60Ml",
+        "code": "51142001000018",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre Every 4 Hours If Needed For Fever",
+        "note": "ยาแก้ไข้-ระงับปวด ( 5 ซีซี = 1 ช้อนชา)",
+        "noteEn": "(Shake Well Before Use) For Pain or Fever",
+        "route": "Orally",
+        "frequency": "Every 4 Hours If Needed For Fever",
+        "frequencyTh": "ทุก 4 ชั่วโมง เวลามีไข้",
+        "dosage": "5",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      },
+      {
+        "drug": "FlixoTIDE-125 Evohaler",
+        "code": "51181722000004",
+        "quantity": "1 Bottle",
+        "comment": "Inhale through the Mouth 1 PUFF_PU 2 Times Daily Morning and Evening",
+        "note": "บ้วนปากด้วยน้ำหลังพ่นยาทุกครั้ง",
+        "noteEn": "Should Gargle With Water after inhale",
+        "route": "(Mouth/Throat)",
+        "frequency": "2 Times Daily Morning and Evening",
+        "frequencyTh": "วันละ 2 ครั้ง เช้า เย็น",
+        "dosage": "1",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Aerius Oral Solution 60 Ml",
+        "code": "51161633000002",
+        "quantity": "1 Bottle",
+        "comment": "Take 4 MilliLitre Once Daily After Dinner",
+        "note": "แก้แพ้ แก้คัน ลดน้ำมูก",
+        "noteEn": "For allergy runny nose",
+        "route": "Orally",
+        "frequency": "Once Daily After Dinner",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเย็น",
+        "dosage": "4",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "adn"
+        ]
+      },
+      {
+        "drug": "Avamys Nasal Spray (27.5 Mcg/D) (60 Doses)",
+        "code": "51181722000002",
+        "quantity": "1 Bottle",
+        "comment": "Spray into the nostril 1 SPRAY(S) Once Daily in the Evening",
+        "note": "สำหรับการใช้ครั้งแรก ให้พ่นยาทิ้งก่อน 6 ครั้ง ,(ยาใชัภายนอก ห้ามรับประทาน) เขย่าขวดก่อนใช้",
+        "noteEn": "The first time: spray in the air (away from you) 6 times ,(For External Use Only) Shake well before use",
+        "route": "(Nasal)",
+        "frequency": "Once Daily in the Evening",
+        "frequencyTh": "วันละ 1 ครั้ง เย็น",
+        "dosage": "1",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "adn"
+        ]
+      }
+    ],
+    "allMeds": 9,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "live",
+    "allergies": {
+      "nkda": false,
+      "items": [
+        {
+          "type": "food",
+          "allergen": "นมวัว (cow milk)",
+          "reaction": "allergy test"
+        }
+      ],
+      "hasRecord": true
+    },
+    "appointmentText": "ไม่มีนัดติดตามอาการ แต่ถ้าพบอาการผิดปรกติหรืออาการแย่ลง แนะนำให้กลับมาพบแพทย์เพื่อตรวจเพิ่มเติม"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792291819.3955393
+    }
+  ],
+  "createdAt": 1792291816.329602,
+  "displayContext": {
+    "patientName": "MISS CHOEPAN  LO-APIRAKKUN",
+    "hn": "48-23-009922",
+    "patientId": "48-23-009922",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "923",
+    "doctor": "",
+    "diagnosis": "Acute bronchiolitis due to respiratory syncytial virus",
+    "pharmacistName": "อัปสร วัฒนาอุดมชัย, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792291819.3955393
+}

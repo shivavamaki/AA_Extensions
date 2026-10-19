@@ -1,0 +1,209 @@
+{
+  "id": "2b2192c7a158ff62580d07447f55699a",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "5b8a57533238d86bf0c2f732",
+      "visitUid": "6acf70b3510c4988c7c3b035"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "MRS. SIDA VONGDEUANE",
+      "hn": "48-17-017699",
+      "an": "I2610160318",
+      "room": "606"
+    },
+    "meds": [
+      {
+        "drug": "Zolpidem 10 mg TABLET",
+        "code": "51141808000001",
+        "quantity": "60 Tablet",
+        "comment": "Take 1 Tablet Once Daily Before Bedtime",
+        "note": "อาจง่วงหรือเวียนหัว เลี่ยงขับรถ ใช้เครื่องจักร และดื่มแอลกอฮอล์",
+        "noteEn": "May cause drowsiness/dizziness; avoid driving, machinery, and alcohol.",
+        "route": "Orally",
+        "frequency": "Once Daily Before Bedtime",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน",
+        "dosage": "1",
+        "provider": "ไกรสร อนุตรพงษ์พันธ์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      },
+      {
+        "drug": "Rivotril (2 Mg) ขาวTablet // #",
+        "code": "51141502000001",
+        "quantity": "90 Tablet",
+        "comment": "Take 1 Tablet Once Daily Before Bedtime",
+        "note": "อาจง่วงหรือเวียนหัว เลี่ยงขับรถ ใช้เครื่องจักร และดื่มแอลกอฮอล์",
+        "noteEn": "May cause drowsiness/dizziness; avoid driving, machinery, and alcohol.",
+        "route": "Orally",
+        "frequency": "Once Daily Before Bedtime",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน",
+        "dosage": "1",
+        "provider": "ไกรสร อนุตรพงษ์พันธ์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      },
+      {
+        "drug": "Supralip NT TABLET (145 mg)",
+        "code": "51121809000007",
+        "quantity": "1 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ไกรสร อนุตรพงษ์พันธ์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Rosuvastatin 20 mg TABLET",
+        "code": "51121823000003",
+        "quantity": "1 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "X, ยาลดไขมันในเลือด",
+        "noteEn": "X, Antihyperlipidaemia",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ไกรสร อนุตรพงษ์พันธ์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Xigduo XR TABLET (10/1000 mg)",
+        "code": "51181517000008",
+        "quantity": "1 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "ปัสสาวะบ่อยได้ ดื่มน้ำให้พอ หากแสบขัดหรือคันอวัยวะเพศ ให้พบแพทย์",
+        "noteEn": "Urination may increase; stay hydrated and report urinary/genital symptoms.",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ไกรสร อนุตรพงษ์พันธ์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Ezetimibe Sandoz 10 TABLET #",
+        "code": "51121819000004",
+        "quantity": "1 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "",
+        "noteEn": "",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ไกรสร อนุตรพงษ์พันธ์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf"
+        ]
+      }
+    ],
+    "allMeds": 6,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "stale-cache",
+    "allergies": {
+      "nkda": false,
+      "items": [
+        {
+          "type": "drug",
+          "allergen": "calamine, zinc oxide",
+          "reaction": "ผื่นขึ้นบริเวณที่ทา"
+        }
+      ],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 30 ตุลาคม 2569 เวลา 08:00 น.\tที่แผนก Heart Center กับ ไกรสร อนุตรพงษ์พันธ์, นพ. หมายเหตุ f/u 3 mo LIPIDs HbA1C BUN/Cr ast/alt\nคนไข้มีนัดหมาย วันที่ 17 เมษายน 2570 เวลา 09:30 น.\tที่แผนก Health Promotion Center กับ Nurse Check Up หมายเหตุ F/U MMG ซ้ำ 1 ปี BIRAD2\nคนไข้มีนัดหมาย วันที่ 22 พฤษภาคม 2570 เวลา 09:00 น.\tที่แผนก GI & Liver Center กับ doctor GI & Liver หมายเหตุ f/u 1 year. แพทย์สุพัตรา\nคนไข้มีนัดหมาย วันที่ 22 พฤษภาคม 2570 เวลา 10:00 น.\tที่แผนก GI & Liver Center กับ doctor GI & Liver หมายเหตุ f/u 1 year.(อ.สุพัตรา)",
+    "cacheSavedAt": 1792121719.0910525,
+    "refreshStatus": "refreshing"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792125571.3732302
+    }
+  ],
+  "createdAt": 1792125570.7658262,
+  "displayContext": {
+    "patientName": "MRS. SIDA  VONGDEUANE",
+    "hn": "48-17-017699",
+    "patientId": "48-17-017699",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "606",
+    "doctor": "",
+    "diagnosis": "Palpitations, Malaise and fatigue, 1.palpitation 2.u/d DM2 DLP PVC, Hyperlipidaemia, unspecified, Non-insulin-dependent diabetes mellitus",
+    "pharmacistName": "พิจาริน แก้วจินดา, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792125571.3732302
+}

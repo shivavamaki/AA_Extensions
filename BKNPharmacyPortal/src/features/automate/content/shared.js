@@ -155,6 +155,7 @@
       rowFilter: "all",
       rowFilters: ["all"],
       waitManualOverride: true,
+      requireBillingCompleted: true,
       automationMode: "auto",
       pharmacyType: "auto",
     },
@@ -308,6 +309,12 @@
     return selected.includes(getRowTypeFromText(rowText));
   }
 
+  function meetsRowConditions(row) {
+    return !state.settings.requireBillingCompleted || !!row?.querySelector(
+      'md-icon[aria-label="Billing Completed"].icon-allocate-bill'
+    );
+  }
+
   function getRowKeyFromText(value) {
     return shortText(String(value || "").replace(/\s+/g, " ").trim(), CONFIG.rowMatchTextLength);
   }
@@ -361,7 +368,7 @@
     const container = getMainContainer();
     if (!container) return [];
 
-    let rows = getRawRowCandidates(container).filter(isLikelyOrderRow);
+    let rows = getRawRowCandidates(container).filter(isLikelyOrderRow).filter(meetsRowConditions);
 
     const byKey = new Map();
     for (const row of rows) {
@@ -411,6 +418,7 @@
     const targetText = snapshot.text || "";
     const exact = rows.find((row) => getRowKeyFromText(textOf(row)) === targetText);
     if (exact) return exact;
+    if (state.settings.requireBillingCompleted) return null;
 
     const contains = rows.find((row) => {
       const txt = textOf(row);
@@ -1113,6 +1121,7 @@
 
   window.ArcusShared = {
     CONFIG,
+    meetsRowConditions,
     PANEL_STORAGE_KEY,
     PANEL_DISMISSED_KEY,
     ORDER_FILTERS,

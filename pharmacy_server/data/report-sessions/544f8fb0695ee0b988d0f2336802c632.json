@@ -1,0 +1,86 @@
+{
+  "id": "544f8fb0695ee0b988d0f2336802c632",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "683bfe1105bd96c7f7f3b5de",
+      "visitUid": "6ad42c824fca60b6c949c3f4"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาง วนิดา ดอกไม้จันทร์",
+      "hn": "48-25-007046",
+      "an": "I2610180377",
+      "room": "803"
+    },
+    "meds": [
+      {
+        "drug": "Tamoxifen 20 Mg Tab",
+        "code": "51111821000002",
+        "quantity": "20 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "เลืองยศ ทองเที่ยง, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      }
+    ],
+    "allMeds": 1,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "stale-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 18 ตุลาคม 2569 เวลา 15:20 น.\tที่แผนก Medicine Unit กับ เลืองยศ ทองเที่ยง, นพ. หมายเหตุ นัดให้ยามุ่งเป้า มา 09.00 น cycle 14",
+    "cacheSavedAt": 1792309923.6188872,
+    "refreshStatus": "refreshing"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792377416.8119082
+    }
+  ],
+  "createdAt": 1792377416.070285,
+  "displayContext": {
+    "patientName": "MRS. VANIDA  DOKMAICHAN",
+    "hn": "48-25-007046",
+    "patientId": "48-25-007046",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "803",
+    "doctor": "",
+    "diagnosis": "Ventricular premature depolarization, Malignant neoplasm of breast",
+    "pharmacistName": "อัปสร วัฒนาอุดมชัย, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792377416.8119082
+}

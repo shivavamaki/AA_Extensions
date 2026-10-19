@@ -269,26 +269,26 @@
          ══════════════════════════════════════════════════════ -->
     <section class="tab-panel active" id="tab-workspace">
 
-      <!-- Ward & OPD -->
+      <!-- IPD -->
       <div class="ws-section">
-        <button class="ws-section-toggle" aria-expanded="true" aria-controls="ws-ward">
-          <span>Ward &amp; OPD</span>
+        <button class="ws-section-toggle" aria-expanded="true" aria-controls="ws-ipd">
+          <span>IPD</span>
           <span class="ws-chevron">▾</span>
         </button>
-        <div class="ws-section-body" id="ws-ward">
+        <div class="ws-section-body" id="ws-ipd">
           <div class="link-grid">
             <a href="https://bdmsgroup-my.sharepoint.com/:x:/g/personal/pharmacy_khonkaen_bdms_co_th/IQDrGKzUriohQKt7gcQp_a27AZLTkgmN2wEPI0DZJ39lDoo?e=13DZds" class="link-card" target="_blank">
               <span class="link-card-icon">🏥</span>
               <span class="link-card-text">IPD ส่งเวร</span>
             </a>
-            <a href="https://bdmsgroup-my.sharepoint.com/:x:/g/personal/pharmacy_khonkaen_bdms_co_th/IQDpjKghcH2_Qal-MWG2750ZAbZF32kG30KwubCToTYjA74?e=izYvHI" class="link-card" target="_blank">
-              <span class="link-card-icon">🏨</span>
-              <span class="link-card-text">OPD ส่งเวร</span>
-            </a>
             <a href="https://bdmsgroup-my.sharepoint.com/:x:/g/personal/pharmacy_khonkaen_bdms_co_th/IQBhY73Nu_X7Q7bBCPIrjnARAZjmoP501qZPp837q7X557Y?e=29Fwrr" class="link-card" target="_blank">
               <span class="link-card-icon">📋</span>
               <span class="link-card-text">กระดาน HM</span>
             </a>
+            <button class="link-card" id="btnHmqDashboard">
+              <span class="link-card-icon">📋</span>
+              <span class="link-card-text">HM Queue Dashboard</span>
+            </button>
             <a href="https://bdmsgroup-my.sharepoint.com/:x:/g/personal/pharmacy_khonkaen_bdms_co_th/IQCH8A3BwxiLQYGc9cCCJbN5AbrC44NFWjYn_ziBiv-ATNI?e=ZdIaro" class="link-card" target="_blank">
               <span class="link-card-icon">💉</span>
               <span class="link-card-text">กระดาน IV</span>
@@ -297,18 +297,26 @@
               <span class="link-card-icon">🧪</span>
               <span class="link-card-text">IV Queue</span>
             </button>
-            <button class="link-card" id="btnVaccineSchedule">
-              <span class="link-card-icon">💉</span>
-              <span class="link-card-text">Vaccine Schedule</span>
+            <button class="link-card" id="btnIvPresets" title="IV preparation presets — pharmacy server">
+              <span class="link-card-icon">⚙️</span>
+              <span class="link-card-text">IV Presets</span>
             </button>
-            <button class="link-card" id="btnKpiApp">
-              <span class="link-card-icon">📈</span>
-              <span class="link-card-text">KPI STAT IPD/OPD</span>
-            </button>
-            <button class="link-card" id="btnHmqDashboard">
-              <span class="link-card-icon">📋</span>
-              <span class="link-card-text">HM Queue Dashboard</span>
-            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OPD -->
+      <div class="ws-section">
+        <button class="ws-section-toggle" aria-expanded="true" aria-controls="ws-opd">
+          <span>OPD</span>
+          <span class="ws-chevron">▾</span>
+        </button>
+        <div class="ws-section-body" id="ws-opd">
+          <div class="link-grid">
+            <a href="https://bdmsgroup-my.sharepoint.com/:x:/g/personal/pharmacy_khonkaen_bdms_co_th/IQDpjKghcH2_Qal-MWG2750ZAbZF32kG30KwubCToTYjA74?e=izYvHI" class="link-card" target="_blank">
+              <span class="link-card-icon">🏨</span>
+              <span class="link-card-text">OPD ส่งเวร</span>
+            </a>
             <button class="link-card" id="btnOpdQueue" title="OPD dispensing queue">
               <span class="link-card-icon">🚀</span>
               <span class="link-card-text">OPD Queue</span>
@@ -316,6 +324,10 @@
             <button class="link-card" id="btnOpdDashboard" title="OPD activity dashboard (stats + log)">
               <span class="link-card-icon">📊</span>
               <span class="link-card-text">OPD Dashboard</span>
+            </button>
+            <button class="link-card" id="btnVaccineSchedule">
+              <span class="link-card-icon">💉</span>
+              <span class="link-card-text">Vaccine Schedule</span>
             </button>
           </div>
         </div>
@@ -369,6 +381,10 @@
         </button>
         <div class="ws-section-body" id="ws-dash" hidden>
           <div class="link-grid">
+            <button class="link-card" id="btnKpiApp">
+              <span class="link-card-icon">📈</span>
+              <span class="link-card-text">KPI STAT IPD/OPD</span>
+            </button>
             <a href="http://10.131.10.61:8048/pq_bkn_hms/default3.aspx?site=BKN&floor=1&cuser=2&counter=5" class="link-card accent-purple" target="_blank">
               <span class="link-card-icon">🔢</span>
               <span class="link-card-text">Q System — F1</span>
@@ -421,6 +437,7 @@
         </button>
         <div class="ws-section-body" id="ws-superuser">
           <div class="link-grid">
+
             <a href="http://10.134.110.81:8765/update-extension.html" class="link-card accent-red" target="_blank"
                title="Version, release notes, and the installer to run on your own PC">
               <span class="link-card-icon">⬇️</span>
@@ -868,6 +885,7 @@
     </div>
   </div>
 
+  <script src="src/shared/ipd-roster.js"></script>
   <script src="popup.js"></script>
   <script src="src/features/automate/popup.js"></script>
 </body>

@@ -255,12 +255,22 @@
      message the same way the incus-token relay does. Includes patientuid (needed
      to key the patient doc) + patientvisituid. Snapshots can be large — post the
      uid/token always, and the snapshot only when present. */
-  function _relayMedrecon(vid, uid, snapshot) {
+  function _relayMedrecon(vid, uid, snapshot, patientUid) {
     try {
       if (!vid) return;
       var tok  = (window.__arcus_hdrs__ || {})['incus-token'] || '';
-      var puid = window.__arcus_pctx__.patientuid || '';
+      var puid = patientUid || window.__arcus_pctx__.patientuid || '';
+      var visitMap = window.__arcus_pctx__.visitMap || {};
+      var admissions = Object.keys(visitMap).filter(function (key) {
+        return /^I48-\d{2}-\d{6}$/.test(key) && visitMap[key].patientvisituid === String(vid) &&
+          (!visitMap[key].patientuid || visitMap[key].patientuid === puid);
+      });
+      if (!admissions.length && vid === window.__arcus_pctx__.patientvisituid && puid === window.__arcus_pctx__.patientuid) {
+        var visible = (document.body && document.body.innerText || '').match(/\bI48-\d{2}-\d{6}\b/g) || [];
+        admissions = visible.filter(function (value, index, all) { return all.indexOf(value) === index; });
+      }
       window.postMessage({
+        admission: admissions.length === 1 ? admissions[0] : null,
         __bkn_medrecon__: 1,
         vid: String(vid),
         puid: puid ? String(puid) : null,
@@ -320,14 +330,13 @@
         var mu = '';
         var jb = null;
         try { jb = JSON.parse(body); mu = jb.medreconcileuid || ''; } catch (_) {}
-        // Only fall back to a bare-ID scan when the body has no patientuid
-        // object of its own — otherwise this wrongly grabs patientuid._id.
-        if (!mu && !(jb && jb.patientuid)) { var mm = ID24.exec(body); if (mm) mu = mm[1]; }
+        if (typeof mu === 'object' && mu) mu = mu._id || '';
+        this.__bkn_reconcile_uid = HEX24.test(String(mu)) ? String(mu) : '';
         var vid = window.__arcus_pctx__.patientvisituid || '';
         // Update the in-page map only. Server persistence is owned by the
         // RESPONSE handler below, which carries the same uid PLUS the snapshot —
         // relaying here too would double-write the server for one call.
-        if (mu && vid) window.__arcus_medrecon__[vid] = String(mu);
+        if (this.__bkn_reconcile_uid && vid) window.__arcus_medrecon__[vid] = this.__bkn_reconcile_uid;
       }
     } catch (_) {}
     // Capture from the medreconcile RESPONSE and persist to the server. The EMR
@@ -339,15 +348,16 @@
     // cache the whole response as a snapshot the server can parse directly.
     if (this.__bkn_medrecon) {
       var _xhr3 = this;
+      var reconcileVisit = window.__arcus_pctx__.patientvisituid || '';
+      var reconcilePatient = window.__arcus_pctx__.patientuid || '';
       _xhr3.addEventListener('load', function () {
         if (_xhr3.status !== 200) return;
         try {
           var resp = JSON.parse(_xhr3.responseText);
           var mr = (resp && resp.medreconcile) || null;
-          if (!mr) return;
-          var vid3 = window.__arcus_pctx__.patientvisituid || '';
-          var ruid = mr.medreconcileuid || mr.medReconcileUid ||
-                     (mr.medreconcileuid && mr.medreconcileuid._id) || '';
+          mr = mr && !Array.isArray(mr) ? mr : {};
+          var vid3 = reconcileVisit;
+          var ruid = mr.medreconcileuid || mr.medReconcileUid || _xhr3.__bkn_reconcile_uid || '';
           if (typeof ruid === 'object' && ruid) ruid = ruid._id || '';
           var haveUid  = vid3 && ruid && HEX24.test(String(ruid));
           var haveSnap = vid3 && Array.isArray(mr.medicationitems);
@@ -359,7 +369,7 @@
           // Home Med Sheet's ↻ works from any workstation, even after this
           // ArcusAir tab is closed/reloaded.
           if (haveUid || haveSnap) {
-            _relayMedrecon(vid3, haveUid ? String(ruid) : null, haveSnap ? resp : null);
+            _relayMedrecon(vid3, haveUid ? String(ruid) : null, haveSnap ? resp : null, reconcilePatient);
           }
         } catch (_) {}
       }, { once: true, passive: true });

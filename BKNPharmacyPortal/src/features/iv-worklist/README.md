@@ -5,9 +5,18 @@ antibiotics first, then any admixture. One record per *preparation*, not per
 patient: a patient on q6h Meropenem generates four rows a day, and each is
 mixed, checked and delivered on its own clock.
 
-> **Status: scaffold / demo.** Every number on screen comes from
-> `iv-demo-data.js`. The data-getter (ArcusAir extractor) is not written yet —
-> see [Pending: the data getter](#pending-the-data-getter).
+**Live queue:** data is stored on the pharmacy server. eMAR supports individual
+adds. Controls & summary → **Scan All IV ATB** gets a live session from a signed-in
+ArcusAir tab, then fetches all pages of `/inpatient/wardlayout/bedboard` directly.
+No manual ward loading is needed. The structured roster supplies patient/visit UIDs,
+admission number, HN, active bed and age. The scanner then reads each patient's
+paginated Continuous Orders sequentially. A failed roster page aborts the scan;
+order failures are listed explicitly and successful coverage is counted accurately.
+The preview saves a successful daily order snapshot to `data/iv-atb-scans/YYYY-MM-DD.json` (no session tokens). Scan new cases reuses it for existing admissions; Refresh all fetches existing patients again to detect order changes. Failed fetches are retried next time. Daily scope ensures doses are rescanned for each new day. Select all / Clear selection operate on eligible medicine rows. The preview never modifies the IV queue. Select orders, then Add / Update selected. Orders are
+re-fetched before import. Missing preparation rules and unscheduled orders remain
+blocked for review. Today's Bangkok dose slots respect order start/end; prepared
+bags and existing notes are preserved. Unrelated queue rows are never cancelled.
+
 
 ---
 
@@ -315,3 +324,7 @@ ArcusAir dialogs that Angular rebuilds.
 > rows will key on the real order uid, so a dose added by hand and the same dose
 > synced from the API will **not** deduplicate against each other. Worth
 > resolving before both paths run together.
+
+## Server-hosted presets (3.63.1)
+
+IV Presets runs at `/iv-presets` on the configured pharmacy server. Open it from the extension popup or IV Worklist. The legacy extension editor redirects to the server. Preset data remains in `data/rx/iv-prep-db.json`; hosted edits use the existing server authentication. Server assets reuse the extension source files.

@@ -1,0 +1,229 @@
+{
+  "id": "4564e0f01f412cde5ecd0119a57bdaec",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "6ad02c036993d5b4600851e0",
+      "visitUid": "6ad02c049cedd8fd7fd171a0"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาง จุฬากาญจน์ ศศิพงศ์อนันต์",
+      "hn": "48-26-012964",
+      "an": "I2610160284",
+      "room": "810"
+    },
+    "meds": [
+      {
+        "drug": "B-Coxib HB (Etoricoxib) 90 mg TABLET",
+        "code": "51142153000013",
+        "quantity": "5 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "แก้ปวด ลดอักเสบของข้อและกล้ามเนื้อ (ทานหลังอาหารทันที)",
+        "noteEn": "For pain (Anti-inflammatory-take after meal immediately)",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "อรอุมา รุ่งวิริยะวณิช, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Paracetamol 500 mg TABLET",
+        "code": "51142001000033",
+        "quantity": "10 Tablet",
+        "comment": "Take 1 Tablet Every 6 Hours If Needed",
+        "note": "ยาแก้ปวด-ลดไข้ // ไม่ควรทานเกิน 6 เม็ดต่อวัน",
+        "noteEn": "For Pain or Fever // Not take more than 6 tablets per day",
+        "route": "Orally",
+        "frequency": "Every 6 Hours If Needed",
+        "frequencyTh": "ทุก 6 ชั่วโมง เวลามีอาการ",
+        "dosage": "1",
+        "provider": "อรอุมา รุ่งวิริยะวณิช, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "prn"
+        ]
+      },
+      {
+        "drug": "Tamiflu (75 mg) Capsule #",
+        "code": "51102338000004",
+        "quantity": "2 Capsule",
+        "comment": "Take 1 Capsule 2 Times Daily After Breakfast and Dinner",
+        "note": "(ทานติดต่อกันจนหมด) ยาฆ่าเชื้อไวรัส",
+        "noteEn": "(Take Until Finished) Antiviral",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "1",
+        "provider": "อรอุมา รุ่งวิริยะวณิช, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "total 5 days",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Fexofenadine 180 mg TABLET",
+        "code": "51161621000007",
+        "quantity": "7 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "อรอุมา รุ่งวิริยะวณิช, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Ropect (10/100 mg) CAPSULE",
+        "code": "51018050601001",
+        "quantity": "21 Capsule",
+        "comment": "Take 1 Capsule 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "1",
+        "provider": "อรอุมา รุ่งวิริยะวณิช, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Difflam Forte Throat Spray (15 Ml)",
+        "code": "51142114000003",
+        "quantity": "1 Bottle",
+        "comment": "Spray into the Mouth 1 SPRAY(S) 3 Times Daily Morning Noon Evening If needed",
+        "note": "พ่นคอตามคำแนะนำ หลีกเลี่ยงการใช้เกินขนาด",
+        "noteEn": "Spray into the throat as directed; do not exceed the recommended dose.",
+        "route": "(Mouth/Throat)",
+        "frequency": "3 Times Daily Morning Noon Evening If needed",
+        "frequencyTh": "วันละ 3 ครั้ง เช้า กลางวัน เย็น เวลามีอาการ",
+        "dosage": "1",
+        "provider": "อรอุมา รุ่งวิริยะวณิช, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn",
+          "prn"
+        ]
+      },
+      {
+        "drug": "NacLong (10 Tab.) Effervescent",
+        "code": "51161701000004",
+        "quantity": "1 Tube",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "(ยา 1 เม็ด ละลายน้ำ ครึ่ง แก้วแล้วดื่ม) ยาละลายเสมหะ",
+        "noteEn": "(1 Tablet Dissolve 1/2 Glass Of water) Mucolytic",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "อรอุมา รุ่งวิริยะวณิช, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf"
+        ]
+      }
+    ],
+    "allMeds": 7,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "fresh-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "ไม่มีนัดติดตามอาการ แต่ถ้าพบอาการผิดปรกติหรืออาการแย่ลง แนะนำให้กลับมาพบแพทย์เพื่อตรวจเพิ่มเติม",
+    "cacheSavedAt": 1792120942.8377619
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792120987.0896118
+    }
+  ],
+  "createdAt": 1792120986.0777464,
+  "displayContext": {
+    "patientName": "MRS. CHULAKAN  SASIPHONGANAN",
+    "hn": "48-26-012964",
+    "patientId": "48-26-012964",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "810",
+    "doctor": "",
+    "diagnosis": "Fever with chills, Volume depletion, Influenza due to identified influenza virus",
+    "pharmacistName": "พิจาริน แก้วจินดา, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792120987.0896118
+}

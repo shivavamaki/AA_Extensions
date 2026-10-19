@@ -1,0 +1,57 @@
+{
+  "id": "1943dccf649cdd0de81a0c8d03ca98af",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "5bb633ce3e4efabebdce67e3",
+      "visitUid": "6accca838ee5d3869e9f11b4"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {},
+    "meds": [],
+    "allMeds": 0,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "stale-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "ไม่มีนัดติดตามอาการ แต่ถ้าพบอาการผิดปรกติหรืออาการแย่ลง แนะนำให้กลับมาพบแพทย์เพื่อตรวจเพิ่มเติม",
+    "cacheSavedAt": 1792044729.350826,
+    "refreshStatus": "refreshing"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792044918.6266415
+    }
+  ],
+  "createdAt": 1792044917.926239,
+  "displayContext": {
+    "patientName": "MISS PATARAVADEE  SRISARAKHAM",
+    "hn": "48-18-010688",
+    "patientId": "48-18-010688",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "817",
+    "doctor": "",
+    "diagnosis": "Volume depletion, Gastrointestinal haemorrhage, unspecified, Acute haemorrhagic gastritis, Gastro-oesophageal reflux disease with oesophagitis, First degree haemorrhoids",
+    "pharmacistName": "นงนภัส ทัพสุรี ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792044918.6266415
+}

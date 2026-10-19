@@ -1,0 +1,160 @@
+{
+  "id": "bfd6654faf4bb0d18c30500ade5f5385",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "5bb633ce3e4efabebdce6c6f",
+      "visitUid": "6ad44ff5a4fd474b486790a9"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "น.ส. พรรวษา วงษ์คำแก้ว",
+      "hn": "48-18-010017",
+      "an": "I2610190125",
+      "room": "621"
+    },
+    "meds": [
+      {
+        "drug": "Flunarizine 5 mg CAPSULE",
+        "code": "51014070301001",
+        "quantity": "10 Capsule",
+        "comment": "Take 1 Capsule Once Daily Before Bedtime",
+        "note": "อาจง่วงหรือเวียนหัว เลี่ยงขับรถ ใช้เครื่องจักร และดื่มแอลกอฮอล์",
+        "noteEn": "May cause drowsiness/dizziness; avoid driving, machinery, and alcohol.",
+        "route": "Orally",
+        "frequency": "Once Daily Before Bedtime",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน",
+        "dosage": "1",
+        "provider": "อาทิตย์ ภูผาธรรม, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      },
+      {
+        "drug": "Merislon 12 mg TABLET",
+        "code": "51161616000003",
+        "quantity": "20 Tablet",
+        "comment": "Take 1 Tablet 3 Times Daily After Breakfast Lunch and Dinner If needed",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner If needed",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น เวลามีอาการ",
+        "dosage": "1",
+        "provider": "อาทิตย์ ภูผาธรรม, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn",
+          "prn"
+        ]
+      },
+      {
+        "drug": "Ondansetron 8 mg TABLET #",
+        "code": "51171816000004",
+        "quantity": "10 Tablet",
+        "comment": "Take 1 Tablet 3 Times Daily Before Breakfast Lunch and Dinner If needed",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "3 Times Daily Before Breakfast Lunch and Dinner If needed",
+        "frequencyTh": "วันละ 3 ครั้ง ก่อนอาหาร เช้า กลางวัน เย็น เวลามีอาการ",
+        "dosage": "1",
+        "provider": "อาทิตย์ ภูผาธรรม, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "bbf",
+          "blu",
+          "bdn",
+          "prn"
+        ]
+      },
+      {
+        "drug": "Electrolyte Powder (oreda) Orange (16.5 g)",
+        "code": "51191906000011",
+        "quantity": "5 Pack",
+        "comment": "Drink Instead of Water Every 2-3 Hours When have Symptom",
+        "note": "ละลายทั้งซองในน้ำตามปริมาตรบนฉลาก ห้ามชงเข้ม/เจือจางเกิน",
+        "noteEn": "Dissolve the full sachet in the labeled water volume; do not alter dilution.",
+        "route": "Orally",
+        "frequency": "Every 2-3 Hours When have Symptom",
+        "frequencyTh": "ทุก 2-3 ชั่วโมง เวลามีอาการ",
+        "dosage": "",
+        "provider": "อาทิตย์ ภูผาธรรม, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "prn"
+        ]
+      }
+    ],
+    "allMeds": 4,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "live",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 28 พฤศจิกายน 2569 เวลา 10:00 น.\tที่แผนก Heart Center กับ ไกรสร อนุตรพงษ์พันธ์, นพ. หมายเหตุ 3 mo LIPID AST/ALT"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792376591.107268
+    }
+  ],
+  "createdAt": 1792376587.951447,
+  "displayContext": {
+    "patientName": "MISS PANWASA  WONGKAMKAEW",
+    "hn": "48-18-010017",
+    "patientId": "48-18-010017",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "621",
+    "doctor": "",
+    "diagnosis": "Gastroenteritis and colitis of unspecified origin, Other peripheral vertigo, ท้องเสียเฉียบพลัน ร่วมกับวิงเวียนศีรษะ",
+    "pharmacistName": "อัปสร วัฒนาอุดมชัย, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792376591.107268
+}

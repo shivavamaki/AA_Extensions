@@ -231,7 +231,7 @@
     if (window.BKNData && window.BKNData.serverFetch) {
       return window.BKNData.serverFetch(path, opts);
     }
-    return { ok: false, status: 0, json: null };
+    return { ok: false, status: 0, error: 'Extension connection unavailable. Reload the extension, then refresh this ArcusAir tab.' };
   }
 
   function todayStr() {
@@ -250,7 +250,8 @@
    */
   async function findExisting(pt, drug, slot) {
     const r = await api('/api/iv-worklist?date=' + todayStr());
-    if (!r.ok || !Array.isArray(r.json)) return null;
+    if (!r.ok) throw new Error(r.error || r.json?.error || 'Cannot reach pharmacy server (HTTP ' + r.status + ')');
+    if (!Array.isArray(r.json)) throw new Error('Unexpected IV worklist response');
     const key = drug.toLowerCase();
     return r.json.find(row =>
       row.hn === pt.hn &&
@@ -262,7 +263,7 @@
     return api('/api/iv-worklist/sync', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ date: todayStr(), rows: [payload] }),
+      body: JSON.stringify({ date: todayStr(), rows: [payload], additive: true }),
     });
   }
 
@@ -321,6 +322,10 @@
     try {
       const dup = await findExisting(pt, ord.drug, slot);
       if (dup) {
+        if (pt.room && (dup.room !== pt.room || (pt.ward && dup.ward !== pt.ward))) {
+          const updated = await addCase({...dup, room: pt.room, ward: pt.ward || dup.ward});
+          if (!updated.ok) throw new Error(updated.error || updated.json?.error || 'Could not update room');
+        }
         // Already queued — say what state it is in rather than silently adding
         // a second bag for the same round.
         toast(`มีในคิวแล้ว · Already queued: ${dup.room || ''} ${slot} — ${dup.status}`, 'warn');
@@ -350,15 +355,17 @@
           stabilityHours: 24,
         },
         status: 'ordered',
-        note: 'Added from eMAR',
+        note: '',
         auditLog: [],
       });
 
       if (res.ok) toast(`เพิ่มลงคิว IV แล้ว · Added: ${ord.drug} ${slot}`, 'ok');
-      else toast('เพิ่มไม่สำเร็จ · Could not add (server ' + res.status + ')', 'err');
+      else throw new Error(res.error || res.json?.error || 'Server returned HTTP ' + res.status);
     } catch (e) {
       console.log(LOG, 'add failed', e);
-      toast('เพิ่มไม่สำเร็จ · Could not add', 'err');
+      const reason = /context invalidated|receiving end|message port|connection unavailable/i.test(String(e.message))
+        ? 'Extension updated — refresh this ArcusAir tab and retry.' : e.message;
+      toast('Could not add: ' + reason, 'err');
     } finally {
       btn.disabled = false;
       btn.textContent = '💉 Add to IV Queue';

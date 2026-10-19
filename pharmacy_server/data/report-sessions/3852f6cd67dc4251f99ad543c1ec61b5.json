@@ -1,0 +1,204 @@
+{
+  "id": "3852f6cd67dc4251f99ad543c1ec61b5",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "623892254633df0707e18bf8",
+      "visitUid": "6ad081f94cfa25ecf46a28da"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาย อุทัย เหล่าเจริญ",
+      "hn": "48-22-006147",
+      "an": "I2610180740",
+      "room": "511"
+    },
+    "meds": [
+      {
+        "drug": "Locoa Transdermal Patch (40 mg)",
+        "code": "51142104000033",
+        "quantity": "15 Patch",
+        "comment": "Patch on the skin 1 Patch Once Daily Morning",
+        "note": "แปะบนผิวสะอาดและแห้งตามแพทย์สั่ง เปลี่ยนตำแหน่งแปะ",
+        "noteEn": "Apply to clean, dry skin as prescribed; rotate application sites.",
+        "route": "(Topical)",
+        "frequency": "Once Daily Morning",
+        "frequencyTh": "วันละ 1 ครั้ง เช้า",
+        "dosage": "1",
+        "provider": "เพิ่มศักดิ์ พหลภาคย์, รศ. นพ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "แปะลดปวด วันละครั้ง",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Perskindol Spray",
+        "code": "51013020103020",
+        "quantity": "2 Tin",
+        "comment": "Spray to the Painful Area 1 SPRAY(S) 2 Times Daily Morning and Evening",
+        "note": "ใช้เฉพาะบริเวณที่กำหนดตามฉลากหรือคำแนะนำ หลีกเลี่ยงตา",
+        "noteEn": "Use on the directed area as labeled; avoid contact with eyes.",
+        "route": "(Topical)",
+        "frequency": "2 Times Daily Morning and Evening",
+        "frequencyTh": "วันละ 2 ครั้ง เช้า เย็น",
+        "dosage": "1",
+        "provider": "เพิ่มศักดิ์ พหลภาคย์, รศ. นพ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Lipitor 40 Mg Tab",
+        "code": "51121810000006",
+        "quantity": "15 Tablet",
+        "comment": "Take 1 Tablet Once Daily Before Bedtime",
+        "note": "หากปวดกล้ามเนื้อหรืออ่อนแรงผิดปกติ โดยเฉพาะร่วมกับปัสสาวะเข้ม ให้พบแพทย์",
+        "noteEn": "Report unexplained muscle pain/weakness, especially with dark urine.",
+        "route": "Orally",
+        "frequency": "Once Daily Before Bedtime",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน",
+        "dosage": "1",
+        "provider": "เพิ่มศักดิ์ พหลภาคย์, รศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      },
+      {
+        "drug": "Arcoxia (90 mg) Tablet",
+        "code": "51142153000003",
+        "quantity": "15 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "แก้ปวด ลดอักเสบของข้อและกล้ามเนื้อ (ทานหลังอาหารทันที)",
+        "noteEn": "For pain (Anti-inflammatory-take after meal immediately)",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "เพิ่มศักดิ์ พหลภาคย์, รศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Rivotril (0.5 Mg) Tab // #",
+        "code": "51141502000003",
+        "quantity": "15 Tablet",
+        "comment": "Take 1 Tablet Once Daily Before Bedtime",
+        "note": "อาจง่วงหรือเวียนหัว เลี่ยงขับรถ ใช้เครื่องจักร และดื่มแอลกอฮอล์",
+        "noteEn": "May cause drowsiness/dizziness; avoid driving, machinery, and alcohol.",
+        "route": "Orally",
+        "frequency": "Once Daily Before Bedtime",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน",
+        "dosage": "1",
+        "provider": "เพิ่มศักดิ์ พหลภาคย์, รศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      },
+      {
+        "drug": "Norgesic Tab",
+        "code": "51013030203002",
+        "quantity": "45 Tablet",
+        "comment": "Take 1 Tablet 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "(อาจทำให้ง่วงนอน) ยาคลายกล้ามเนื้อ, ไม่ควรทานเกิน 6 เม็ดต่อวัน",
+        "noteEn": "(It may cause drowsiness) Muscle Relaxant, Not take more than 6 tablets per day",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "1",
+        "provider": "เพิ่มศักดิ์ พหลภาคย์, รศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      }
+    ],
+    "allMeds": 6,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "live",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 1 พฤศจิกายน 2569 เวลา 10:40 น.\tที่แผนก Orthopedic Surgery กับ กิตติพงษ์ ดงแสง, นพ. หมายเหตุ 01-11-2026 ติดตามอาการปวดหลัง"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792301878.2076895
+    }
+  ],
+  "createdAt": 1792301874.5928314,
+  "displayContext": {
+    "patientName": "MR. U-TAI  LAOCHAROEN",
+    "hn": "48-22-006147",
+    "patientId": "48-22-006147",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "511",
+    "doctor": "",
+    "diagnosis": "Low back pain, Monoarthritis, not elsewhere classified Multiple sites, Muscle strain, Rotator cuff syndrome, กล้ามเนื้อหลังอักเสบ",
+    "pharmacistName": "ชนินาถ ทรงศิริ, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792301878.2076895
+}

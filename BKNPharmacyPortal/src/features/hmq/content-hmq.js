@@ -86,7 +86,7 @@
     if (!window.BKNData) return [];
     const d = todayStr();
     try {
-      const r = await window.BKNData.serverFetch(`/api/hmq?from=${d}&to=${d}`);
+      const r = await window.BKNData.serverFetch(`/api/hmq?from=${d}&to=${d}&includePreDc=1`);
       return (r && r.ok && Array.isArray(r.json)) ? r.json : [];
     } catch (_) { return []; }
   }
@@ -259,6 +259,7 @@
   let _ageTimer   = null;
 
   const SECTIONS = [
+    { status: 'predc', key: 'predc', label: '🟣 Pre D/C queue' },
     { status: 'process', key: 'proc', label: '🔵 กำลังดำเนินการ · On Process' },
     { status: 'new',     key: 'new',  label: '🆕 เคสใหม่ · New Case' },
     { status: 'done',    key: 'done', label: '✅ เสร็จสิ้น · Completed' },
@@ -317,6 +318,8 @@
     } else if (entry.status === 'process') {
       actionHtml = `<button class="hmq-revert-btn" data-id="${entry.id}" data-revert="revert-new" title="Revert to New Case">↺</button>
         <button class="hmq-action-btn hmq-action-done" data-id="${entry.id}">✓ Complete</button>`;
+    } else if (entry.status === 'predc') {
+      actionHtml = `<button class="hmq-action-btn hmq-action-done" data-id="${entry.id}">✓ Complete discharge</button>`;
     } else {
       const t = (entry.completedAt || '').slice(11, 16);
       actionHtml = `<button class="hmq-revert-btn" data-id="${entry.id}" data-revert="revert-process" title="Revert to On Process">↺</button>
@@ -570,11 +573,11 @@
   // (Return workbench) and exposed via window.BKN_HMQ for other content
   // scripts (e.g. content-hmr.js's Ward View "+ Add to Queue" button) to
   // reuse the exact same server call + duplicate handling.
-  async function addCaseFlow({ hn, name, ward, room }) {
+  async function addCaseFlow({ hn, name, ward, room, visitid }) {
     const L = s => console.log(`[BKN-HMQ] ${s}`);
     if (!hn || !name) return { ok: false, reason: 'Patient name/HN missing.' };
     L(`adding case hn=${hn} name="${name}" ward="${ward || ''}" room="${room || ''}"`);
-    const r = await postAddCase({ hn, name, ward: ward || '', room: room || '', addedBy: detectUsername() });
+    const r = await postAddCase({ hn, name, ward: ward || '', room: room || '', visitid, addedBy: detectUsername() });
     if (r && r.status === 409) {
       const existing = r.json && r.json.existing;
       // The patient is already queued. Backfill the existing entry's location
@@ -590,6 +593,9 @@
             await refreshQueue();
           } catch (_) { /* best-effort */ }
         }
+      }
+      if (existing?.id && visitid && !existing.visitid) {
+        await putTransition(existing.id, 'link-visit', { visitid });
       }
       const where = existing && existing.status === 'process' ? 'On Process' : 'New Case';
       return {
@@ -635,7 +641,13 @@
     return !!(r && r.ok);
   }
 
-  window.BKN_HMQ = { addCase: addCaseFlow, completeActiveByHn, logEvent: postHmqEvent };
+  async function linkVisitByHn(hn, visitid) {
+    const queue = await fetchQueue();
+    const candidates = queue.filter(entry => entry.hn === hn && !entry.visitid);
+    if (candidates.length !== 1) return;
+    await putTransition(candidates[0].id, 'link-visit', {visitid});
+  }
+  window.BKN_HMQ = { addCase: addCaseFlow, completeActiveByHn, logEvent: postHmqEvent, linkVisitByHn };
 
   /* ── Medicine return: log the REAL event ────────────────────────────────
      The "+ Add new case" button used to live here. It is gone: the case is

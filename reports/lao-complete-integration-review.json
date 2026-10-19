@@ -1,0 +1,874 @@
+{
+  "source": "reports\\medicine_instructions_EN_LAO_COMPLETE.md",
+  "rows": 536,
+  "usablePhrases": 431,
+  "heldRows": [
+    {
+      "row": 25,
+      "source": "*(blank original)*",
+      "lo": "[ບໍ່ມີຂໍ້ຄວາມຕົ້ນສະບັບ — ຕ້ອງກວດສອບ]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 27,
+      "source": "Inject subcutaneously into the upper arm, thigh, or abdomen",
+      "lo": "ສັກຢາໃຕ້ຜິວໜັງບໍລິເວນຕົ້ນແຂນ, ຕົ້ນຂາ ຫຼື ໜ້າທ້ອງ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 47,
+      "source": "K+ 1 mmol/ml  HPO4  0.5 mmol/ml 1 mEq/ml",
+      "lo": "K+ 1 mmol/mL; HPO4 0.5 mmol/mL; 1 mEq/mL [ກວດສອບຄ່າກ່ອນໃຊ້]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 53,
+      "source": "2ml-sc 5ml-i.m 10-30 ml mix 250 ml NSS 1-2 hrs",
+      "lo": "2 mL ສັກໃຕ້ຜິວໜັງ; 5 mL ສັກກ້າມ; 10–30 mL ປະສົມ NSS 250 mL ໃຫ້ໃນ 1–2 ຊົ່ວໂມງ [ກວດສອບຊື່ຢາ]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 57,
+      "source": "D",
+      "lo": "D [ລະຫັດບໍ່ຊັດເຈນ — ກວດສອບ]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 61,
+      "source": "X    Antihyperlipidaemia",
+      "lo": "X; ຢາຫຼຸດໄຂມັນໃນເລືອດ [ກວດສອບລະຫັດ X]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 62,
+      "source": "X     ( antihyperlipidemia )",
+      "lo": "X; ຢາຫຼຸດໄຂມັນໃນເລືອດ [ກວດສອບລະຫັດ X]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 64,
+      "source": "4( For External Use Only )",
+      "lo": "4; ໃຊ້ພາຍນອກເທົ່ານັ້ນ [ກວດສອບເລກ 4]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 74,
+      "source": "X",
+      "lo": "X [ລະຫັດບໍ່ຊັດເຈນ — ກວດສອບ]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 75,
+      "source": "X   ( After Following 3 Weeks Tablet, Taking 1 week off And Each New Pack Will  Start  On The Same Day Of The Week.)",
+      "lo": "X; ກິນຢາ 3 ອາທິດ ແລ້ວຢຸດ 1 ອາທິດ; ເລີ່ມແຜງໃໝ່ໃນວັນດຽວກັນຂອງອາທິດ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 77,
+      "source": "X   (After Finished Each Set, Stop 7 Days, Then Start Another Set)",
+      "lo": "X; ເມື່ອກິນຄົບໜຶ່ງຊຸດ ໃຫ້ຢຸດ 7 ມື້ ແລ້ວເລີ່ມຊຸດໃໝ່",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 83,
+      "source": "Slowly IV infusion at a rate of 30-60 minutes",
+      "lo": "ໃຫ້ຢາຫຍອດທາງຫຼອດເລືອດດຳຊ້າໆ ໃນ 30–60 ນາທີ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 90,
+      "source": "Administration-IV infuse over 30 mins or I.M",
+      "lo": "ໃຫ້ຢາທາງ IV ໃນ 30 ນາທີ ຫຼື ສັກເຂົ້າກ້າມເນື້ອ (IM)",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 93,
+      "source": "Do not refigerate,IV infusion 30-90 mins",
+      "lo": "ຫ້າມເກັບໃນຕູ້ເຢັນ; ໃຫ້ຢາ IV ໃນ 30–90 ນາທີ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 96,
+      "source": "Recon D5W,NSS 5 ml (2-8C 24 hrs), Dilute D5W,NSS 100 mL",
+      "lo": "ລະລາຍຢາດ້ວຍ D5W ຫຼື NSS 5 mL (ເກັບ 2–8°C 24 ຊົ່ວໂມງ); ເຈືອຈາງໃນ D5W ຫຼື NSS 100 mL",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 107,
+      "source": "HBV+HAV>16 yrs.IM3 inj 0,1,6 mo.1-15yrs.IM 2inj.0,6mo",
+      "lo": "ວັກຊີນ HBV+HAV: ອາຍຸເກີນ 16 ປີ ສັກ IM 3 ຄັ້ງໃນເດືອນ 0, 1, 6; ອາຍຸ 1–15 ປີ ສັກ IM 2 ຄັ້ງໃນເດືອນ 0, 6 [ກວດສອບສູດວັກຊີນ]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 109,
+      "source": "Infanrix-IPV+Hib Vaccine (0.5 mL)",
+      "lo": "ວັກຊີນ Infanrix-IPV+Hib 0.5 mL",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 112,
+      "source": "DTPa+IPV+Hib+Hep B Vaccine",
+      "lo": "ວັກຊີນ DTPa + IPV + Hib + ຕັບອັກເສບ B",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 124,
+      "source": "Antirh(Do not take with milk-antacid-iron compound) Anti-osteoarthritiseumatic, Anti-inflammatory Analgesics",
+      "lo": "ຢາແກ້ປວດ ແລະ ຕ້ານອັກເສບຂໍ້; ຫ້າມກິນພ້ອມນົມ, ຢາລົດກົດ ຫຼື ທາດເຫຼັກ [ຕົ້ນສະບັບບໍ່ຊັດເຈນ]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 126,
+      "source": "Reconstitution with 2 mL with SWI , IM or IV bolus",
+      "lo": "ລະລາຍຜົງຢາດ້ວຍນ້ຳກັ່ນສຳລັບສັກ (SWI) 2 mL; ສັກ IM ຫຼື IV bolus",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 141,
+      "source": "Should be given by slow IV infusion",
+      "lo": "ຄວນໃຫ້ຢາທາງຫຼອດເລືອດດຳຊ້າໆ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 142,
+      "source": "X   (Not More Than 6 Tabs/Day  10 Tabs/Week)",
+      "lo": "X; ບໍ່ເກີນ 6 ເມັດຕໍ່ມື້ ແລະ 10 ເມັດຕໍ່ອາທິດ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 157,
+      "source": "Stability in Room temp (< 25 C°): within 4 hours of reconstitution. Stability in Refrigerator (2-8 C°): within 8 hours following reconstitution",
+      "lo": "ຫຼັງລະລາຍຢາ: ເກັບທີ່ອຸນຫະພູມຫ້ອງຕ່ຳກວ່າ 25°C ໄດ້ 4 ຊົ່ວໂມງ; ທີ່ຕູ້ເຢັນ 2–8°C ໄດ້ 8 ຊົ່ວໂມງ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 167,
+      "source": "Lucentis (3 mg/0.3 mL) Injection@",
+      "lo": "ຢາສັກ Lucentis (3 mg/0.3 mL) [ກວດສອບຜະລິດຕະພັນ]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 188,
+      "source": "Flushing",
+      "lo": "ອາການຮ້ອນວູບວາບ / ໃບໜ້າແດງ [ກວດສອບຄວາມໝາຍ]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 196,
+      "source": "Deep IM only (Dilute 1.2 mIU/SWFI 3.6 mL),ใช้สารละลายหลังผสมทันที",
+      "lo": "ສັກເຂົ້າກ້າມເນື້ອຊັ້ນເລິກເທົ່ານັ້ນ; ລະລາຍ 1.2 mIU ໃນ SWFI 3.6 mL; ໃຊ້ທັນທີຫຼັງປະສົມ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 198,
+      "source": "Dilution-NSSorD5W 50 ml (if 900 mg/100ml NSS),Max conc.12mg/ml stability 2-8C 7 days Rate<30mg/min, Kept in a Refrigerator (Not freeze)",
+      "lo": "ເຈືອຈາງໃນ NSS ຫຼື D5W 50 mL (900 mg ໃຊ້ NSS 100 mL); ຄວາມເຂັ້ມຂຸ້ນສູງສຸດ 12 mg/mL; ຄົງຕົວ 2–8°C 7 ມື້; ອັດຕາບໍ່ເກີນ 30 mg/min; ເກັບໃນຕູ້ເຢັນ ຫ້າມແຊ່ແຂງ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 204,
+      "source": "Max conc. 1 MU/ 3 mL (1 MU = 33.33 mg)",
+      "lo": "ຄວາມເຂັ້ມຂຸ້ນສູງສຸດ 1 MU/3 mL (1 MU = 33.33 mg)",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 207,
+      "source": "IV drip over 90 mins",
+      "lo": "ໃຫ້ຢາຫຍອດທາງ IV ໃນ 90 ນາທີ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 211,
+      "source": "Reconstitution-SWFI (diluent in pakage) stability 25C 24hrs,Dilution-NSS 50 ml stability 2-8C 7days IVinfuse30-60 mins",
+      "lo": "ລະລາຍຢາດ້ວຍ SWFI ທີ່ໃຫ້ມາ; ຄົງຕົວທີ່ 25°C 24 ຊົ່ວໂມງ; ເຈືອຈາງໃນ NSS 50 mL ຄົງຕົວທີ່ 2–8°C 7 ມື້; ໃຫ້ IV 30–60 ນາທີ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 212,
+      "source": "Reconstitution-SWFI 5 ml stability 2-8C 12hrs,Dilution-NSS  50 ml stability 2-8C 2 days IV infuse15-30min",
+      "lo": "ລະລາຍຢາດ້ວຍ SWFI 5 mL ຄົງຕົວ 2–8°C 12 ຊົ່ວໂມງ; ເຈືອຈາງໃນ NSS 50 mL ຄົງຕົວ 2–8°C 2 ມື້; ໃຫ້ IV 15–30 ນາທີ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 216,
+      "source": "IV inj over 3-5 mins, IV infusion 15-30 mins, deep IM injection",
+      "lo": "ສັກ IV ໃນ 3–5 ນາທີ, ໃຫ້ IV infusion 15–30 ນາທີ ຫຼື ສັກ IM ຊັ້ນເລິກ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 220,
+      "source": "Dilution-80 mg/NSS 100 ml (240 mg/NSS 250 ml),stability 2-8C 7days Max conc.1 mg/mL IV infusion>30mins.",
+      "lo": "ເຈືອຈາງ 80 mg ໃນ NSS 100 mL (240 mg ໃນ NSS 250 mL); ຄົງຕົວ 2–8°C 7 ມື້; ຄວາມເຂັ້ມຂຸ້ນສູງສຸດ 1 mg/mL; ໃຫ້ IV ເກີນ 30 ນາທີ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 229,
+      "source": "ห้ามIV push Reconstitution- SWFI 10 ml stability 2-8C 7 days,Dilution-D5W 500 mlใช้ทันทีหลังผสม (ห้ามผสมกับ NSS LR)",
+      "lo": "ຫ້າມ IV push; ລະລາຍດ້ວຍ SWFI 10 mL ຄົງຕົວ 2–8°C 7 ມື້; ເຈືອຈາງໃນ D5W 500 mL ແລ້ວໃຊ້ທັນທີ; ຫ້າມປະສົມກັບ NSS ຫຼື LR",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 239,
+      "source": "(Do not drink alcoholic beverage during treatment period),(Do not take with food high content of tyramine (butter-sausag",
+      "lo": "ຫ້າມດື່ມເຫຼົ້າລະຫວ່າງຮັກສາ; ຫຼີກລ່ຽງອາຫານທີ່ມີ tyramine ສູງ (ຕົວຢ່າງເນີຍ, ໄສ້ກອກ) [ຕົ້ນສະບັບຖືກຕັດ]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 250,
+      "source": "1(For External Use Only) Do not use longer than 7 days after first opening",
+      "lo": "ໃຊ້ພາຍນອກເທົ່ານັ້ນ; ຫ້າມໃຊ້ເກີນ 7 ມື້ຫຼັງເປີດ [ກວດສອບເລກ 1]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 257,
+      "source": "1(For External Use Only) Do not use longer than 90 days after first opening",
+      "lo": "ໃຊ້ພາຍນອກເທົ່ານັ້ນ; ຫ້າມໃຊ້ເກີນ 90 ມື້ຫຼັງເປີດ [ກວດສອບເລກ 1]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 258,
+      "source": "For irrigation as directed; do not use for IV injection.",
+      "lo": "ໃຊ້ລ້າງຕາມຄຳແນະນຳ; ຫ້າມໃຊ້ສັກທາງ IV",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 266,
+      "source": "X -(Do not drink alcoholic beverage during treatment period),(Take 1 hour before meals or 2 hours after meals)",
+      "lo": "X; ຫ້າມດື່ມເຫຼົ້າ; ກິນກ່ອນອາຫານ 1 ຊົ່ວໂມງ ຫຼື ຫຼັງອາຫານ 2 ຊົ່ວໂມງ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 271,
+      "source": "Enantone L.P (**11.25 mg) Injection*",
+      "lo": "ຢາສັກ Enantone L.P. 11.25 mg [ກວດສອບຊື່ ແລະ ຂະໜາດຢາ]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 275,
+      "source": "rapid bolus i.v.use only at peripheral iv site,do not refrigerate",
+      "lo": "ສັກ IV bolus ໄວ ຜ່ານສາຍຫຼອດເລືອດສ່ວນປາຍເທົ່ານັ້ນ; ຫ້າມເກັບໃນຕູ້ເຢັນ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 276,
+      "source": "Administration-IM or IVสามารถให้ได้โดยไม่เจือจาง,หากเจือจางต้องdiluent มากกว่าหรือเท่ากับ 4 เท่า",
+      "lo": "ໃຫ້ຢາ IM ຫຼື IV ແບບບໍ່ເຈືອຈາງໄດ້; ຖ້າເຈືອຈາງໃຊ້ຕົວທຳລະລາຍຢ່າງໜ້ອຍ 4 ເທົ່າ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 277,
+      "source": "Dilution-D5W 250 ml stability 25C 24 hrs (only 2 hrs in viaflex),IV by infusion pump conc < 2 mg/ml",
+      "lo": "ເຈືອຈາງໃນ D5W 250 mL ຄົງຕົວ 25°C 24 ຊົ່ວໂມງ (ໃນຖົງ Viaflex ພຽງ 2 ຊົ່ວໂມງ); ໃຫ້ IV ຜ່ານປັ໊ມ ຄວາມເຂັ້ມຂຸ້ນຕ່ຳກວ່າ 2 mg/mL",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 280,
+      "source": "Dilution-10mg/100 ml Nss **final conc.for use = 0.1mg/ml **,Rate 2-10 mcg/kg/min** ห้ามผสมใน sodium bicarb/LR**",
+      "lo": "ເຈືອຈາງ 10 mg ໃນ NSS 100 mL (ຄວາມເຂັ້ມຂຸ້ນສຸດທ້າຍ 0.1 mg/mL); ອັດຕາ 2–10 mcg/kg/min; ຫ້າມປະສົມກັບ sodium bicarbonate ຫຼື LR",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 283,
+      "source": "Reconstitution-NSS 5ml slowIV over 3mins IV infusion 1-15 mcg/kg/min ยกเว้น unstable angina max 5 mcg/kg/min",
+      "lo": "ລະລາຍຢາດ້ວຍ NSS 5 mL; ສັກ IV ຊ້າໆໃນ 3 ນາທີ; ໃຫ້ IV infusion 1–15 mcg/kg/min; ກໍລະນີ unstable angina ສູງສຸດ 5 mcg/kg/min",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 292,
+      "source": "X, Antihyperlipidaemia",
+      "lo": "X; ຢາຫຼຸດໄຂມັນໃນເລືອດ [ກວດສອບລະຫັດ X]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 294,
+      "source": "Kept In A Refrigerator (Do not freeze or shake), SC or IV",
+      "lo": "ເກັບໃນຕູ້ເຢັນ; ຫ້າມແຊ່ແຂງ ຫຼື ສັ່ນ; ໃຫ້ຢາທາງ SC ຫຼື IV",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 298,
+      "source": "หลังเปิดขวดคงตัวนาน 14 วัน,Dilution-20000-30000 iu/ NSS1000 ml stability 25C 24 hrs",
+      "lo": "ຫຼັງເປີດຂວດ ຄົງຕົວ 14 ມື້; ເຈືອຈາງ 20,000–30,000 IU ໃນ NSS 1,000 mL ຄົງຕົວ 25°C 24 ຊົ່ວໂມງ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 299,
+      "source": "Inject under the skin as taught; do not rub the site; watch for bleeding.",
+      "lo": "ສັກຢາໃຕ້ຜິວໜັງຕາມທີ່ຝຶກ; ຫ້າມຖູບໍລິເວນສັກ; ສັງເກດເລືອດອອກ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 306,
+      "source": "D  protect from light and keep in temp below 25 C",
+      "lo": "D; ປ້ອງກັນແສງ ແລະ ເກັບທີ່ອຸນຫະພູມຕ່ຳກວ່າ 25°C",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 309,
+      "source": "Dilution-NSS 50 ml stability 2-8 C 1hr Max conc.10mg/mL,Only IV infusion.Max rate 50mg/min.***Vesicant drug",
+      "lo": "ເຈືອຈາງໃນ NSS 50 mL ຄົງຕົວ 2–8°C 1 ຊົ່ວໂມງ; ສູງສຸດ 10 mg/mL; ໃຫ້ທາງ IV infusion ເທົ່ານັ້ນ ອັດຕາບໍ່ເກີນ 50 mg/min; ເປັນຢາທຳລາຍເນື້ອເຍື່ອຖ້າຮົ່ວອອກນອກຫຼອດເລືອດ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 311,
+      "source": "D Do Not Chew or Crush",
+      "lo": "D; ຫ້າມຄ້ຽວ ຫຼື ບົດເມັດຢາ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 312,
+      "source": "Reconstitution-diluent in package for IV bolus >3 mins,Dilution- NSS 50ml  for IVinfusion1-2 mg/kg/hr",
+      "lo": "ລະລາຍດ້ວຍນ້ຳຢາທີ່ໃຫ້ມາ; ໃຫ້ IV bolus ເກີນ 3 ນາທີ; ເຈືອຈາງໃນ NSS 50 mL ສຳລັບ IV infusion 1–2 mg/kg/hr",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 314,
+      "source": "D (Do not take with food contained high fiber)",
+      "lo": "D; ຫຼີກລ່ຽງອາຫານທີ່ມີໃຍອາຫານສູງ [ກວດສອບລະຫັດ D]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 317,
+      "source": "IM or slow IV (5 mins),or slow IV infusion dilute in NSS 50 ml 40-60 drops/min",
+      "lo": "ສັກ IM ຫຼື IV ຊ້າໆ 5 ນາທີ; ຫຼື ເຈືອຈາງໃນ NSS 50 mL ໃຫ້ IV 40–60 ຢອດ/ນາທີ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 322,
+      "source": "D (Do not take with food contained high lipid)",
+      "lo": "D; ຫຼີກລ່ຽງອາຫານໄຂມັນສູງ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 323,
+      "source": "D -(Do not drink alcoholic beverage during treatment period)",
+      "lo": "D; ຫ້າມດື່ມເຫຼົ້າລະຫວ່າງຮັກສາ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 325,
+      "source": "IM or IV (undilute)  slowly IV over 5 mg/mins,ห้ามผสมกับยาอื่น",
+      "lo": "ສັກ IM ຫຼື IV ໂດຍບໍ່ເຈືອຈາງ; IV ໃຫ້ຊ້າໆອັດຕາ 5 mg/min; ຫ້າມປະສົມກັບຢາອື່ນ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 345,
+      "source": "Fentanyl (2 mL/100 mcg) Inj.(IV/IM) ><//",
+      "lo": "ຢາສັກ Fentanyl 100 mcg/2 mL (IV/IM) [ກວດສອບຂໍ້ຄວາມທີ່ຜິດປົກກະຕິ]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 346,
+      "source": "Fentanyl (500 mcg/10mL) Inj. >< //",
+      "lo": "ຢາສັກ Fentanyl 500 mcg/10 mL [ກວດສອບຂໍ້ຄວາມທີ່ຜິດປົກກະຕິ]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 352,
+      "source": "Dilution-NSS 100 ml stability 25C 24hrs(final conc.4 mcg/ml),Intratracheal /IV push >30 sec.(undiluted)/ IV infusion",
+      "lo": "ເຈືອຈາງໃນ NSS 100 mL ຄົງຕົວ 25°C 24 ຊົ່ວໂມງ (ສຸດທ້າຍ 4 mcg/mL); ໃຫ້ຜ່ານທໍ່ຫຼອດລົມ ຫຼື IV push ເກີນ 30 ວິນາທີແບບບໍ່ເຈືອຈາງ ຫຼື IV infusion [ກວດສອບຊື່ຢາ]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 368,
+      "source": "Administer undiluted by rapid IV(anticholinergic agent)",
+      "lo": "ສັກ IV ຢ່າງໄວໂດຍບໍ່ເຈືອຈາງ (ຢາ anticholinergic)",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 369,
+      "source": "Epipen (***0.3*** mg) INJECTION(Yellow)",
+      "lo": "ຢາສັກ EpiPen 0.3 mg (ສີເຫຼືອງ)",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 370,
+      "source": "Inject into outer thigh for severe allergy; seek emergency care immediately.",
+      "lo": "ສັກຢາເຂົ້າດ້ານນອກຂອງຕົ້ນຂາເມື່ອແພ້ຮຸນແຮງ; ໄປຮັບການຮັກສາສຸກເສີນທັນທີ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 372,
+      "source": "Monitoring: ECG, heart rate, and blood pressure monitoring due to risks of tachycardia and arrhythmia",
+      "lo": "ຕິດຕາມ ECG, ອັດຕາຫົວໃຈ ແລະ ຄວາມດັນ ເນື່ອງຈາກສ່ຽງຕໍ່ຫົວໃຈເຕັ້ນໄວ ແລະ ຫົວໃຈເຕັ້ນຜິດຈັງຫວະ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 374,
+      "source": "**Not recommend dilute in NSSและ sodium bicarbonate**,Dilution-D5W 1000ml stability 25C 24hrs",
+      "lo": "ບໍ່ແນະນຳໃຫ້ເຈືອຈາງໃນ NSS ຫຼື sodium bicarbonate; ເຈືອຈາງໃນ D5W 1,000 mL ຄົງຕົວ 25°C 24 ຊົ່ວໂມງ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 381,
+      "source": "Adminitstration -IVpush /IVinfusion dilute in Nss เก็บยาในตู้เย็น,( final conc. 0.1 - 2 mg/ml)***Do not mix with LR***",
+      "lo": "ໃຫ້ IV push ຫຼື IV infusion ເຈືອຈາງໃນ NSS; ເກັບຢາໃນຕູ້ເຢັນ; ຄວາມເຂັ້ມຂຸ້ນສຸດທ້າຍ 0.1–2 mg/mL; ຫ້າມປະສົມກັບ LR",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 390,
+      "source": "IV push(undiluted), IM, SC",
+      "lo": "ສັກ IV push ໂດຍບໍ່ເຈືອຈາງ ຫຼື ສັກ IM ຫຼື SC",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 398,
+      "source": "IM or IV infusion dilution-D5W 200 ml stability 2-8C 7 days,Amp ที่เปิดแล้ว เก็บในตู้เย็นได้ 24hrs",
+      "lo": "ສັກ IM ຫຼື IV infusion ເຈືອຈາງໃນ D5W 200 mL; ຄົງຕົວ 2–8°C 7 ມື້; ຫຼອດຢາທີ່ເປີດແລ້ວເກັບໃນຕູ້ເຢັນໄດ້ 24 ຊົ່ວໂມງ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 421,
+      "source": "Administration-IM or IV push >2-5 mins or IV infusion>15 mins,Dilution-Nss 50 ml stability 25C 7days",
+      "lo": "ໃຫ້ IM ຫຼື IV push ໃນ 2–5 ນາທີ ຫຼື IV infusion ເກີນ 15 ນາທີ; ເຈືອຈາງໃນ NSS 50 mL ຄົງຕົວ 25°C 7 ມື້",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 425,
+      "source": "IM(undilute),IV over 2 mins.(dilute with Nss 10 ml stability 25C 10 days)",
+      "lo": "ສັກ IM ໂດຍບໍ່ເຈືອຈາງ; ໃຫ້ IV ໃນ 2 ນາທີ ໂດຍເຈືອຈາງໃນ NSS 10 mL (ຄົງຕົວ 25°C 10 ມື້)",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 426,
+      "source": "Inihibit Acid Secretion   For Itching - Allergy",
+      "lo": "ຢາຫຼຸດການຫຼັ່ງກົດໃນກະເພາະ; ຢາແກ້ຄັນ ແລະ ແກ້ແພ້ [ກວດສອບຂໍ້ຄວາມ]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 427,
+      "source": "M(undilute)/ IV push(dilute with Nss to 20 ml) over 5mins,IV infusion (dilute to100 ml) over 15-20mins stability 48hrs",
+      "lo": "ສັກ IM ໂດຍບໍ່ເຈືອຈາງ; IV push ເຈືອຈາງດ້ວຍ NSS ໃຫ້ໄດ້ 20 mL ໃນ 5 ນາທີ; IV infusion ເຈືອຈາງໃຫ້ໄດ້ 100 mL ໃນ 15–20 ນາທີ; ຄົງຕົວ 48 ຊົ່ວໂມງ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 429,
+      "source": "Use Within 1 Hr After Reconstitution with NSS,D5W Stability After Dilution: D5W 5Hrs,NSS 12Hrs",
+      "lo": "ໃຊ້ພາຍໃນ 1 ຊົ່ວໂມງຫຼັງລະລາຍດ້ວຍ NSS ຫຼື D5W; ຫຼັງເຈືອຈາງ D5W ຄົງຕົວ 5 ຊົ່ວໂມງ ແລະ NSS 12 ຊົ່ວໂມງ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 432,
+      "source": "Reconstitution-Diluent in package stability 2-8C 4hrs.,Slow IV over 2.5 min",
+      "lo": "ລະລາຍດ້ວຍນ້ຳຢາໃນຊຸດ; ຄົງຕົວ 2–8°C 4 ຊົ່ວໂມງ; ສັກ IV ຊ້າໆໃນ 2.5 ນາທີ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 435,
+      "source": "Reconstitution-NSS 5 ml stability 2-8C 12hrs for IV over 3 mins,Dilution-NSS 100 ml stability2-8C 12 hrs for IV infuse",
+      "lo": "ລະລາຍດ້ວຍ NSS 5 mL ຄົງຕົວ 2–8°C 12 ຊົ່ວໂມງ; IV ໃນ 3 ນາທີ; ຫຼື ເຈືອຈາງໃນ NSS 100 mL ຄົງຕົວ 2–8°C 12 ຊົ່ວໂມງ ສຳລັບ IV infusion",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 442,
+      "source": "SC, IM or slow IV",
+      "lo": "ສັກຢາ SC, IM ຫຼື IV ຊ້າໆ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 447,
+      "source": "Insulin injection device; use as instructed by healthcare staff.",
+      "lo": "ອຸປະກອນສັກອິນຊູລິນ; ໃຊ້ຕາມຄຳແນະນຳຂອງບຸກຄະລາກອນທາງການແພດ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 450,
+      "source": "D     Anti-thyroid Drug",
+      "lo": "D; ຢາຕ້ານຮໍໂມນໄທຣອຍ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 451,
+      "source": "D       Thyroid Drug",
+      "lo": "D; ຢາຮໍໂມນໄທຣອຍ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 458,
+      "source": "-",
+      "lo": "[ຕົ້ນສະບັບມີພຽງຂີດ — ຕ້ອງກວດສອບ]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 459,
+      "source": "X   1 measure = 2.5 gm  ( For External Use Only )",
+      "lo": "X; 1 ບ່ວງຕວງ = 2.5 g; ໃຊ້ພາຍນອກເທົ່ານັ້ນ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 461,
+      "source": "Deep IM Only",
+      "lo": "ສັກເຂົ້າກ້າມເນື້ອຊັ້ນເລິກເທົ່ານັ້ນ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 464,
+      "source": "Dilution -NSS (final conc. 0.2 mg/ml),Administration -IM preferable",
+      "lo": "ເຈືອຈາງໃນ NSS ໃຫ້ຄວາມເຂັ້ມຂຸ້ນສຸດທ້າຍ 0.2 mg/mL; ແນະນຳໃຫ້ສັກ IM",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 465,
+      "source": "Kept In A Refrigerator. Dilution-0.5 mg/60 ml Nss,Administration-SC/IV bolus(undilute) continuousIV infusion(NSS)",
+      "lo": "ເກັບໃນຕູ້ເຢັນ; ເຈືອຈາງ 0.5 mg ໃນ NSS 60 mL; ໃຫ້ SC, IV bolus ໂດຍບໍ່ເຈືອຈາງ ຫຼື IV infusion ຕໍ່ເນື່ອງໃນ NSS",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 467,
+      "source": "IV infusion",
+      "lo": "ໃຫ້ຢາທາງຫຼອດເລືອດດຳແບບຫຍອດ (IV infusion)",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 468,
+      "source": "CrCl ≥35 mL/min: No dosage adjustment necessary. ,CrCl <35 mL/min: Use is contraindicated",
+      "lo": "ຖ້າ CrCl ≥35 mL/min ບໍ່ຕ້ອງປັບຂະໜາດຢາ; ຖ້າ CrCl <35 mL/min ຫ້າມໃຊ້",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 472,
+      "source": "Administration-IM,slow IV push 1-2 mins,IV infusion max rate 4 mg/ml,ถ้าต้องการเจือจางใช้ Nss และใช้สารละลายทันทีหลังเจือจาง",
+      "lo": "ໃຫ້ IM ຫຼື IV push ຊ້າໆໃນ 1–2 ນາທີ; IV infusion ຄວາມເຂັ້ມຂຸ້ນສູງສຸດ 4 mg/mL; ຖ້າເຈືອຈາງໃຊ້ NSS ແລະ ໃຊ້ທັນທີ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 473,
+      "source": "Administration-IM,slow IV push 1-2 mins,IV infusion max rate 4 mg/ml,ถ้าต้องการเจือจางใช้ Nss และใช้สารละลายทันทีหลังเจ",
+      "lo": "ໃຫ້ IM ຫຼື IV push ຊ້າໆໃນ 1–2 ນາທີ; IV infusion ຄວາມເຂັ້ມຂຸ້ນສູງສຸດ 4 mg/mL; ຖ້າເຈືອຈາງໃຊ້ NSS ແລະ ໃຊ້ທັນທີ [ຕົ້ນສະບັບຖືກຕັດ]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 475,
+      "source": "slow IV injection (3 to 5 minutes). NEVER BY IM OR SC INJECTION.",
+      "lo": "ສັກ IV ຊ້າໆໃນ 3–5 ນາທີ; ຫ້າມສັກ IM ຫຼື SC ເດັດຂາດ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 476,
+      "source": "0.51 mEq/ml",
+      "lo": "0.51 mEq/mL",
+      "review": "Routine review",
+      "usable": false
+    },
+    {
+      "row": 478,
+      "source": "Smofkabiven Central Infusion 1100 Kcal (986 Ml)",
+      "lo": "SmofKabiven 1,100 kcal ສຳລັບຫຼອດເລືອດສ່ວນກາງ (986 mL)",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 479,
+      "source": "Smofkabiven Peripheral Infusion 1300 Kcal (1904 Ml)",
+      "lo": "SmofKabiven 1,300 kcal ສຳລັບຫຼອດເລືອດສ່ວນປາຍ (1,904 mL)",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 480,
+      "source": "Smofkabiven Central Infusion 1600 Kcal (1477 Ml)",
+      "lo": "SmofKabiven 1,600 kcal ສຳລັບຫຼອດເລືອດສ່ວນກາງ (1,477 mL)",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 483,
+      "source": "DO NOT IV PUSH",
+      "lo": "ຫ້າມສັກ IV push",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 492,
+      "source": "IV push ช้าๆ ( > 30 วินาที) IM oral",
+      "lo": "ສັກ IV push ຊ້າໆ ເກີນ 30 ວິນາທີ; ໃຫ້ IM ຫຼື ກິນທາງປາກໄດ້ [ກວດສອບຕົວຢາ]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 496,
+      "source": "Dissolve the full sachet in the labeled water volume; do not alter dilution.",
+      "lo": "ລະລາຍຢາທັງຊອງໃນປະລິມານນ້ຳຕາມສະຫຼາກ; ຫ້າມປ່ຽນປະລິມານນ້ຳ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 502,
+      "source": "Keep in refrigerator (Hepatitis B vaccine) 0,1,6 mo",
+      "lo": "ວັກຊີນຕັບອັກເສບ B; ເກັບໃນຕູ້ເຢັນ; ສັກໃນເດືອນ 0, 1, 6",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 503,
+      "source": "Pneumococcal vaccine",
+      "lo": "ວັກຊີນປ້ອງກັນເຊື້ອນິວໂມຄອກຄັສ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 504,
+      "source": "For administration by healthcare professionals per vaccine schedule.",
+      "lo": "ໃຫ້ວັກຊີນໂດຍບຸກຄະລາກອນທາງການແພດຕາມຕາຕະລາງວັກຊີນ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 505,
+      "source": "Rabies Vaccine ( Kept in a Refrigerator )",
+      "lo": "ວັກຊີນປ້ອງກັນພະຍາດພິດໝາບ້າ; ເກັບໃນຕູ້ເຢັນ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 506,
+      "source": "Rotavirus Vaccine",
+      "lo": "ວັກຊີນປ້ອງກັນໄວຣັສໂຣຕາ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 507,
+      "source": "( Kept in a Refrigerator ) ป้องกันบาดทะยัก 0,1,7 month",
+      "lo": "ເກັບໃນຕູ້ເຢັນ; ວັກຊີນປ້ອງກັນບາດທະຍັກ; ສັກໃນເດືອນ 0, 1, 7 [ກວດສອບຕາຕະລາງ]",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 514,
+      "source": "Inject under the skin as prescribed after professional training.",
+      "lo": "ສັກຢາໃຕ້ຜິວໜັງຕາມໃບສັ່ງ ຫຼັງໄດ້ຮັບການຝຶກຈາກຜູ້ຊຳນານ",
+      "review": "Check",
+      "usable": false
+    },
+    {
+      "row": 517,
+      "source": "0.5 mg/5ml iv use only;via freely running iv infusion into larger vein",
+      "lo": "0.5 mg/5 mL ໃຫ້ທາງ IV ເທົ່ານັ້ນ; ໃຫ້ຜ່ານສາຍ IV ທີ່ມີນ້ຳໄຫຼຢູ່ໃນຫຼອດເລືອດຂະໜາດໃຫຍ່",
+      "review": "Check",
+      "usable": false
+    }
+  ],
+  "databaseChanges": {
+    "filled": 713,
+    "review_candidates": 151
+  },
+  "unmatchedMissing": [
+    {
+      "code": "51001090101003",
+      "EN": ""
+    },
+    {
+      "code": "51002010104001",
+      "EN": ""
+    },
+    {
+      "code": "51002030201004",
+      "EN": ""
+    },
+    {
+      "code": "51003090402002",
+      "EN": ""
+    },
+    {
+      "code": "51010010601017",
+      "EN": "Shake well, measure accurately, and complete the prescribed course."
+    },
+    {
+      "code": "51010010601039",
+      "EN": "Shake well, measure accurately, and complete the prescribed course."
+    },
+    {
+      "code": "51012012405060",
+      "EN": ""
+    },
+    {
+      "code": "51022060402094",
+      "EN": ""
+    },
+    {
+      "code": "51022060406089",
+      "EN": ""
+    },
+    {
+      "code": "51022080104001",
+      "EN": ""
+    },
+    {
+      "code": "51121800000002",
+      "EN": "Report unexplained muscle pain/weakness, especially with dark urine."
+    },
+    {
+      "code": "51121800000003",
+      "EN": "Report unexplained muscle pain/weakness, especially with dark urine."
+    },
+    {
+      "code": "51141916000002",
+      "EN": ""
+    },
+    {
+      "code": "51142003000011",
+      "EN": ""
+    },
+    {
+      "code": "51142003000011",
+      "EN": ""
+    },
+    {
+      "code": "51142302000001",
+      "EN": ""
+    },
+    {
+      "code": "51151509000005",
+      "EN": ""
+    },
+    {
+      "code": "51151801000001",
+      "EN": "Take as prescribed; swallow with water."
+    },
+    {
+      "code": "51151801000002",
+      "EN": "Take as prescribed; swallow with water."
+    },
+    {
+      "code": "51151812000002",
+      "EN": "Take as prescribed; swallow with water."
+    },
+    {
+      "code": "51161616000003",
+      "EN": "Take as prescribed; swallow with water."
+    },
+    {
+      "code": "51161629000008",
+      "EN": "Take as prescribed; swallow with water."
+    },
+    {
+      "code": "51161703000001",
+      "EN": "( For External Use Only ) Shake well before use"
+    },
+    {
+      "code": "51171821000005",
+      "EN": ""
+    },
+    {
+      "code": "51171926000001",
+      "EN": ""
+    },
+    {
+      "code": "51181742000008",
+      "EN": "Apply a thin layer to the affected area as prescribed; external use only."
+    },
+    {
+      "code": "51201502000001",
+      "EN": ""
+    },
+    {
+      "code": "51201807000020",
+      "EN": ""
+    },
+    {
+      "code": "51211616000009",
+      "EN": ""
+    },
+    {
+      "code": "51362604150000",
+      "EN": ""
+    },
+    {
+      "code": "51018030401001",
+      "EN": "Bronchodilator medication (may cause nausea and vomiting)."
+    }
+  ],
+  "backup": "pharmacy_server\\backup_files\\medication-db-before-lao-import-20261008-171151.json",
+  "reviewScope": "Structural checks and exact-source matching; not independent clinical verification."
+}

@@ -57,6 +57,18 @@ const HMTranslate = (() => {
       const original = originalTextMap.get(node);
       if (!original) continue;
 
+      // Full patient-label phrases must match before prescription cleanup:
+      // normalization may strip duration or parenthesized storage warnings.
+      const chineseLabel = typeof window.matchChinesePatientInstruction === "function"
+        ? window.matchChinesePatientInstruction(original, lang) : null;
+      if (chineseLabel) { node.nodeValue = chineseLabel; done++; continue; }
+      const japaneseLabel = typeof window.matchJapanesePatientInstruction === "function"
+        ? window.matchJapanesePatientInstruction(original, lang) : null;
+      if (japaneseLabel) { node.nodeValue = japaneseLabel; done++; continue; }
+      const laoLabel = typeof window.matchLaoPatientInstruction === "function"
+        ? window.matchLaoPatientInstruction(original, lang) : null;
+      if (laoLabel) { node.nodeValue = laoLabel; done++; continue; }
+
       let text = normalizePrescription(original);
 
       if (!text || text.trim().length < 2) continue;

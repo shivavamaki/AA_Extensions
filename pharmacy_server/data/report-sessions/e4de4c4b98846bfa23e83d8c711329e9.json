@@ -1,0 +1,110 @@
+{
+  "id": "e4de4c4b98846bfa23e83d8c711329e9",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "5c0e837740738516676566e5",
+      "visitUid": "6aced50c1683e853d88a9346"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "ด.ญ. เลอค่า ภูโอบ",
+      "hn": "48-18-018476",
+      "an": "I2610160095",
+      "room": "509"
+    },
+    "meds": [
+      {
+        "drug": "Panadol 6-12 (250 mg/5 mL) Susp.(60 mL)",
+        "code": "51142001000037",
+        "quantity": "1 Bottle",
+        "comment": "Take 6 MilliLitre Every 6 Hours When have Symptom",
+        "note": "(เขย่าขวดก่อนใช้ยา) ยาแก้ปวด-ลดไข้",
+        "noteEn": "(Shake Well Before Use) For Pain Or Fever",
+        "route": "Orally",
+        "frequency": "Every 6 Hours When have Symptom",
+        "frequencyTh": "ทุก 6 ชั่วโมง เวลามีอาการ",
+        "dosage": "6",
+        "provider": "ทำนุ อาจสมรรถ, ผศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "เพิ่ม1ขวด",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "prn"
+        ]
+      },
+      {
+        "drug": "Amoxi/Clav ES 642.9 mg/5mL SUSP 70 mL",
+        "code": "51010010318012",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre 2 Times Daily After Breakfast and Dinner",
+        "note": "ยาฆ่าเชื้อ (ทานติดต่อกันทุกวันจนหมด,เก็บในตู้เย็น หลังผสมอยู่ได้ 7 วัน)",
+        "noteEn": "Antibiotic, Take Until Finished, after mixing can kept in refrigerator for 7 days",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "5",
+        "provider": "ทำนุ อาจสมรรถ, ผศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "ขวดเดิม",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      }
+    ],
+    "allMeds": 2,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "stale-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 23 พฤศจิกายน 2569 เวลา 08:20 น.\tที่แผนก Dental Center กับ ฉัตรวี ตั้งพัฒนาศิริ, ทพญ. หมายเหตุ f/u 6 mo\nคนไข้มีนัดหมาย วันที่ 2 พฤษภาคม 2570 เวลา 14:00 น.\tที่แผนก Pediatrics กับ วัชรินทร์ อยู่สำราญ, นพ. หมายเหตุ รับวัคซีนไข้หวัดใหญ่ ประจำปี",
+    "cacheSavedAt": 1792112862.1774843,
+    "refreshStatus": "refreshing"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792113221.8975472
+    }
+  ],
+  "createdAt": 1792113221.1940122,
+  "displayContext": {
+    "patientName": "MISS LURKHA  PU-OB",
+    "hn": "48-18-018476",
+    "patientId": "48-18-018476",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "509",
+    "doctor": "",
+    "diagnosis": "Hypertrophy of tonsils with hypertrophy of adenoids, Hypertrophy of tonsils with hypertrophy of adenoids",
+    "pharmacistName": "ปัทมพร ศรีกัลป์, ภญ"
+  },
+  "error": null,
+  "updatedAt": 1792113221.8975472
+}

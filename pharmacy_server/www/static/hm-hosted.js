@@ -19,13 +19,13 @@
     console.info('[HM debug]', entry);
   }
   window.HMDebug = {logs:debugLines, export:()=>JSON.stringify(debugLines,null,2)};
-  debug('page.loaded', {version:'hm-debug-1', hasOpener:!!window.opener, hasHandoff:!!handoff, hasSavedReport:!!resumeId});
+  debug('page.loaded', {version:'hm-loading-2', hasOpener:!!window.opener, hasHandoff:!!handoff, hasSavedReport:!!resumeId});
 
   async function api(path, opts={}) {
     const route=path.replace(/\/[a-f0-9]{32}(?=\/|$)/g,'/:report');
     const started=Date.now();
     debug('request.start',{route,method:opts.method||'GET'});
-    const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json',...opts.headers},cache:'no-store'});
+    const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json',...opts.headers},cache:'no-store',signal:opts.signal || AbortSignal.timeout(20000)});
     debug('request.response',{route,status:r.status,elapsedMs:Date.now()-started});
     const data=await r.json();
     if(!r.ok) throw new Error(data.error || 'Request failed');
@@ -34,10 +34,15 @@
   async function waitReady(doc) {
     session=doc;
     debug("report.state",{state:session.status});
-    for(let n=0;n<(session.request?.reportType==='home-med-opd' ? 180 : 35) && session.status==='building';n++) {
-      say(`Loading medications from ArcusAir… ${n + 1}s.` + (session.request?.reportType === "home-med-opd" ? "" : " Please wait (normally within 28 seconds)."));
+    const startedAt = Date.now();
+    const budgetMs = session.request?.reportType === 'home-med-opd' ? 180000 : 45000;
+    while (session.status === 'building' && Date.now() - startedAt < budgetMs) {
+      const seconds = Math.floor((Date.now() - startedAt) / 1000);
+      say(`Loading medications from ArcusAir… ${seconds}s.`);
       await new Promise(r=>setTimeout(r,1000));
-      session=await api('/api/report-sessions/'+session.id);
+      session=await api('/api/report-sessions/'+session.id, {
+        signal: AbortSignal.timeout(Math.max(1, Math.min(20000, budgetMs - (Date.now() - startedAt)))),
+      });
     }
     debug('report.completed',{state:session.status,medicationCount:Array.isArray(session.source?.meds)?session.source.meds.length:null});
     if(session.status!=='ready') throw new Error(session.error || 'Report is still building; reopen the pilot to retry');
@@ -116,7 +121,10 @@
   };
   window.BKNData={
     getServerUrl:async()=>location.origin,
-    loadCapture:async()=>({}),
+    loadCapture:async(patientUid, visitUid)=>{
+      if (!/^[a-f0-9]{24}$/i.test(patientUid || '') || !/^[a-f0-9]{24}$/i.test(visitUid || '')) return {};
+      return api('/api/patients/' + encodeURIComponent(patientUid) + '/captures/' + encodeURIComponent(visitUid));
+    },
     loadMedCache:async()=>{ await initialReady.catch(()=>{}); return session?.edits?.medicines ? {kind:'homeMedSheet',meds:session.edits.medicines,pharmNote:session.edits.pharmNote||''} : null; },
     saveMedCache(puid,vid,data) {
       const snapshot=structuredClone(data);

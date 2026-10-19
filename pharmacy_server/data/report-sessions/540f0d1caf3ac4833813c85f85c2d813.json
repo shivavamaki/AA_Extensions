@@ -1,0 +1,182 @@
+{
+  "id": "540f0d1caf3ac4833813c85f85c2d813",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "6a13ce1ff8a7493f1ce0671f",
+      "visitUid": "6ad4145b351a1b8df99c5b50"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "MRS. BOUAKHAM LOUNAVONG",
+      "hn": "48-26-006401",
+      "an": "I2610180849",
+      "room": "823"
+    },
+    "meds": [
+      {
+        "drug": "Ropect (10/100 mg) CAPSULE",
+        "code": "51018050601001",
+        "quantity": "21 Capsule",
+        "comment": "Take 1 Capsule 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "1",
+        "provider": "เลืองยศ ทองเที่ยง, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Levofloxacin 500 mg TABLET",
+        "code": "51101538000003",
+        "quantity": "10 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "ยาฆ่าเชื้อ(ทานจนหมด ไม่ทานพร้อมนม-แคลเซียม-ยาเคลือบกระเพาะ)",
+        "noteEn": "(Take Till Finished do not take with milk antacid calcium iron compound) , Antibiotic",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "เลืองยศ ทองเที่ยง, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Zyrtec **10 Mg** Tablet//",
+        "code": "51161629000002",
+        "quantity": "20 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Dinner",
+        "note": "(ทานยานี้แล้วอาจง่วงนอน) ยาแก้แพ้-แก้คัน-ลดน้ำมูก",
+        "noteEn": "( It May Cause Drowsiness ) Antihistamine-Allergy-Runny Nose",
+        "route": "Orally",
+        "frequency": "Once Daily After Dinner",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเย็น",
+        "dosage": "1",
+        "provider": "เลืองยศ ทองเที่ยง, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "adn"
+        ]
+      },
+      {
+        "drug": "Ts-One Capsule(20 Mg)",
+        "code": "51012010203001",
+        "quantity": "28 Capsule",
+        "comment": "Take 2 Capsule 2 Times Daily After Breakfast and Dinner",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "2",
+        "provider": "เลืองยศ ทองเที่ยง, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Lorazepam 1 mg TABLET #",
+        "code": "51141916000001",
+        "quantity": "20 Tablet",
+        "comment": "Take 1 Tablet Once Daily Before Bedtime",
+        "note": "D (ไม่ทานพร้อมอาหารที่มีไขมันสูง)",
+        "noteEn": "D (Do not take with food contained high lipid)",
+        "route": "Orally",
+        "frequency": "Once Daily Before Bedtime",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน",
+        "dosage": "1",
+        "provider": "เลืองยศ ทองเที่ยง, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      }
+    ],
+    "allMeds": 5,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "stale-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "ไม่มีนัดติดตามอาการ แต่ถ้าพบอาการผิดปรกติหรืออาการแย่ลง แนะนำให้กลับมาพบแพทย์เพื่อตรวจเพิ่มเติม",
+    "cacheSavedAt": 1792313160.9380364,
+    "refreshStatus": "refreshing"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792377802.388902
+    }
+  ],
+  "createdAt": 1792377801.5947359,
+  "displayContext": {
+    "patientName": "MRS. BOUAKHAM  LOUNAVONG",
+    "hn": "48-26-006401",
+    "patientId": "48-26-006401",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "823",
+    "doctor": "",
+    "diagnosis": "Malignant neoplasm of liver and intrahepatic bile ducts, Secondary and unspecified malignant neoplasm of lymph nodes, Secondary malignant neoplasm of respiratory and digestive organs",
+    "pharmacistName": "อัปสร วัฒนาอุดมชัย, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792377802.388902
+}

@@ -1,0 +1,151 @@
+{
+  "id": "efeaf6d9fa32cfddc6aa7699aab42eea",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "650c3e9c90a34e65135358bd",
+      "visitUid": "6acc4de4de6c066fbac529fb"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาย ปิยะพงษ์ กุลวงษ์",
+      "hn": "48-23-011110",
+      "an": "I2610160849",
+      "room": "822"
+    },
+    "meds": [
+      {
+        "drug": "Nasic cleanse (10 sachets with bottle)",
+        "code": "42143502000007",
+        "quantity": "1 Set",
+        "comment": "Use As Nasal Wash 1 Pack As directed",
+        "note": "",
+        "noteEn": "",
+        "route": "(Nasal)",
+        "frequency": "As directed",
+        "frequencyTh": "ตามแพทย์สั่ง",
+        "dosage": "1",
+        "provider": "สงวนศักดิ์ ธนาวิรัตนานิจ, ศ. นพ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "ใช้ขวดบรรจุน้ำเกลือสำหรับล้างโพรงจมูก",
+        "broughtFromOutside": false,
+        "mealSlots": []
+      },
+      {
+        "drug": "Cravit 750 Mg Tablet @#",
+        "code": "51101538000013",
+        "quantity": "10 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "ยาฆ่าเชื้อ(ทานจนหมด ไม่ทานพร้อมนม-แคลเซียม-ยาเคลือบกระเพาะ)",
+        "noteEn": "(Take Till Finished do not take with milk antacid calcium iron compound) , Antibiotic",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "สงวนศักดิ์ ธนาวิรัตนานิจ, ศ. นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "NSS 0.9% (P) Irrigate 1000 mL",
+        "code": "51102714000034",
+        "quantity": "5 Bottle",
+        "comment": "As Directed As directed",
+        "note": "ใช้สำหรับชะล้างตามคำแนะนำ ห้ามใช้ฉีดเข้าหลอดเลือด",
+        "noteEn": "For irrigation as directed; do not use for IV injection.",
+        "route": "(Nasal)",
+        "frequency": "As directed",
+        "frequencyTh": "ตามแพทย์สั่ง",
+        "dosage": "",
+        "provider": "สงวนศักดิ์ ธนาวิรัตนานิจ, ศ. นพ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "ใช้ล้างโพรงจมูกเช้าเย็นครั้งละประมาณ 250 ซีซี",
+        "broughtFromOutside": false,
+        "mealSlots": []
+      },
+      {
+        "drug": "Lantus SoloSTAR (300 Unit/3 mL) >< //",
+        "code": "51181506000016",
+        "quantity": "1 Set",
+        "comment": "Inject 10 Unit Once Daily Before Breakfast",
+        "note": "ฉีดตามแพทย์สั่ง สลับจุดฉีด; ระวังน้ำตาลต่ำ เช่น มือสั่น เหงื่อออก ใจสั่น",
+        "noteEn": "Inject as prescribed; rotate sites; watch for low sugar: shaking, sweating, palpitations.",
+        "route": "Subcutaneously",
+        "frequency": "Once Daily Before Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนอาหารเช้า",
+        "dosage": "10",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "bbf"
+        ]
+      }
+    ],
+    "allMeds": 4,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "stale-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 25 ตุลาคม 2569 เวลา 13:00 น.\tที่แผนก Ear Nose Throat Center กับ สงวนศักดิ์ ธนาวิรัตนานิจ, ศ. นพ. หมายเหตุ นัดติดตามอาการปวดศีรษะ\nคนไข้มีนัดหมาย วันที่ 7 พฤศจิกายน 2569 เวลา 09:00 น.\tที่แผนก Dental Center กับ ธีรัตต์ เจิ่งประภากร, ทพ. หมายเหตุ f/u1mo.",
+    "cacheSavedAt": 1792132599.4017198,
+    "refreshStatus": "refreshing"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792133860.0506246
+    }
+  ],
+  "createdAt": 1792133859.8361423,
+  "displayContext": {
+    "patientName": "MR. PIYAPONG  KULWONG",
+    "hn": "48-26-013028",
+    "patientId": "48-26-013028",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "822",
+    "doctor": "",
+    "diagnosis": "Acute frontal sinusitis",
+    "pharmacistName": "พิจาริน แก้วจินดา, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792133860.0506246
+}

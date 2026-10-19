@@ -23,8 +23,9 @@
     f: { slots: [], wards: [], drugs: [], statuses: [], q: '' },
     selectedId: null,
     knownIds: new Set(),     // for new-case detection across polls
-    filtersOpen: true,
+    filtersOpen: false,
     firstLoad: true,
+    collapsedWards: new Set(),
   };
 
   const $ = id => document.getElementById(id);
@@ -70,6 +71,44 @@
     return { ok: r.ok, status: r.status, json };
   }
 
+  let atbLoading = false;
+  async function loadAtbRequests() {
+    if (atbLoading || document.hidden) return;
+    atbLoading = true;
+    const host = $('ivw-atb-requests');
+    try {
+      const response = await api('/api/hm-atb-requests');
+      if (!response.ok || !Array.isArray(response.json)) return;
+      host.replaceChildren();
+      host.hidden = !response.json.length;
+      if (host.hidden) return;
+      host.append(el('h3', '', '🔔 ATB before discharge · ' + response.json.length));
+      for (const request of response.json) {
+        const row = el('div', 'ivw-atb-request');
+        row.append(el('span', '', [request.name, 'HN ' + request.hn, request.visitid, request.ward, request.room].filter(Boolean).join(' · ')));
+        row.append(el('small', '', 'Requested by ' + (request.requestedBy || '—')));
+        const button = el('button', 'ivw-btn', 'รับทราบ · Acknowledge');
+        button.addEventListener('click', async () => {
+          const user = $('ivw-prep-by').value.trim();
+          if (!user) { alert('Enter your staff name before acknowledging.'); $('ivw-prep-by').focus(); return; }
+          button.disabled = true;
+          try {
+            const saved = await api('/api/hm-atb-requests/' + encodeURIComponent(request.visitid), {
+              method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: 'acknowledge', user}),
+            });
+            if (!saved.ok) throw new Error(saved.json?.error || 'Could not acknowledge');
+            row.remove();
+            if (!host.querySelector('.ivw-atb-request')) host.hidden = true;
+            await loadAtbRequests();
+          } catch (error) { alert(error.message); button.disabled = false; }
+        });
+        row.append(button); host.append(row);
+      }
+    } finally { atbLoading = false; }
+  }
+  setTimeout(() => void loadAtbRequests().catch(console.error), 0);
+  setInterval(() => void loadAtbRequests().catch(console.error), 10000);
+
   // ── Filter chips ──────────────────────────────────────────────────────────
 
   function chip(label, active, onToggle, extraCls) {
@@ -84,7 +123,18 @@
   }
 
   function renderFilters() {
-    const fc = C.facets(state.rows);
+    const fc = C.facets(state.rows.filter(row => !row.removedAt));
+
+    function quickFilter(id, values, selected, label) {
+      const select = $(id);
+      select.replaceChildren();
+      const all = el('option', '', label); all.value = ''; select.append(all);
+      values.forEach(value => { const option = el('option', '', value); option.value = value; select.append(option); });
+      if (selected.length > 1) { const multi = el('option', '', selected.length + ' selected'); multi.value = '__multiple__'; multi.disabled = true; select.append(multi); select.value = '__multiple__'; }
+      else select.value = selected[0] || '';
+    }
+    quickFilter('ivw-admin-filter', fc.slots, state.f.slots, 'All times');
+    quickFilter('ivw-medicine-filter', fc.drugs, state.f.drugs, 'All medicines');
 
     // Admin time — every slot the master sheet uses, in clock order.
     const slots = $('ivw-f-slots');
@@ -193,52 +243,45 @@
 
   // ── New-case alert ────────────────────────────────────────────────────────
 
-  let _newIds = [];
-
   function announceNew(rows) {
-    // First load establishes the baseline; everything is "new" then, and
-    // announcing 57 doses would be noise, not a signal.
-    if (state.firstLoad) {
-      rows.forEach(r => state.knownIds.add(r.id));
-      state.firstLoad = false;
-      return;
-    }
-    const fresh = C.newCaseIds(rows, state.knownIds);
-    if (!fresh.length) return;
-    fresh.forEach(id => state.knownIds.add(id));
-    _newIds = fresh;
-
-    const first = rows.find(r => r.id === fresh[0]);
-    $('ivw-alert').dataset.kind = 'new';
-    $('ivw-alert-show').hidden = false;
-    $('ivw-alert-text').textContent = fresh.length === 1 && first
-      ? `เคสใหม่ · New: ${first.room} ${first.drug.name} ${first.slot}:00`
-      : `เคสใหม่ · ${fresh.length} new doses arrived`;
-    $('ivw-alert').hidden = false;
+    rows.forEach(row => state.knownIds.add(row.id));
+    state.firstLoad = false;
   }
 
-  /** Persistent error strip — reuses the new-case alert row. */
-  function setBanner(msg) {
-    const box = $('ivw-alert');
-    if (!box) return;
-    if (!msg) { if (box.dataset.kind === 'err') box.hidden = true; return; }
-    box.dataset.kind = 'err';
-    box.hidden = false;
-    $('ivw-alert-text').textContent = msg;
-    $('ivw-alert-show').hidden = true;
-  }
-
-  function dismissAlert() { $('ivw-alert').hidden = true; _newIds = []; }
-
-  function showNew() {
-    // Jump to the new rows by searching their ids — no special view needed.
-    if (!_newIds.length) return dismissAlert();
-    const r = state.rows.find(x => x.id === _newIds[0]);
-    dismissAlert();
-    if (r) openDrawer(r.id);
+  function setBanner(message) {
+    const host = $('ivw-error-popup');
+    if (!host) return;
+    host.replaceChildren();
+    host.hidden = !message;
+    if (!message) return;
+    host.append(el('span', '', message));
+    const close = el('button', 'ivw-btn ivw-btn-sm', 'Close');
+    close.addEventListener('click', () => { host.hidden = true; });
+    host.append(close);
   }
 
   // ── Dose row (inside a patient card) ──────────────────────────────────────
+
+  function removeButton(row) {
+    const button = el('button', 'ivw-btn ivw-btn-sm ivw-remove', 'Remove');
+    button.setAttribute('aria-label', 'Remove ' + (row.drug?.name || 'dose') + ' from queue');
+    button.addEventListener('dblclick', event => event.stopPropagation());
+    button.addEventListener('keydown', event => event.stopPropagation());
+    button.addEventListener('click', async event => {
+      event.stopPropagation();
+      const user = $('ivw-prep-by').value.trim();
+      if (!user) { alert('Enter Prepared by in Controls before removing a dose.'); return; }
+      button.disabled = true;
+      try {
+        const response = await api('/api/iv-worklist/' + encodeURIComponent(row.id), {
+          method:'PUT', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({action:'remove',user,date:row.date})});
+        if (!response.ok) throw Error(response.json?.error || response.error || 'Could not remove dose');
+        Object.assign(row,response.json); renderFilters(); render();
+      } catch(error) {alert(error.message);button.disabled=false;}
+    });
+    return button;
+  }
 
   function doseRow(r, now) {
     const exp = C.expiryState(r, now);
@@ -273,6 +316,7 @@
     if (tags.childNodes.length) n.appendChild(tags);
 
     n.appendChild(el('span', 'ivw-dot is-' + r.status));
+    n.appendChild(removeButton(r));
 
     const open = () => openDrawer(r.id);
     n.addEventListener('click', open);
@@ -321,13 +365,18 @@
       box.dataset.ward = g.ward;              // drives the ward colour
 
       const h = el('h3');
+      const collapse = el('button', 'ivw-btn ivw-btn-sm ivw-ward-toggle', state.collapsedWards.has(g.ward) ? '▸' : '▾');
+      collapse.setAttribute('aria-label', 'Toggle ' + g.ward);
+      collapse.setAttribute('aria-expanded', String(!state.collapsedWards.has(g.ward)));
+      h.appendChild(collapse);
       h.appendChild(el('span', 'ivw-wardname', '🏥 ' + g.ward));
       h.appendChild(el('span', 'ivw-col-count', g.cards.length + ' pt · ' + g.doses + ' doses'));
 
       const bar = el('span', 'ivw-wardbar');
       const allRows = g.cards.reduce((a, c) => a.concat(c.rows), []);
       const bLbl = el('button', 'ivw-btn ivw-btn-sm', '🏷 Labels');
-      bLbl.addEventListener('click', e => { e.stopPropagation(); S.printIpd(allRows); });
+      bLbl.title = 'Print patient + prep stickers for every dose in this filtered department group';
+      bLbl.addEventListener('click', e => { e.stopPropagation(); S.printBoth(allRows); });
       const bRep = el('button', 'ivw-btn ivw-btn-sm', '🖨 Send sheet');
       bRep.addEventListener('click', e => {
         e.stopPropagation();
@@ -340,6 +389,10 @@
       box.appendChild(h);
 
       const cards = el('div', 'ivw-wardgroup-cards');
+      cards.id = 'ivw-ward-cards-' + encodeURIComponent(g.ward);
+      collapse.setAttribute('aria-controls', cards.id);
+      cards.hidden = state.collapsedWards.has(g.ward);
+      collapse.addEventListener('click', () => { if (state.collapsedWards.has(g.ward)) state.collapsedWards.delete(g.ward); else state.collapsedWards.add(g.ward); render(); });
       g.cards.forEach(c => cards.appendChild(patientCard(c, now)));
       box.appendChild(cards);
       wrap.appendChild(box);
@@ -368,6 +421,7 @@
     n.appendChild(el('div', 'ivw-card-sub',
       [row.drug && row.drug.dose, row.drug && row.drug.solvent].filter(Boolean).join(' + ')));
     n.appendChild(el('div', 'ivw-card-pt', row.name));
+    n.appendChild(removeButton(row));
     n.addEventListener('click', () => openDrawer(row.id));
     return n;
   }
@@ -394,11 +448,64 @@
     });
   }
 
+  function renderChanges(rows) {
+    const host = $('ivw-change-view');
+    host.replaceChildren();
+    const cancelled = state.view === 'cancelled';
+    const changes = state.view === 'removed' ? rows.filter(r => r.removedAt).map(row => ({row,event:{ts:row.removedAt,user:row.removedBy,action:'Removed from IV queue'}})) : cancelled ? rows.filter(r => r.status === 'cancelled').map(row => ({row,
+      event: [...(row.auditLog || [])].reverse().find(log => /cancel/i.test(log.action || '') && !/acknowledged/i.test(log.action || '')) || {}})) :
+      rows.flatMap(row => (row.roomChanges || []).map(event => ({row, event})));
+    changes.sort((a, b) => (Date.parse(b.event.ts) || 0) - (Date.parse(a.event.ts) || 0));
+    host.append(el('h3', '', state.view === 'removed' ? 'Removed orders · retained audit logs' : cancelled ? 'Cancelled orders' : 'Room change history'));
+    if (!changes.length) host.append(el('p', '', 'No recorded changes under these filters.'));
+    for (const {row, event} of changes) {
+      const card = el('article', 'ivw-change-card');
+      card.append(el('strong', '', [row.name, 'HN ' + row.hn, row.drug?.name].filter(Boolean).join(' · ')));
+      if (state.view === 'removed') { card.append(el('p', '', 'Removed from queue · ' + [row.ward,row.room].filter(Boolean).join(' / '))); } else if (cancelled) {
+        card.append(el('p', '', event.action || 'Cancelled — reason not recorded'));
+        card.append(el('small', '', 'Location: ' + [row.ward, row.room].filter(Boolean).join(' / ')));
+        if (row.cancellationAcknowledgedAt) {
+          card.append(el('small', '', '✓ Acknowledged by ' + row.cancellationAcknowledgedBy + ' · ' +
+            new Date(row.cancellationAcknowledgedAt).toLocaleString('en-GB', {timeZone: 'Asia/Bangkok'})));
+        } else {
+          const acknowledge = el('button', 'ivw-btn ivw-btn-primary', 'รับทราบ · Acknowledge cancellation');
+          acknowledge.addEventListener('click', async () => {
+            const user = $('ivw-prep-by').value.trim();
+            if (!user) { alert('Enter your staff name in Controls before acknowledging.'); return; }
+            acknowledge.disabled = true;
+            try {
+              const response = await api('/api/iv-worklist/' + encodeURIComponent(row.id), {
+                method: 'PUT', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({action: 'acknowledge-cancellation', date: row.date, user}),
+              });
+              if (!response.ok) throw new Error(response.json?.error || response.error || 'Could not acknowledge');
+              Object.assign(row, response.json);
+              render();
+            } catch (error) { alert(error.message); acknowledge.disabled = false; }
+          });
+          card.append(acknowledge);
+        }
+
+      } else {
+        card.append(el('p', 'ivw-location-change', [event.from?.ward, event.from?.room].filter(Boolean).join(' / ') +
+          ' → ' + [event.to?.ward, event.to?.room].filter(Boolean).join(' / ')));
+      }
+      const timestamp = Date.parse(event.ts);
+      card.append(el('small', '', Number.isFinite(timestamp) ? new Date(timestamp).toLocaleString('en-GB', {timeZone: 'Asia/Bangkok'}) +
+        (event.user ? ' · ' + event.user : '') : 'Time not recorded'));
+      const button = el('button', 'ivw-btn ivw-btn-sm', 'View order / log');
+      button.addEventListener('click', () => openDrawer(row.id));
+      card.append(button); host.append(card);
+    }
+  }
+
   function render() {
     const now = Date.now();
-    const rows = C.applyFilters(state.rows, state.f);
+    const changeView = ['cancelled', 'moves', 'removed'].includes(state.view);
+    const activeRows = state.rows.filter(row => !row.removedAt);
+    const rows = C.applyFilters(state.view === 'removed' ? state.rows.filter(row => row.removedAt) : activeRows, changeView ? {...state.f, statuses: []} : state.f);
 
-    const s = C.summarise(state.rows, now);
+    const s = C.summarise(activeRows, now);
     $('ivw-s-expired').textContent = s.expired;
     $('ivw-s-soon').textContent    = s.expiringSoon;
     $('ivw-s-late').textContent    = s.late;
@@ -406,14 +513,19 @@
     $('ivw-s-sent').textContent    = s.sent;
     $('ivw-s-had').textContent     = s.had;
 
-    $('ivw-count').textContent = rows.length + ' / ' + state.rows.length + ' doses';
-    renderProgress(state.rows, now);
+    $('ivw-count').textContent = rows.length + ' / ' + (state.view === 'removed' ? state.rows.filter(r=>r.removedAt).length : activeRows.length) + ' doses';
+    renderProgress(activeRows, now);
     $('ivw-filter-summary').textContent = filterText();
 
+    $('ivw-removed-count').textContent = state.rows.filter(row => row.removedAt).length;
+    $('ivw-cancel-count').textContent = activeRows.filter(r => r.status === 'cancelled').length;
+    $('ivw-move-count').textContent = activeRows.reduce((n, r) => n + (r.roomChanges || []).length, 0);
+    $('ivw-change-view').hidden = !changeView;
     $('ivw-wardlist').hidden = state.view !== 'ward';
     $('ivw-board').hidden    = state.view !== 'board';
     if (state.view === 'ward') renderWards(rows, now);
-    else renderBoard(rows, now);
+    else if (state.view === 'board') renderBoard(rows, now);
+    else renderChanges(rows);
 
     if (state.selectedId) fillDrawer(state.selectedId, now);
   }
@@ -477,7 +589,7 @@
     paintSticker(r);
     // Persist a default the moment it is adopted, so the name survives a reload
     // and other workstations see who prepared the bag — not just this screen.
-    if (dirtySigners) saveFields(r, { preparedBy: r.preparedBy, checkedBy: r.checkedBy });
+    if (dirtySigners && !r.removedAt) saveFields(r, { preparedBy: r.preparedBy, checkedBy: r.checkedBy });
 
     // Preview is painted by paintSticker(), called from wireDoseInputs() and
     // again whenever a signer name changes — painting it here as well would
@@ -503,6 +615,9 @@
     $('ivw-d-print-small').onclick = () => S.printSmall([r]);
 
     renderActions(r);
+    $('ivw-drawer').querySelectorAll('input, textarea, #ivw-d-mix-now, #ivw-d-print-ipd, #ivw-d-print-small').forEach(control => { control.disabled = !!r.removedAt; });
+    if (r.removedAt) { $('ivw-d-actions').replaceChildren(); $('ivw-d-blocked').textContent = 'Removed from queue · audit history retained'; }
+    else $('ivw-d-actions').append(removeButton(r));
   }
 
   function refreshSignHint(r) {
@@ -566,6 +681,12 @@
     const d = r.drug || {};
     const sol = $('ivw-d-solvent-in');
     const mix = $('ivw-d-mixed-in');
+    const note = $('ivw-d-note-in');
+    if (/^Added from eMAR$/i.test((r.note || '').trim())) r.note = '';
+    note.value = r.note || '';
+    note.oninput = () => { r.note = note.value; paintSticker(r); };
+    note.onchange = () => saveFields(r, {note: note.value});
+
 
     sol.value = d.solvent || '';
     sol.oninput = () => {
@@ -698,7 +819,7 @@
 
   function printSendReport() {
     const now = Date.now();
-    let rows = C.applyFilters(state.rows, state.f);
+    let rows = C.applyFilters(state.rows.filter(row => !row.removedAt), state.f);
     // The sheet is a delivery record: only what is actually going out on this
     // round belongs on it, so drop what is still being made or already gone.
     rows = rows.filter(r => ['checked', 'sent'].indexOf(r.status) !== -1);
@@ -744,6 +865,26 @@
   }
 
   document.addEventListener('DOMContentLoaded', async function () {
+    const controls = $('ivw-controls-panel');
+    const controlsToggle = $('ivw-controls-toggle');
+    function showControls(open) {
+      controls.hidden = !open;
+      controlsToggle.setAttribute('aria-expanded', String(open));
+      try { localStorage.setItem('ivw:controlsOpen', String(open)); } catch (_) {}
+    }
+    let controlsOpen = false;
+    try { controlsOpen = localStorage.getItem('ivw:controlsOpen') === 'true'; } catch (_) {}
+    showControls(controlsOpen);
+    controlsToggle.addEventListener('click', () => showControls(controls.hidden));
+    $('ivw-controls-close').addEventListener('click', () => { showControls(false); controlsToggle.focus(); });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !controls.hidden) { showControls(false); controlsToggle.focus(); }
+    });
+
+    const presetsLink = $('ivw-presets-link');
+    if (presetsLink && window.BKNData?.getServerUrl) {
+      window.BKNData.getServerUrl().then(base => { if (base) presetsLink.href = base.replace(/\/$/, '') + '/iv-presets'; }).catch(console.warn);
+    }
     const v = root_version();
     if (v) $('ivw-ver').textContent = v.label;
 
@@ -752,8 +893,7 @@
     wireUserBoxes();
 
     $('ivw-filters-toggle').addEventListener('click', () => toggleFilters());
-    $('ivw-alert-x').addEventListener('click', dismissAlert);
-    $('ivw-alert-show').addEventListener('click', showNew);
+    toggleFilters(false);
 
     $('ivw-view').addEventListener('click', e => {
       const b = e.target.closest('button');
@@ -771,6 +911,17 @@
       renderFilters(); render();
     });
     $('ivw-refresh').addEventListener('click', reload);
+    $('ivw-admin-filter').addEventListener('change', event => { state.f.slots = event.target.value ? [event.target.value] : []; renderFilters(); render(); });
+    $('ivw-medicine-filter').addEventListener('change', event => { state.f.drugs = event.target.value ? [event.target.value] : []; renderFilters(); render(); });
+    function applyGlobalMix() {
+      const value = $('ivw-global-mixed').value;
+      S.setMixTime(value ? fromLocalInput(value) : null);
+      const selected = state.rows.find(row => row.id === state.selectedId);
+      if (selected) paintSticker(selected);
+    }
+    $('ivw-global-mixed').addEventListener('change', applyGlobalMix);
+    $('ivw-global-mixed-now').addEventListener('click', () => { $('ivw-global-mixed').value = toLocalInput(new Date().toISOString()); applyGlobalMix(); });
+    $('ivw-global-mixed-clear').addEventListener('click', () => { $('ivw-global-mixed').value = ''; applyGlobalMix(); });
     $('ivw-print-report').addEventListener('click', printSendReport);
     $('ivw-d-close').addEventListener('click', closeDrawer);
     $('ivw-drawer-back').addEventListener('click', closeDrawer);

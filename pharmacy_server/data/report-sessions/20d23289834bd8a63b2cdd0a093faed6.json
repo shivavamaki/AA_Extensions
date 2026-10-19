@@ -1,0 +1,254 @@
+{
+  "id": "20d23289834bd8a63b2cdd0a093faed6",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "5f8e52a790b6610760ca2305",
+      "visitUid": "6acadc4707bec0925e533548"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาง นงนุช สาแก้ว",
+      "hn": "48-20-010053",
+      "an": "I2610150084",
+      "room": "804"
+    },
+    "meds": [
+      {
+        "drug": "Aspirin 81 mg EC TABLET",
+        "code": "51142002000005",
+        "quantity": "18 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "(รับประทานหลังอาหารทันที หรือดื่มน้ำตามมากๆ)",
+        "noteEn": "(Take After Meal Immediately)",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ยุทธพงษ์ เต็มธนะกิจไพศาล, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "เบิกจนถึงนัด 1/11/69",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Rosuvastatin/Ezetimibe (10/10 mg) TABLET",
+        "code": "51121800000003",
+        "quantity": "18 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "หากปวดกล้ามเนื้อหรืออ่อนแรงผิดปกติ โดยเฉพาะร่วมกับปัสสาวะเข้ม ให้พบแพทย์",
+        "noteEn": "Report unexplained muscle pain/weakness, especially with dark urine.",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ยุทธพงษ์ เต็มธนะกิจไพศาล, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "เบิกจนถึงนัด 1/11/69",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Gaslon N OD (4 mg) TABLET",
+        "code": "51171925000003",
+        "quantity": "10 Tablet",
+        "comment": "Take 1 Tablet Once Daily Before Breakfast",
+        "note": "ยารักษาแผลในกระเพาะอาหาร",
+        "noteEn": "Antiulcerants",
+        "route": "Orally",
+        "frequency": "Once Daily Before Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนอาหารเช้า",
+        "dosage": "1",
+        "provider": "อาทิตย์ ภูผาธรรม, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "bbf"
+        ]
+      },
+      {
+        "drug": "Itopride 50 mg TABLET",
+        "code": "51001030601015",
+        "quantity": "30 Tablet",
+        "comment": "Take 1 Tablet 3 Times Daily Before Breakfast Lunch and Dinner",
+        "note": "",
+        "noteEn": "",
+        "route": "Orally",
+        "frequency": "3 Times Daily Before Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง ก่อนอาหาร เช้า กลางวัน เย็น",
+        "dosage": "1",
+        "provider": "อาทิตย์ ภูผาธรรม, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "bbf",
+          "blu",
+          "bdn"
+        ]
+      },
+      {
+        "drug": "Gaviscon Advance Peppermint (10 mL)",
+        "code": "51001020224013",
+        "quantity": "20 Pack",
+        "comment": "Take 1 Pack 4 Times Daily After Breakfast Lunch Dinner and Bedtime",
+        "note": "บรรเทาอาการกรดไหลย้อน อาหารไม่ย่อย\nบรรเทาอาการกรดไหลย้อน ปวดแสบท้อง",
+        "noteEn": "บรรเทาอาการกรดไหลย้อน อาหารไม่ย่อย\nantireflux and antacids",
+        "route": "Orally",
+        "frequency": "4 Times Daily After Breakfast Lunch Dinner and Bedtime",
+        "frequencyTh": "วันละ 4 ครั้ง หลังอาหาร เช้า กลางวัน เย็น ก่อนนอน",
+        "dosage": "1",
+        "provider": "อาทิตย์ ภูผาธรรม, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "บรรเทาอาการกรดไหลย้อน อาหารไม่ย่อย",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn",
+          "bed"
+        ]
+      },
+      {
+        "drug": "Rabeprazole 20 mg TABLET",
+        "code": "51171916000003",
+        "quantity": "14 Tablet",
+        "comment": "Take 1 Tablet Once Daily Before Breakfast",
+        "note": "ยายับยั้งการหลั่งกรด ห้ามหักแบ่งหรือบดเคี้ยวเม็ดยา(ควรทานก่อนอาหาร 1 ชม. หรือ หลังอาหาร 2 ชม.)",
+        "noteEn": "Inhibit Acid Secretion, Do Not Chew or Crush (Take 1 hour before meals or 2 hours after meals)",
+        "route": "Orally",
+        "frequency": "Once Daily Before Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนอาหารเช้า",
+        "dosage": "1",
+        "provider": "อาทิตย์ ภูผาธรรม, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "bbf"
+        ]
+      },
+      {
+        "drug": "Clarityne (10 Mg) Tablet //",
+        "code": "51161606000002",
+        "quantity": "10 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "เลืองยศ ทองเที่ยง, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "30 mg Pseudoephedrine TABLET ><",
+        "code": "51151743000002",
+        "quantity": "10 Tablet",
+        "comment": "Take 1 Tablet 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "แก้คัดจมูก หูอื้อ หรืออาการตามแพทย์สั่ง อาจทำให้ใจสั่น",
+        "noteEn": "Stuffy nose Or As Doctor Directed May cause palpitation",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "1",
+        "provider": "เลืองยศ ทองเที่ยง, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      }
+    ],
+    "allMeds": 8,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "stale-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 1 พฤศจิกายน 2569 เวลา 13:40 น.\tที่แผนก Medicine Unit กับ เลืองยศ ทองเที่ยง, นพ. หมายเหตุ 9.00 น นัดให้ CMT cycle 2 เจาะ CBC,Cr,LFT ก่อนให้ยา\nคนไข้มีนัดหมาย วันที่ 1 พฤศจิกายน 2569 เวลา 14:00 น.\tที่แผนก Heart Center กับ ยุทธพงษ์ เต็มธนะกิจไพศาล, นพ. หมายเหตุ F/U in 2 months with lipid profile, ALT and K. (เลื่อนจาก 11/11/69 นัดมาพร้อม นพ.เลืองยศ )\nคนไข้มีนัดหมาย วันที่ 22 พฤศจิกายน 2569 เวลา 08:00 น.\tที่แผนก Outpatient Pharmacy (Floor 1) กับ Pharmacist หมายเหตุ Forecox-Trac (275/75/400/150 mg) TABLET (ยานอกบัญชี) # 2 กล่อง\nคนไข้มีนัดหมาย วันที่ 25 พฤศจิกายน 2569 เวลา 10:40 น.\tที่แผนก Medicine Unit กับ สุกัญญา ศรีขจรจิต, พญ. หมายเหตุ นัดพบ พ สุกัญญา 25 พย 2569",
+    "cacheSavedAt": 1792025672.6365464,
+    "refreshStatus": "refreshing"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792032787.5132704
+    }
+  ],
+  "createdAt": 1792032786.3279755,
+  "displayContext": {
+    "patientName": "MRS. NONGNUCH  SAGAEO",
+    "hn": "48-20-010053",
+    "patientId": "48-20-010053",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "804",
+    "doctor": "",
+    "diagnosis": "Tuberculous peripheral lymphadenopathy, Malignant neoplasm of colon",
+    "pharmacistName": "อุดมชัย พลวิทูรย์, ภก."
+  },
+  "error": null,
+  "updatedAt": 1792032787.5132704
+}

@@ -1,0 +1,157 @@
+{
+  "id": "a8e4f13cda447d742dabe33a62bf8b5a",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "68edfe5fb65471c3ec2fb05a",
+      "visitUid": "6aceef2866f191bfacae1dcd"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาย ธนโชค เหล่าคำ",
+      "hn": "48-25-013125",
+      "an": "I2610150235",
+      "room": "ICU08"
+    },
+    "meds": [
+      {
+        "drug": "Prednisolone 5 mg TABLET",
+        "code": "51181708000001",
+        "quantity": "18 Tablet",
+        "comment": "Take 3 Tablet 2 Times Daily After Breakfast and Dinner",
+        "note": "(ยาลดการอักเสบ รับประทานหลังอาหารทันที)",
+        "noteEn": "(Antiinflammation, Take After Meal Immediately )",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "3",
+        "provider": "กร โชติชัยสถิตย์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Keflex (500 Mg) Capsule",
+        "code": "51101550000004",
+        "quantity": "20 Capsule",
+        "comment": "Take 1 Capsule 4 Times Daily After Breakfast Lunch Dinner and Bedtime",
+        "note": "ยาฆ่าเชื้อ (รับประทานติดต่อกันจนยาหมด)",
+        "noteEn": "Antibiotic (Take Until Finished)",
+        "route": "Orally",
+        "frequency": "4 Times Daily After Breakfast Lunch Dinner and Bedtime",
+        "frequencyTh": "วันละ 4 ครั้ง หลังอาหาร เช้า กลางวัน เย็น ก่อนนอน",
+        "dosage": "1",
+        "provider": "กร โชติชัยสถิตย์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn",
+          "bed"
+        ]
+      },
+      {
+        "drug": "Ultracet (สีครีม)(37.5/325 mg) Caplet //",
+        "code": "51014020124001",
+        "quantity": "20 Tablet",
+        "comment": "Take 1 Caplet Every 6 Hours If Needed For Pain",
+        "note": "แก้ปวด // ไม่ควรทานเกิน 8 เม็ดต่อวัน",
+        "noteEn": "For PAIN // Not take more than 8 tablets per day",
+        "route": "Orally",
+        "frequency": "Every 6 Hours If Needed For Pain",
+        "frequencyTh": "ทุก 6 ชั่วโมง เวลาปวด",
+        "dosage": "1",
+        "provider": "กร โชติชัยสถิตย์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": []
+      },
+      {
+        "drug": "Bilaxten TABLET (20 mg) @",
+        "code": "51018060124004",
+        "quantity": "10 Tablet",
+        "comment": "Take 1 Tablet Once Daily Before Breakfast",
+        "note": "ยาแก้แพ้-ลดน้ำมูก-แก้คัน, (ควรทานก่อนอาหาร 1 ชม. หรือ หลังอาหาร 2 ชม.)",
+        "noteEn": "For Allergy-running Nose-itching, (Take 1 hour before meals or 2 hours after meals)",
+        "route": "Orally",
+        "frequency": "Once Daily Before Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนอาหารเช้า",
+        "dosage": "1",
+        "provider": "กร โชติชัยสถิตย์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "bbf"
+        ]
+      }
+    ],
+    "allMeds": 4,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "stale-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 29 ตุลาคม 2569 เวลา 10:00 น.\tที่แผนก Pediatrics กับ ศศิกานต์ ซื่อศิริสวัสดิ์, พญ. หมายเหตุ Follow up OPD Allergy 2 wk",
+    "cacheSavedAt": 1792033742.4840138,
+    "refreshStatus": "refreshing"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792039820.4870255
+    }
+  ],
+  "createdAt": 1792039819.0515652,
+  "displayContext": {
+    "patientName": "MR. THANACHOK  LAOKHAM",
+    "hn": "48-25-013125",
+    "patientId": "48-25-013125",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "ICU08",
+    "doctor": "",
+    "diagnosis": "Toxic effect of contact with venomous animals, Anaphylactic shock, unspecified",
+    "pharmacistName": "อุดมชัย พลวิทูรย์, ภก."
+  },
+  "error": null,
+  "updatedAt": 1792039820.4870255
+}

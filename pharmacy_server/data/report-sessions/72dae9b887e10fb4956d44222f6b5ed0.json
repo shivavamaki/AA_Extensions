@@ -1,0 +1,144 @@
+{
+  "id": "72dae9b887e10fb4956d44222f6b5ed0",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "5d3189e2a31c4c26d1f5732d",
+      "visitUid": "6ad1750c0ee9be1829c38dff"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "น.ส. ไพรินทร์ สามหาดไทย",
+      "hn": "48-19-009529",
+      "an": "I2610170246",
+      "room": "624"
+    },
+    "meds": [
+      {
+        "drug": "Ropect (10/100 mg) CAPSULE",
+        "code": "51018050601001",
+        "quantity": "10 Capsule",
+        "comment": "Take 1 Capsule 4 Times Daily After Breakfast Lunch Dinner and Bedtime If needed",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "4 Times Daily After Breakfast Lunch Dinner and Bedtime If needed",
+        "frequencyTh": "วันละ 4 ครั้ง หลังอาหาร เช้า กลางวัน เย็น ก่อนนอน เวลามีอาการ",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn",
+          "bed",
+          "prn"
+        ]
+      },
+      {
+        "drug": "Tamiflu (75 mg) Capsule #",
+        "code": "51102338000004",
+        "quantity": "7 Capsule",
+        "comment": "Take 1 Capsule 2 Times Daily After Breakfast and Dinner",
+        "note": "(ทานติดต่อกันจนหมด) ยาฆ่าเชื้อไวรัส",
+        "noteEn": "(Take Until Finished) Antiviral",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "total 5 วัน",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Spedifen Tablet (400 Mg)",
+        "code": "51142106000003",
+        "quantity": "3 Tablet",
+        "comment": "Take 1 Tablet 3 Times Daily After Breakfast Lunch and Dinner If needed",
+        "note": "(ทานหลังอาหารทันที) แก้ปวด-ลดไข้-ลดอักเสบของข้อและกล้ามเนื้อ",
+        "noteEn": "(Take after meal immediately) For Pain-Fever-Inflammation",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner If needed",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น เวลามีอาการ",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn",
+          "prn"
+        ]
+      }
+    ],
+    "allMeds": 3,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "live",
+    "allergies": {
+      "nkda": false,
+      "items": [
+        {
+          "type": "drug",
+          "allergen": "sulfadimethoxine, trimethoprim",
+          "reaction": "คลื่นไส้ อาเจียน"
+        }
+      ],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 18 ตุลาคม 2569 เวลา 15:00 น.\tที่แผนก Ear Nose Throat Center กับ สงวนศักดิ์ ธนาวิรัตนานิจ, ศ. นพ. หมายเหตุ FU 18/10/69"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792208856.712281
+    }
+  ],
+  "createdAt": 1792208855.6611671,
+  "displayContext": {
+    "patientName": "MISS PAIRIN  SAMHADTHAI",
+    "hn": "48-19-009529",
+    "patientId": "48-19-009529",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "624",
+    "doctor": "",
+    "diagnosis": "Volume depletion, Influenza with pneumonia, other influenza virus identified",
+    "pharmacistName": "พิจาริน แก้วจินดา, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792208856.712281
+}

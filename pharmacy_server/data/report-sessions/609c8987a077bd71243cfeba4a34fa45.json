@@ -1,0 +1,420 @@
+{
+  "id": "609c8987a077bd71243cfeba4a34fa45",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "5b8a574c3238d86bf0c211d7",
+      "visitUid": "6ad0343fb1239eb6b130134a"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาย ไกรศรี บุญแก้ว",
+      "hn": "48-14-000191",
+      "an": "I2610160655",
+      "room": "620"
+    },
+    "meds": [
+      {
+        "drug": "Losartan 50 mg TABLET",
+        "code": "51121710000004",
+        "quantity": "1 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "D",
+        "noteEn": "D",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ไกรสร อนุตรพงษ์พันธ์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "ทานได้ถ้า SBP > 100 mmHg",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Atozet 10/40 mg FC TABLET #",
+        "code": "51003100201011",
+        "quantity": "1 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Dinner",
+        "note": "ยาลดไขมันในเลือด",
+        "noteEn": "( antihyperlipidemia )",
+        "route": "Orally",
+        "frequency": "Once Daily After Dinner",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเย็น",
+        "dosage": "1",
+        "provider": "ไกรสร อนุตรพงษ์พันธ์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "มียาที่บ้าน",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "adn"
+        ]
+      },
+      {
+        "drug": "Aspirin 81 mg EC TABLET",
+        "code": "51142002000005",
+        "quantity": "1 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "(รับประทานหลังอาหารทันที หรือดื่มน้ำตามมากๆ)",
+        "noteEn": "(Take After Meal Immediately)",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ไกรสร อนุตรพงษ์พันธ์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Amiloride / HCTZ (5/50mg.) 0.5 TABLET Once Daily After Breakfast",
+        "code": "011001",
+        "quantity": "1 Unit",
+        "comment": "Take 0.5 Unit Once Daily After Breakfast",
+        "note": "",
+        "noteEn": "",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "0.5",
+        "provider": "ไกรสร อนุตรพงษ์พันธ์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "Amiloride / HCTZ (5/50mg.) 0.5 TABLET Once Daily After Breakfast",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Tenofovir alafenamide 25 mg TABLET",
+        "code": "51102332000004",
+        "quantity": "1 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Dinner",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "Once Daily After Dinner",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเย็น",
+        "dosage": "1",
+        "provider": "ไกรสร อนุตรพงษ์พันธ์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "adn"
+        ]
+      },
+      {
+        "drug": "Sodamint 300 mg TABLET",
+        "code": "51171504000001",
+        "quantity": "120 Tablet",
+        "comment": "Take 2 Tablet 2 Times Daily After Breakfast and Dinner",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "2",
+        "provider": "ธัญลักษณ์ ปัตเตย์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Cefspan Cap 100 Mg (ยานอกบัญชี)",
+        "code": "51101599000002",
+        "quantity": "24 Capsule",
+        "comment": "Take 2 Capsule 2 Times Daily After Breakfast and Dinner",
+        "note": "ยาปฏิชีวนะ รับประทานตามแพทย์สั่งจนหมด",
+        "noteEn": "(Take Until Finished) Antibiotic",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "2",
+        "provider": "ธัญลักษณ์ ปัตเตย์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "One Alpha (0.25 Mcg) Cap #",
+        "code": "51001110303001",
+        "quantity": "13 Capsule",
+        "comment": "Take 1 Capsule Once Daily Morning",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "Once Daily Morning",
+        "frequencyTh": "วันละ 1 ครั้ง เช้า",
+        "dosage": "1",
+        "provider": "ธัญลักษณ์ ปัตเตย์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Zithromax TABLET (250 mg)",
+        "code": "51101572000011",
+        "quantity": "2 Tablet",
+        "comment": "Take 2 Tablet Once Daily Before Dinner",
+        "note": "(ก่อนอาหาร 1 ชั่วโมง ทานติดต่อกันทุกวันจนยาหมด) ยาฆ่าเชื้อ",
+        "noteEn": "(Take 1 Hour Before Meal Take Until Finished) Antibiotic",
+        "route": "Orally",
+        "frequency": "Once Daily Before Dinner",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนอาหารเย็น",
+        "dosage": "2",
+        "provider": "ธัญลักษณ์ ปัตเตย์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "x 5 days",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "bdn"
+        ]
+      },
+      {
+        "drug": "Ropect (10/100 mg) CAPSULE",
+        "code": "51018050601001",
+        "quantity": "28 Capsule",
+        "comment": "Take 1 Capsule 4 Times Daily After Breakfast Lunch Dinner and Bedtime",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "4 Times Daily After Breakfast Lunch Dinner and Bedtime",
+        "frequencyTh": "วันละ 4 ครั้ง หลังอาหาร เช้า กลางวัน เย็น ก่อนนอน",
+        "dosage": "1",
+        "provider": "ธัญลักษณ์ ปัตเตย์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn",
+          "bed"
+        ]
+      },
+      {
+        "drug": "**Lotion** T.A. 0.1% 30 Ml",
+        "code": "51181731000015",
+        "quantity": "1 Bottle",
+        "comment": "Apply to the Affected Area 2 Times Daily Morning and Evening",
+        "note": "ทาบางๆ บริเวณที่เป็นตามแพทย์สั่ง ใช้ภายนอกเท่านั้น",
+        "noteEn": "Apply a thin layer to the affected area as prescribed; external use only.",
+        "route": "(Topical)",
+        "frequency": "2 Times Daily Morning and Evening",
+        "frequencyTh": "วันละ 2 ครั้ง เช้า เย็น",
+        "dosage": "",
+        "provider": "ธัญลักษณ์ ปัตเตย์, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "NacLong (10 Tab.) Effervescent",
+        "code": "51161701000004",
+        "quantity": "1 Tube",
+        "comment": "Take 1 Tablet 2 Times Daily After Breakfast and Dinner",
+        "note": "(ยา 1 เม็ด ละลายน้ำ ครึ่ง แก้วแล้วดื่ม) ยาละลายเสมหะ",
+        "noteEn": "(1 Tablet Dissolve 1/2 Glass Of water) Mucolytic",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "1",
+        "provider": "ธัญลักษณ์ ปัตเตย์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Prospan Cough SYRUP (100 mL)",
+        "code": "51018050601024",
+        "quantity": "1 Bottle",
+        "comment": "Take 10 MilliLitre 2 Times Daily After Breakfast and Dinner If needed",
+        "note": "ยาแก้ไอ ละลายเสมหะ",
+        "noteEn": "Mucolytic",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner If needed",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น เวลามีอาการ",
+        "dosage": "10",
+        "provider": "ธัญลักษณ์ ปัตเตย์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn",
+          "prn"
+        ]
+      },
+      {
+        "drug": "Bilaxten TABLET (20 mg) @",
+        "code": "51018060124004",
+        "quantity": "40 Tablet",
+        "comment": "Take 2 Tablet 2 Times Daily Before Breakfast and Dinner",
+        "note": "ยาแก้แพ้-ลดน้ำมูก-แก้คัน, (ควรทานก่อนอาหาร 1 ชม. หรือ หลังอาหาร 2 ชม.)",
+        "noteEn": "For Allergy-running Nose-itching, (Take 1 hour before meals or 2 hours after meals)",
+        "route": "Orally",
+        "frequency": "2 Times Daily Before Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง ก่อนอาหาร เช้า เย็น",
+        "dosage": "2",
+        "provider": "สุธีรพร เชาว์วัฒนาพานิช, ผศ. พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "เบิกเพิ่ม 39 เม็ด รวม 56 เม็ด แพทย์ให้ทาน 2 สัปดาห์",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "bbf",
+          "bdn"
+        ]
+      }
+    ],
+    "allMeds": 14,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "stale-cache",
+    "allergies": {
+      "nkda": false,
+      "items": [
+        {
+          "type": "drug",
+          "allergen": "Jardiance TABLET (25 mg) @ (ยานอกบัญชี)",
+          "reaction": "ผื่นแดงคันที่แขนและขาทั้ง 2 ข้าง"
+        },
+        {
+          "type": "drug",
+          "allergen": "EMPAGLIFLOZIN",
+          "reaction": ""
+        },
+        {
+          "type": "drug",
+          "allergen": "ossein-hydroxyapatite complex",
+          "reaction": "ทานพร้อม Caltrate plus แล้วมีผื่นแดง หน้าบวม"
+        },
+        {
+          "type": "drug",
+          "allergen": "Caltrate Plus Tablet,",
+          "reaction": "ทานพร้อม Ossopan แล้วมี ผื่นแดง หน้าบวม"
+        },
+        {
+          "type": "drug",
+          "allergen": "Semaglutide",
+          "reaction": "ผื่นแดง คัน ไม่นูน ตามลำตัว แขน ขา + หน้าบวม ปากบวม"
+        }
+      ],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 11 พฤศจิกายน 2569 เวลา 08:45 น.\tที่แผนก GI & Liver Center กับ อาทิตย์ ภูผาธรรม, นพ. หมายเหตุ f/u 6 month with ALT/AST,Cr**ญาติขอเลื่อนมาวันนี้**//สายไหม + เจาะเลือดของ อ.ไกรสร นัด 12/114/69**\nคนไข้มีนัดหมาย วันที่ 12 พฤศจิกายน 2569 เวลา 08:00 น.\tที่แผนก Heart Center กับ ไกรสร อนุตรพงษ์พันธ์, นพ. หมายเหตุ LIPID set, HbA1C, Cr , ast/alt, HBPM",
+    "cacheSavedAt": 1792127102.6337917,
+    "refreshStatus": "refreshing"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792131085.0156178
+    }
+  ],
+  "createdAt": 1792131084.3266354,
+  "displayContext": {
+    "patientName": "MR. KRAISRI  BUNKAEO",
+    "hn": "48-14-000191",
+    "patientId": "48-14-000191",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "620",
+    "doctor": "",
+    "pharmacistName": "ภัทรานิษฐ์ คำตื้อ, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792131085.0156178
+}

@@ -38,7 +38,7 @@
       try {
         chrome.storage.local.get([SERVER_KEY], r => {
           _serverUrlCache = (r && r[SERVER_KEY])
-            ? String(r[SERVER_KEY]).replace(/\/$/, "")
+            ? String(r[SERVER_KEY]).trim().replace(/\/$/, "")
             : SERVER_DEFAULT;
           resolve(_serverUrlCache);
         });
@@ -47,7 +47,7 @@
   }
 
   async function setServerUrl(url) {
-    _serverUrlCache = String(url || "").replace(/\/$/, "");
+    _serverUrlCache = String(url || "").trim().replace(/\/$/, "");
     return new Promise(resolve => {
       try { chrome.storage.local.set({ [SERVER_KEY]: _serverUrlCache }, resolve); }
       catch (_) { resolve(); }

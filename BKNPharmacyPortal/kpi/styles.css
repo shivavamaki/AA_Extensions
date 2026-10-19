@@ -238,3 +238,7 @@
     .header, .folder-bar, .tabs, .sub-tabs { padding-left: 12px; padding-right: 12px; }
     .card { padding: 16px; }
   }
+
+.service-quality-table th[scope="rowgroup"] { min-width:240px; white-space:normal; vertical-align:top; }
+.service-quality-table th[scope="row"] { min-width:260px; white-space:normal; text-transform:none; letter-spacing:normal; }
+.service-quality-table td { min-width:95px; padding:10px; white-space:nowrap; }

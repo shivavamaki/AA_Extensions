@@ -1,0 +1,118 @@
+{
+  "id": "61db5ef08dd96e98c9922be09b65b060",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "6ad17bf46ab50fa5a0eb7ab6",
+      "visitUid": "6ad17bf5cd14988bc0c70992"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาย จตุพร สังขวรรณ",
+      "hn": "48-26-013017",
+      "an": "I2610160994",
+      "room": "617"
+    },
+    "meds": [
+      {
+        "drug": "Serc 24 mg TABLET",
+        "code": "51161608000002",
+        "quantity": "10 Tablet",
+        "comment": "Take 1 Tablet 2 Times Daily After Breakfast and Dinner",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "1",
+        "provider": "พิมพ์วิมล จันทร์แสง, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Stugeron (25 mg) Tablet //",
+        "code": "51171807000002",
+        "quantity": "10 Tablet",
+        "comment": "Take 1 Tablet 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "แก้มึนเวียนศีรษะ ทานยาแล้วอาจง่วงนอน",
+        "noteEn": "For Dizziness May cause drowsiness",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "1",
+        "provider": "พิมพ์วิมล จันทร์แสง, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      }
+    ],
+    "allMeds": 2,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "stale-cache",
+    "allergies": {
+      "nkda": false,
+      "items": [
+        {
+          "type": "drug",
+          "allergen": "Penicillins Group",
+          "reaction": "แน่นหน้าอก เจ็บคอ กลืนน้ำลายลำบาก (ER)"
+        }
+      ],
+      "hasRecord": true
+    },
+    "appointmentText": "ไม่มีนัดติดตามอาการ แต่ถ้าพบอาการผิดปรกติหรืออาการแย่ลง แนะนำให้กลับมาพบแพทย์เพื่อตรวจเพิ่มเติม",
+    "cacheSavedAt": 1792140345.5390723,
+    "refreshStatus": "refreshing"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792140621.55555
+    }
+  ],
+  "createdAt": 1792140621.0487375,
+  "displayContext": {
+    "patientName": "MR. JATUPORN  SUNGKHAWAN",
+    "hn": "48-26-013017",
+    "patientId": "48-26-013017",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "617",
+    "doctor": "",
+    "diagnosis": "Acute vertigo with severe vomiting (วิงเวียนบ้านหมุนฉับพลัน อาเจียนรุนแรง), Vertigo of central origin, Benign paroxysmal vertigo",
+    "pharmacistName": "พิจาริน แก้วจินดา, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792140621.55555
+}

@@ -1,0 +1,201 @@
+{
+  "id": "161cef32f4830be2dce6d93f2cf00461",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "5b8a574d3238d86bf0c23511",
+      "visitUid": "6ac7213ccae38d5fd654ef91"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาย กอบกิจ วรรธนาคม",
+      "hn": "48-15-005036",
+      "an": "I2610170268",
+      "room": "610"
+    },
+    "meds": [
+      {
+        "drug": "Dehecta Susp Sachet(3 G/20 Ml)",
+        "code": "51001070203001",
+        "quantity": "3 Pack",
+        "comment": "Take 20 MilliLitre 3 Times Daily After Breakfast Lunch and Dinner (Away from other medicine 2 hr)",
+        "note": "ใช้ตามแพทย์สั่ง และแยกจากยารับประทานอื่นอย่างน้อย2ชม.",
+        "noteEn": "Use as prescribed; separate from other oral medicines by at least 2 h.",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner (Away from other medicine 2 hr)",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "20",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Vocinti TABLET (20 mg)",
+        "code": "51171916000005",
+        "quantity": "5 Tablet",
+        "comment": "Take 1 Tablet Once Daily Before Breakfast",
+        "note": "ยาลดกรดในกระเพาะอาหาร\nรับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "ยาลดกรดในกระเพาะอาหาร\nTake as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "Once Daily Before Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนอาหารเช้า",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "ยาลดกรดในกระเพาะอาหาร",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "bbf"
+        ]
+      },
+      {
+        "drug": "Lioresal (10 Mg) Tablet //",
+        "code": "51151901000002",
+        "quantity": "10 Tablet",
+        "comment": "Take 1 Tablet 2 Times Daily After Breakfast and Dinner If needed",
+        "note": "(อาจทำให้ง่วงนอน)",
+        "noteEn": "(It may cause drowsiness)",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner If needed",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น เวลามีอาการ",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "แก้สะอึก",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn",
+          "prn"
+        ]
+      },
+      {
+        "drug": "Keppra Solution (100 Mg/Ml)(300Ml) (ยานอกบัญชี)",
+        "code": "51141518000003",
+        "quantity": "1 Bottle",
+        "comment": "Take 3.5 MilliLitre 2 Times Daily After Breakfast and Dinner",
+        "note": "ตวงด้วยอุปกรณ์ตวงยา รับประทานตามแพทย์สั่ง",
+        "noteEn": "Measure with a dosing device; take as prescribed.",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "3.5",
+        "provider": "พิมพ์วิมล จันทร์แสง, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      }
+    ],
+    "allMeds": 4,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "stale-cache",
+    "allergies": {
+      "nkda": false,
+      "items": [
+        {
+          "type": "drug",
+          "allergen": "Favipiravir",
+          "reaction": "ผื่นคัน"
+        },
+        {
+          "type": "drug",
+          "allergen": "bisoprolol fumarate",
+          "reaction": "ปลุกตื่นยาก ความดันตก"
+        },
+        {
+          "type": "drug",
+          "allergen": "Cefspan (100 mg) Capsule,",
+          "reaction": "ท้องเสีย"
+        },
+        {
+          "type": "drug",
+          "allergen": "cefixime",
+          "reaction": "ท้องเสีย"
+        },
+        {
+          "type": "drug",
+          "allergen": "amoxicillin sodium, amoxicillin trihydrate, clavulanate potassium",
+          "reaction": "ท้องเสีย"
+        },
+        {
+          "type": "drug",
+          "allergen": "ciprofloxacin",
+          "reaction": "ท้องเสีย"
+        },
+        {
+          "type": "drug",
+          "allergen": "ceftriaxone",
+          "reaction": "ท้องเสีย"
+        },
+        {
+          "type": "drug",
+          "allergen": "sitafloxacin hydrate",
+          "reaction": "ท้องเสีย"
+        }
+      ],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 27 ตุลาคม 2569 เวลา 17:00 น.\tที่แผนก Medicine Unit กับ Doctor Medicine หมายเหตุ F/U 27/10/69 ติดตามอาการ *แพทย์สรวิเชษฐ์ *\nคนไข้มีนัดหมาย วันที่ 9 กุมภาพันธ์ 2570 เวลา 10:00 น.\tที่แผนก Surgery Unit กับ สันติพงษ์ ธรรมราช, นพ. หมายเหตุ นัดเปลี่ยน PEG 6 month",
+    "cacheSavedAt": 1792209752.1832867,
+    "refreshStatus": "refreshing"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792216464.5311859
+    }
+  ],
+  "createdAt": 1792216463.0971766,
+  "displayContext": {
+    "patientName": "MR. KOBKIT  VADHANAKOM",
+    "hn": "48-15-005036",
+    "patientId": "48-15-005036",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "610",
+    "doctor": "",
+    "diagnosis": "1.Mild hypoxemia 2.recent AAC 3.mild anemia Hb 13.8 > 12.3, Bacterial pneumonia, not elsewhere classified, Chronic obstructive pulmonary disease with acute exacerbation, unspecified",
+    "pharmacistName": "ชนินาถ ทรงศิริ, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792216464.5311859
+}

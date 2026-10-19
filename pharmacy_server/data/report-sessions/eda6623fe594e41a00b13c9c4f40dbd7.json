@@ -1,0 +1,318 @@
+{
+  "id": "eda6623fe594e41a00b13c9c4f40dbd7",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "66d2f54e7d2f23068a922ce6",
+      "visitUid": "6acced864a69ff12cff347d5"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "ด.ช. ธนนน โพธิราช",
+      "hn": "48-24-009700",
+      "an": "I2610180200",
+      "room": "406"
+    },
+    "meds": [
+      {
+        "drug": "Montelukast 4 mg GRANULES",
+        "code": "51161569150000",
+        "quantity": "7 Pack",
+        "comment": "Take 1 Pack Once Daily Before Bedtime",
+        "note": "",
+        "noteEn": "",
+        "route": "Orally",
+        "frequency": "Once Daily Before Bedtime",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน",
+        "dosage": "1",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      },
+      {
+        "drug": "Cefdinir 125 mg/5 mL SUSP 30 mL",
+        "code": "51101577000003",
+        "quantity": "1 Bottle",
+        "comment": "Take 3.5 MilliLitre 2 Times Daily After Breakfast and Dinner",
+        "note": "ยาฆ่าเชื้อ ไม่กินพร้อมธาตุเหล็ก-นม-แคลเซียม-ยาเคลือบกระเพาะ,รับประทานติดต่อกันจนยาหมด",
+        "noteEn": "(Take Till Finished don't take with milk antacid calcium iron compound) Antibiotic",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "3.5",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "bioFLOR 250 Mg Pack",
+        "code": "51171709000003",
+        "quantity": "5 Pack",
+        "comment": "Take 1 Pack 2 Times Daily Before Breakfast and Dinner",
+        "note": "ผสมในน้ำหรือน้ำหวาน,ห้ามผสมน้ำร้อน",
+        "noteEn": "Mix with water or syrup ,Do not mix with hot water",
+        "route": "Orally",
+        "frequency": "2 Times Daily Before Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง ก่อนอาหาร เช้า เย็น",
+        "dosage": "1",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "bbf",
+          "bdn"
+        ]
+      },
+      {
+        "drug": "Ibuprofen Ped 100mg/5mL SUSP 60mL",
+        "code": "51142106000013",
+        "quantity": "1 Bottle",
+        "comment": "Take 5 MilliLitre Every 6 Hours If Needed For High Fever",
+        "note": "(ทานหลังอาหารทันที) แก้ปวด-ลดไข้-ลดอักเสบของข้อและกล้ามเนื้อ",
+        "noteEn": "(Take after meal immediately) For pain-fever-inflammation",
+        "route": "Orally",
+        "frequency": "Every 6 Hours If Needed For High Fever",
+        "frequencyTh": "ทุก 6 ชั่วโมง เวลามีไข้สูง",
+        "dosage": "5",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      },
+      {
+        "drug": "Tempra Forte Syr **ฟ้า**(250 mg/5 mL) (60Ml)",
+        "code": "51142001000019",
+        "quantity": "1 Bottle",
+        "comment": "Take 3.5 MilliLitre Every 4 Hours If Needed For Fever",
+        "note": "(เขย่าขวดก่อนใช้ยา) ยาแก้ปวด-ลดไข้",
+        "noteEn": "(Shake Well Before Use) For Pain Or Fever",
+        "route": "Orally",
+        "frequency": "Every 4 Hours If Needed For Fever",
+        "frequencyTh": "ทุก 4 ชั่วโมง เวลามีไข้",
+        "dosage": "3.5",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      },
+      {
+        "drug": "Pseudoephedrine 30 mg/5 mL SYRUP 60 mL",
+        "code": "51151719000003",
+        "quantity": "1 Bottle",
+        "comment": "Take 3.5 MilliLitre 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "ยาแก้คัดจมูก",
+        "noteEn": "Stuffy nose",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "3.5",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Prospan Cough SYRUP (100 mL)",
+        "code": "51018050601024",
+        "quantity": "1 Bottle",
+        "comment": "Take 3.5 MilliLitre 2 Times Daily After Breakfast and Dinner",
+        "note": "ยาแก้ไอ ละลายเสมหะ",
+        "noteEn": "Mucolytic",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "3.5",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Aerius Oral Solution 60 Ml",
+        "code": "51161633000002",
+        "quantity": "1 Bottle",
+        "comment": "Take 3 MilliLitre Once Daily After Dinner",
+        "note": "แก้แพ้ แก้คัน ลดน้ำมูก",
+        "noteEn": "For allergy runny nose",
+        "route": "Orally",
+        "frequency": "Once Daily After Dinner",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเย็น",
+        "dosage": "3",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "adn"
+        ]
+      },
+      {
+        "drug": "FlixoTIDE-125 Evohaler",
+        "code": "51181722000004",
+        "quantity": "1 Bottle",
+        "comment": "Inhale through the Mouth 1 PUFF_PU 2 Times Daily Morning and Evening",
+        "note": "บ้วนปากด้วยน้ำหลังพ่นยาทุกครั้ง",
+        "noteEn": "Should Gargle With Water after inhale",
+        "route": "(Mouth/Throat)",
+        "frequency": "2 Times Daily Morning and Evening",
+        "frequencyTh": "วันละ 2 ครั้ง เช้า เย็น",
+        "dosage": "1",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "fluiFORT (9 Gm/100 Ml) Syr 120 Ml",
+        "code": "51161805000008",
+        "quantity": "1 Bottle",
+        "comment": "Take 3 MilliLitre 2 Times Daily After Breakfast and Dinner",
+        "note": "(เขย่าขวดก่อนรับประทาน)ยาละลายเสมหะ",
+        "noteEn": "(Shake Well Before Use) Mucolytic",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "3",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "VENtolin Evohaler (200 Dose)",
+        "code": "51161508000005",
+        "quantity": "1 Bottle",
+        "comment": "Inhale through the Mouth 1 PUFF_PU Every 4 Hours When have Symptom",
+        "note": "สูดยาตามเทคนิคของอุปกรณ์และจำนวนครั้งที่แพทย์สั่ง",
+        "noteEn": "Inhale using the device correctly and the prescribed number of puffs.",
+        "route": "(Mouth/Throat)",
+        "frequency": "Every 4 Hours When have Symptom",
+        "frequencyTh": "ทุก 4 ชั่วโมง เวลามีอาการ",
+        "dosage": "1",
+        "provider": "ศศิกานต์ ซื่อศิริสวัสดิ์, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "prn"
+        ]
+      }
+    ],
+    "allMeds": 11,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "live",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 25 ตุลาคม 2569 เวลา 08:50 น.\tที่แผนก Pediatrics well กับ ศศิกานต์ ซื่อศิริสวัสดิ์, พญ."
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792294327.7064347
+    }
+  ],
+  "createdAt": 1792294325.220121,
+  "displayContext": {
+    "patientName": "MASTER THANANON  POTIRACH",
+    "hn": "48-24-009700",
+    "patientId": "48-24-009700",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "406",
+    "doctor": "",
+    "diagnosis": "Acute pharyngitis, unspecified, Volume depletion, Respiratory syncytial virus pneumonia",
+    "pharmacistName": "อัปสร วัฒนาอุดมชัย, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792294327.7064347
+}

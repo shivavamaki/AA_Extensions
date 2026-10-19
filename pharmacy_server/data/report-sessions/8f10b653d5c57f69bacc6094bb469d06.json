@@ -1,0 +1,131 @@
+{
+  "id": "8f10b653d5c57f69bacc6094bb469d06",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "6acca03c17ccd9153fe22ea0",
+      "visitUid": "6acca03cde6ee6870b179ed4"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาง ปุณยนุช วรพันธ์",
+      "hn": "48-26-012844",
+      "an": "I2610150289",
+      "room": "506"
+    },
+    "meds": [
+      {
+        "drug": "Tylenol 8 Hour (650 Mg) Caplet",
+        "code": "51142001000001",
+        "quantity": "10 Caplet",
+        "comment": "Take 1 Capsule Every 8 Hours When have Symptom",
+        "note": "ยาแก้ปวด-ลดไข้",
+        "noteEn": "For pain or fever",
+        "route": "Orally",
+        "frequency": "Every 8 Hours When have Symptom",
+        "frequencyTh": "ทุก 8 ชั่วโมง เวลามีอาการ",
+        "dosage": "1",
+        "provider": "อภิชาติ พิริยการนนท์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "prn"
+        ]
+      },
+      {
+        "drug": "Arcoxia (90 mg) Tablet",
+        "code": "51142153000003",
+        "quantity": "5 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "แก้ปวด ลดอักเสบของข้อและกล้ามเนื้อ (ทานหลังอาหารทันที)",
+        "noteEn": "For pain (Anti-inflammatory-take after meal immediately)",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "อภิชาติ พิริยการนนท์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Meiact Tablet (200 mg)",
+        "code": "51101583000003",
+        "quantity": "10 Tablet",
+        "comment": "Take 1 Tablet 2 Times Daily After Breakfast and Dinner",
+        "note": "ยาฆ่าเชื้อ (ทานติดต่อกันจนยาหมด)",
+        "noteEn": "Antibiotic (Take until finished)",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "1",
+        "provider": "อภิชาติ พิริยการนนท์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      }
+    ],
+    "allMeds": 3,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "live",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 22 ตุลาคม 2569 เวลา 10:00 น.\tที่แผนก Surgery Unit กับ อภิชาติ พิริยการนนท์, นพ. หมายเหตุ ติดตามอาการดูแผลและฟังผลชิ้นเนื้อ\nคนไข้มีนัดหมาย วันที่ 17 มกราคม 2570 เวลา 10:00 น.\tที่แผนก Heart Center กับ ยุทธพงษ์ เต็มธนะกิจไพศาล, นพ. หมายเหตุ F/U Echo 3 เดือน"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792040468.935716
+    }
+  ],
+  "createdAt": 1792040467.1539404,
+  "displayContext": {
+    "patientName": "MRS. PUNYANUT  WORAPAN",
+    "hn": "48-26-012844",
+    "patientId": "48-26-012844",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "506",
+    "doctor": "",
+    "diagnosis": "Acute appendicitis with localized peritonitis, Acute appendicitis with localized peritonitis, Suspected acute appendicitis, Acute peritonitis",
+    "pharmacistName": "ปัทมพร ศรีกัลป์, ภญ"
+  },
+  "error": null,
+  "updatedAt": 1792040468.935716
+}

@@ -1,0 +1,161 @@
+{
+  "id": "0533acc8af36d93263f3c3f5c3a1c258",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "5b8a57513238d86bf0c2bccb",
+      "visitUid": "6ad0b3623e4f32da1403c3cd"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาย ชนะ จุลละนันทน์",
+      "hn": "48-17-003096",
+      "an": "I2610180279",
+      "room": "817"
+    },
+    "meds": [
+      {
+        "drug": "Molnupiravir 200 mg CAPSULE",
+        "code": "51010050124062",
+        "quantity": "20 Capsule",
+        "comment": "Take 4 Capsule 2 Times Daily After Breakfast and Dinner",
+        "note": "สำหรับวันที่ 18 ต.ค. 69 มื้อเย็น ถึงวันที่ 20 ต.ร. 69 มื้อเย็น\nกลืนทั้งแคปซูล ห้ามเปิด/บด/เคี้ยว รับประทานตามแพทย์สั่ง",
+        "noteEn": "สำหรับวันที่ 18 ต.ค. 69 มื้อเย็น ถึงวันที่ 20 ต.ร. 69 มื้อเย็น\nSwallow capsules whole; do not open, crush, or chew.",
+        "route": "",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "4",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "สำหรับวันที่ 18 ต.ค. 69 มื้อเย็น ถึงวันที่ 20 ต.ร. 69 มื้อเย็น",
+        "comments": "total 5 วัน",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Ropect (10/100 mg) CAPSULE",
+        "code": "51018050601001",
+        "quantity": "10 Capsule",
+        "comment": "Take 1 Capsule 3 Times Daily After Breakfast Lunch and Dinner If needed",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner If needed",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น เวลามีอาการ",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn",
+          "prn"
+        ]
+      },
+      {
+        "drug": "Difflam Forte Throat Spray (15 Ml)",
+        "code": "51142114000003",
+        "quantity": "1 Bottle",
+        "comment": "Spray into the Mouth 1 SPRAY(S) 3 Times Daily Morning Noon Evening If needed",
+        "note": "พ่นคอตามคำแนะนำ หลีกเลี่ยงการใช้เกินขนาด",
+        "noteEn": "Spray into the throat as directed; do not exceed the recommended dose.",
+        "route": "(Mouth/Throat)",
+        "frequency": "3 Times Daily Morning Noon Evening If needed",
+        "frequencyTh": "วันละ 3 ครั้ง เช้า กลางวัน เย็น เวลามีอาการ",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn",
+          "prn"
+        ]
+      },
+      {
+        "drug": "Seretide-50/250 mcg ACCUHALER",
+        "code": "51018030111011",
+        "quantity": "1 Bottle",
+        "comment": "Inhale through the Mouth 1 PUFF_PU 2 Times Daily Morning and Evening",
+        "note": "บ้วนปากด้วยน้ำหลังสูดยาทุกครั้ง",
+        "noteEn": "Should gargle with water after inhale",
+        "route": "(Mouth/Throat)",
+        "frequency": "2 Times Daily Morning and Evening",
+        "frequencyTh": "วันละ 2 ครั้ง เช้า เย็น",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      }
+    ],
+    "allMeds": 4,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "live",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "ไม่มีนัดติดตามอาการ แต่ถ้าพบอาการผิดปรกติหรืออาการแย่ลง แนะนำให้กลับมาพบแพทย์เพื่อตรวจเพิ่มเติม"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792291041.5674155
+    }
+  ],
+  "createdAt": 1792291038.891733,
+  "displayContext": {
+    "patientName": "MR. CHANA  CHULLANANDANA",
+    "hn": "48-17-003096",
+    "patientId": "48-17-003096",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "817",
+    "doctor": "",
+    "diagnosis": "Acute bronchitis, COVID-19, virus identified, Bronchial hyperresponsiveness, Volume depletion",
+    "pharmacistName": "อัปสร วัฒนาอุดมชัย, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792291041.5674155
+}

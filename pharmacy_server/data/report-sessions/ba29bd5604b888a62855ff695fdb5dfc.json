@@ -1,0 +1,133 @@
+{
+  "id": "ba29bd5604b888a62855ff695fdb5dfc",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "6aa01c77dcce3276ed494fd4",
+      "visitUid": "6acd9338c57f89a3308476a7"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "น.ส. จินดารัช บุญชัยยุทธศักดิ์",
+      "hn": "48-26-011191",
+      "an": "I2610160247",
+      "room": "519"
+    },
+    "meds": [
+      {
+        "drug": "Tylenol 8 Hour (650 Mg) Caplet",
+        "code": "51142001000001",
+        "quantity": "10 Caplet",
+        "comment": "Take 1 Capsule Every 8 Hours When have Symptom",
+        "note": "ยาแก้ปวด-ลดไข้",
+        "noteEn": "For pain or fever",
+        "route": "Orally",
+        "frequency": "Every 8 Hours When have Symptom",
+        "frequencyTh": "ทุก 8 ชั่วโมง เวลามีอาการ",
+        "dosage": "1",
+        "provider": "อภิชาติ พิริยการนนท์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "prn"
+        ]
+      },
+      {
+        "drug": "Meiact Tablet (200 mg)",
+        "code": "51101583000003",
+        "quantity": "6 Tablet",
+        "comment": "Take 1 Tablet 2 Times Daily After Breakfast and Dinner",
+        "note": "ยาฆ่าเชื้อ (ทานติดต่อกันจนยาหมด)",
+        "noteEn": "Antibiotic (Take until finished)",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "1",
+        "provider": "อภิชาติ พิริยการนนท์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Arcoxia (90 mg) Tablet",
+        "code": "51142153000003",
+        "quantity": "5 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "แก้ปวด ลดอักเสบของข้อและกล้ามเนื้อ (ทานหลังอาหารทันที)",
+        "noteEn": "For pain (Anti-inflammatory-take after meal immediately)",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "อภิชาติ พิริยการนนท์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      }
+    ],
+    "allMeds": 3,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "stale-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "ไม่มีนัดติดตามอาการ แต่ถ้าพบอาการผิดปรกติหรืออาการแย่ลง แนะนำให้กลับมาพบแพทย์เพื่อตรวจเพิ่มเติม",
+    "cacheSavedAt": 1792120218.3007379,
+    "refreshStatus": "refreshing"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792125309.390204
+    }
+  ],
+  "createdAt": 1792125307.9071074,
+  "displayContext": {
+    "patientName": "MISS JINDARACH  BOONCHAIYUTASAK",
+    "hn": "48-26-011191",
+    "patientId": "48-26-011191",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "519",
+    "doctor": "",
+    "diagnosis": "Calculus of gallbladder with other cholecystitis, Calculus of gallbladder with other cholecystitis",
+    "pharmacistName": "ภัทรานิษฐ์ คำตื้อ, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792125309.390204
+}

@@ -13,9 +13,9 @@
     fixture.allocateClicks = fixture.saves = fixture.optionClicks = fixture.closes = 0;
     document.querySelectorAll("md-dialog,.md-select-menu-container").forEach(el => el.remove());
     location.hash = workbench;
-    host.innerHTML = '<button id="fixture-row">Synthetic order</button><button id="allocatedispense">Allocate toolbar</button><div id="actiondiv"><button id="fixture-allocate" class="md-primary md-button md-incustheme-theme md-ink-ripple" type="button" ng-transclude="" ng-disabled="vm.allocatedisabled" aria-label="Allocate" ng-click="vm.saveData()"><md-icon md-font-icon="fa fa-save" class="ng-scope md-incustheme-theme md-font material-icons fa fa-save" aria-hidden="true"></md-icon><span translate="" class="ng-scope">Allocate</span><div class="md-ripple-container"></div></button></div>';
+    host.innerHTML = '<button id="fixture-row">Synthetic order<md-icon aria-label="Billing Completed" class="icon-allocate-bill"></md-icon></button><button id="allocatedispense">Allocate toolbar</button><div id="actiondiv"><button id="fixture-allocate" class="md-primary md-button md-incustheme-theme md-ink-ripple" type="button" ng-transclude="" ng-disabled="vm.allocatedisabled" aria-label="Allocate" ng-click="vm.saveData()"><md-icon md-font-icon="fa fa-save" class="ng-scope md-incustheme-theme md-font material-icons fa fa-save" aria-hidden="true"></md-icon><span translate="" class="ng-scope">Allocate</span><div class="md-ripple-container"></div></button></div>';
     host.insertAdjacentHTML("beforeend", '<button id="searchdispense">Search</button><table><tbody><tr id="slectDispense1">' +
-      Array.from({length:10}, (_,index) => '<td>' + (index === 7 ? 'Ordered' : index === 8 ? 'DAILY ORDER' : index === 9 ? 'I-SYNTHETIC' : 'Fixture') + '</td>').join('') + '</tr></tbody></table>');
+      Array.from({length:10}, (_,index) => '<td>' + (index === 7 ? 'Ordered' : index === 8 ? 'DAILY ORDER' : index === 9 ? 'I-SYNTHETIC' : 'Fixture') + (index === 0 ? '<md-icon aria-label="Billing Completed" class="icon-allocate-bill"></md-icon>' : '') + '</td>').join('') + '</tr></tbody></table>');
     fixture.searches = 0;
     host.querySelector("#searchdispense").onclick = () => {
       fixture.searches++;
@@ -34,7 +34,9 @@
     };
     host.querySelector("#fixture-allocate").onclick = () => {
       fixture.allocateClicks++;
-      if (!fixture.scenario.noDialog) setTimeout(fixture.openDialog, 40);
+      if (fixture.scenario.needsConfirm && fixture.saves) {
+        if (!fixture.scenario.confirmNoReturn) location.hash = workbench;
+      } else if (!fixture.scenario.noDialog) setTimeout(fixture.openDialog, 40);
     };
     Object.assign(shared.state.settings, { automationMode: "semi", waitManualOverride: false });
     shared.state.stopRequested = false;
@@ -100,7 +102,7 @@
       fixture.saves++;
       dialog.remove();
       menu.remove();
-      if (!fixture.scenario.noReturn) setTimeout(() => { location.hash = workbench; }, fixture.scenario.delay || 100);
+      if (!fixture.scenario.noReturn && !fixture.scenario.needsConfirm) setTimeout(() => { location.hash = workbench; }, fixture.scenario.delay || 100);
     };
     return dialog;
   };

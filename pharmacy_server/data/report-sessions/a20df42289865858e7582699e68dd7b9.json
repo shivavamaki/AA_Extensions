@@ -1,0 +1,183 @@
+{
+  "id": "a20df42289865858e7582699e68dd7b9",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "5b8a574e3238d86bf0c24845",
+      "visitUid": "6ad0505341f43aef0031955f"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาย วีรพงษ์ พงษ์ทองคำ",
+      "hn": "48-15-009755",
+      "an": "I2610180388",
+      "room": "ICU07"
+    },
+    "meds": [
+      {
+        "drug": "Ferlo-B-Cal TABLET",
+        "code": "51002030105005",
+        "quantity": "24 Tablet",
+        "comment": "Take 1 Tablet 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "ทานยานี้อุจจาระอาจเป็นสีดำ, ไม่ทานพร้อมนม ยาลดกรด แคลเซียม",
+        "noteEn": "Black Stool May Occur, Do Not Take With Milk Antacid Calcium",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Controloc TABLET (40 mg)#",
+        "code": "51171915000002",
+        "quantity": "16 Tablet",
+        "comment": "Take 1 Tablet 2 Times Daily Before Breakfast and Dinner",
+        "note": "ยายับยั้งการหลั่งกรด (ห้ามหักแบ่งหรือบดเคี้ยวเม็ดยา) (ควรทานก่อนอาหาร 1 ชม. หรือ หลังอาหาร 2 ชม.)",
+        "noteEn": "Inhibit Acid Secretion (Do Not Chew or Crush) (Take 1 hour before meals or 2 hours after meals)",
+        "route": "Orally",
+        "frequency": "2 Times Daily Before Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง ก่อนอาหาร เช้า เย็น",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "bbf",
+          "bdn"
+        ]
+      },
+      {
+        "drug": "Daflon TABLET 1000 mg",
+        "code": "51003050301009",
+        "quantity": "16 Tablet",
+        "comment": "Take 1 Tablet 2 Times Daily After Breakfast and Dinner",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "2 Times Daily After Breakfast and Dinner",
+        "frequencyTh": "วันละ 2 ครั้ง หลังอาหาร เช้า เย็น",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Doproct Rectal Supp.",
+        "code": "51003050101002",
+        "quantity": "10 Tablet",
+        "comment": "Insert 1 Tablet Once Daily Before Bedtime",
+        "note": "( แกะยาออกจากฟลอยด์ก่อนเหน็บ) ควรเก็บยาในตู้เย็น",
+        "noteEn": "( Keep In Refrigerator) Antihaemorrhoid",
+        "route": "Into Rectal",
+        "frequency": "Once Daily Before Bedtime",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนนอน",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "bed"
+        ]
+      },
+      {
+        "drug": "MuCOSTA (100 Mg) Tablet",
+        "code": "51171925000001",
+        "quantity": "24 Tablet",
+        "comment": "Take 1 Tablet 3 Times Daily Before Breakfast Lunch and Dinner",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "3 Times Daily Before Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง ก่อนอาหาร เช้า กลางวัน เย็น",
+        "dosage": "1",
+        "provider": "ศุภวดี วงศ์นิจศีล, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "bbf",
+          "blu",
+          "bdn"
+        ]
+      }
+    ],
+    "allMeds": 5,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "live",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 26 ตุลาคม 2569 เวลา 10:40 น.\tที่แผนก Medicine Unit กับ ศุภวดี วงศ์นิจศีล, พญ. หมายเหตุ Case Bleeding DU with Bleeding Hemorrhoid S/P EGD 16/10/69 มีเจาะ CBC ก่อนพบแพทย์\nคนไข้มีนัดหมาย วันที่ 28 มีนาคม 2570 เวลา 08:15 น.\tที่แผนก Emergency Service OPD กับ Nurse Emergency หมายเหตุ dT*3"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792301317.4479284
+    }
+  ],
+  "createdAt": 1792301314.9112914,
+  "displayContext": {
+    "patientName": "MR. VEERAPHONG  PHONGTHONGKHAM",
+    "hn": "48-15-009755",
+    "patientId": "48-15-009755",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "ICU07",
+    "doctor": "",
+    "diagnosis": "Gastrointestinal haemorrhage, unspecified, Gastrointestinal haemorrhage, unspecified, แผลในกระเพาะอาหารและลำไส้เล็กส่วนต้น ริดสีดวงทวาร",
+    "pharmacistName": "ชนินาถ ทรงศิริ, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792301317.4479284
+}

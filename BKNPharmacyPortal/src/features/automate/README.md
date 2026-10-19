@@ -93,3 +93,13 @@ Test: node BKNPharmacyPortal/src/features/automate/tests/browser-panel-toggles.c
 ## Sidebar panel and reasons (3.62.4)
 
 Auto override offers Doctor is Aware, For extra stock, and Medically needed (default). Existing saved custom reasons remain available. The automation panel mounts after the last item in tri-menu > md-content when the sidebar is at least 180px wide; otherwise it floats. Panel state and controls survive sidebar replacement, including during allocation. Browser checks cover all choices, docking, replacement, fallback, toggle behavior, and allocation regression flows.
+
+## Post-override Allocate confirmation (2026-10-19)
+
+Allocate now permits one final confirmation after an enabled Save is observed in an override dialog and that dialog is removed. It first waits the full route-return budget (normally 20 seconds), then rechecks the allocation route, absence of dialogs, Stop state, and enabled final Allocate button through the existing readiness helper. A closed/cancelled dialog, no-dialog timeout, or a previous post-override confirmation does not authorize another click. Delayed automatic returns remain single submissions. This is a bounded UI recovery, not independent backend proof that a prior submission failed; live workstation verification remains required.
+
+Regression coverage includes a saved override requiring final Allocate and an unconfirmed final Allocate that must not repeat. Existing delayed-return, manual override, allergy, and Stop checks remain enabled.
+
+## Billing completed row condition (2026-10-19)
+
+Conditions > Billing completed is enabled by default and saved per tab. Allocate and Dispense, in Auto refresh and Selected orders modes, require an md-icon with aria-label="Billing Completed" and class icon-allocate-bill inside the candidate row. aria-hidden="true" is normal for this decorative icon and does not disqualify it. Missing icons skip the row; skipped rows do not increment Done/OK/Fail. Auto refresh keeps searching if no eligible rows exist. Turn the condition off to restore unrestricted billing eligibility. Controls are locked during runs. When this condition is enabled, snapshot matching requires exact text rather than falling back to a potentially different row index.

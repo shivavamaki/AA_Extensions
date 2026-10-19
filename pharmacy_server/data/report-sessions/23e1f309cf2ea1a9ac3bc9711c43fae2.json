@@ -1,0 +1,133 @@
+{
+  "id": "23e1f309cf2ea1a9ac3bc9711c43fae2",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "5ca8778fcc6035a21bc44ae8",
+      "visitUid": "6ad0cc210b36afcab49234c6"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "นาย เดชณรงค์ พิทักษ์",
+      "hn": "48-19-003885",
+      "an": "I2610180741",
+      "room": "517"
+    },
+    "meds": [
+      {
+        "drug": "Perskindol Cool Spray (250 Ml)",
+        "code": "51013020103019",
+        "quantity": "2 Bottle",
+        "comment": "Spray to the Painful Area 1 SPRAY(S) 2 Times Daily Morning and Evening",
+        "note": "ใช้เฉพาะบริเวณที่กำหนดตามฉลากหรือคำแนะนำ หลีกเลี่ยงตา",
+        "noteEn": "Use on the directed area as labeled; avoid contact with eyes.",
+        "route": "(Topical)",
+        "frequency": "2 Times Daily Morning and Evening",
+        "frequencyTh": "วันละ 2 ครั้ง เช้า เย็น",
+        "dosage": "1",
+        "provider": "เพิ่มศักดิ์ พหลภาคย์, รศ. นพ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Locoa Transdermal Patch (40 mg)",
+        "code": "51142104000033",
+        "quantity": "2 Patch",
+        "comment": "Patch on the skin 1 Patch Once Daily Morning",
+        "note": "แปะบนผิวสะอาดและแห้งตามแพทย์สั่ง เปลี่ยนตำแหน่งแปะ",
+        "noteEn": "Apply to clean, dry skin as prescribed; rotate application sites.",
+        "route": "(Topical)",
+        "frequency": "Once Daily Morning",
+        "frequencyTh": "วันละ 1 ครั้ง เช้า",
+        "dosage": "1",
+        "provider": "เพิ่มศักดิ์ พหลภาคย์, รศ. นพ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      },
+      {
+        "drug": "Manidipine 20 mg TABLET",
+        "code": "51003080301003",
+        "quantity": "14 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Breakfast",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "Once Daily After Breakfast",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเช้า",
+        "dosage": "1",
+        "provider": "ไกรสร อนุตรพงษ์พันธ์, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      }
+    ],
+    "allMeds": 3,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "stale-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 3 พฤศจิกายน 2569 เวลา 10:20 น.\tที่แผนก Heart Center กับ ไกรสร อนุตรพงษ์พันธ์, นพ. หมายเหตุ ติดตามความดัน\nคนไข้มีนัดหมาย วันที่ 12 พฤศจิกายน 2569 เวลา 17:20 น.\tที่แผนก Orthopedic Surgery กับ เพิ่มศักดิ์ พหลภาคย์, รศ. นพ. หมายเหตุ ติดตามอาการปวดคอ",
+    "cacheSavedAt": 1792307547.7128644,
+    "refreshStatus": "refreshing"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792309591.2557676
+    }
+  ],
+  "createdAt": 1792309589.7574975,
+  "displayContext": {
+    "patientName": "MR. PHOLLAPHAT  SABPRASONG",
+    "hn": "48-16-012911",
+    "patientId": "48-16-012911",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "821",
+    "doctor": "",
+    "diagnosis": "Obstructive jaundice, Dyspepsia, Abnormal weight loss, Acute haemorrhagic gastritis, Helicobacter pylori [H.pylori] as the cause of diseases classified to other chapters, กระเพาะอาหารอักเสบจากการติดเชื้อแบคทีเรีย H.pylori",
+    "pharmacistName": "อัปสร วัฒนาอุดมชัย, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792309591.2557676
+}

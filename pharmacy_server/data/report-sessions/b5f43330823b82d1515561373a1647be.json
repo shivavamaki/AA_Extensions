@@ -1,0 +1,204 @@
+{
+  "id": "b5f43330823b82d1515561373a1647be",
+  "owner": "public",
+  "request": {
+    "schemaVersion": 1,
+    "reportType": "home-med-ipd",
+    "identity": {
+      "patientUid": "66b2b190a45ea5056c8c4175",
+      "visitUid": "6acd9f3d32c1e27b1d15f454"
+    },
+    "presentation": {
+      "language": "th",
+      "templateVersion": "hm-a4-v1"
+    }
+  },
+  "revision": 2,
+  "status": "ready",
+  "source": {
+    "patient": {
+      "patientName": "น.ส. สุภาดา ดวอร์สกี้",
+      "hn": "48-24-008638",
+      "an": "I2610160884",
+      "room": "618"
+    },
+    "meds": [
+      {
+        "drug": "Zithromax TABLET (250 mg)",
+        "code": "51101572000011",
+        "quantity": "10 Tablet",
+        "comment": "Take 2 Tablet Once Daily Before Dinner",
+        "note": "(ก่อนอาหาร 1 ชั่วโมง ทานติดต่อกันทุกวันจนยาหมด) ยาฆ่าเชื้อ",
+        "noteEn": "(Take 1 Hour Before Meal Take Until Finished) Antibiotic",
+        "route": "Orally",
+        "frequency": "Once Daily Before Dinner",
+        "frequencyTh": "วันละ 1 ครั้ง ก่อนอาหารเย็น",
+        "dosage": "2",
+        "provider": "พิมพ์วิมล จันทร์แสง, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "bdn"
+        ]
+      },
+      {
+        "drug": "Ropect (10/100 mg) CAPSULE",
+        "code": "51018050601001",
+        "quantity": "10 Capsule",
+        "comment": "Take 1 Capsule 3 Times Daily After Breakfast Lunch and Dinner If needed",
+        "note": "รับประทานตามแพทย์สั่ง กลืนพร้อมน้ำ",
+        "noteEn": "Take as prescribed; swallow with water.",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner If needed",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น เวลามีอาการ",
+        "dosage": "1",
+        "provider": "พิมพ์วิมล จันทร์แสง, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "เบิกให้เพิ่ม ยาเดิมหมด",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn",
+          "prn"
+        ]
+      },
+      {
+        "drug": "Xyzal (5 mg) Tablet //",
+        "code": "51161654000001",
+        "quantity": "10 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Dinner",
+        "note": "(ทานยานี้แล้วอาจง่วงนอน) ยาแก้แพ้-แก้คัน-ลดน้ำมูก",
+        "noteEn": "( It May Cause Drowsiness ) Antihistamine-Allergy-Runny Nose",
+        "route": "Orally",
+        "frequency": "Once Daily After Dinner",
+        "frequencyTh": "วันละ 1 ครั้ง หลังอาหารเย็น",
+        "dosage": "1",
+        "provider": "พิมพ์วิมล จันทร์แสง, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "adn"
+        ]
+      },
+      {
+        "drug": "Pseudoephedrine Tablet (60 Mg) ><",
+        "code": "51151743000003",
+        "quantity": "10 Tablet",
+        "comment": "Take 1 Tablet 3 Times Daily After Breakfast Lunch and Dinner",
+        "note": "แก้คัดจมูก หูอื้อ หรืออาการตามแพทย์สั่ง อาจทำให้ใจสั่น",
+        "noteEn": "Stuffy nose Or As Doctor Directed May cause palpitation",
+        "route": "Orally",
+        "frequency": "3 Times Daily After Breakfast Lunch and Dinner",
+        "frequencyTh": "วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น",
+        "dosage": "1",
+        "provider": "พิมพ์วิมล จันทร์แสง, พญ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "เบิกให้เพิ่ม ยาเดิมหมด",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf",
+          "alu",
+          "adn"
+        ]
+      },
+      {
+        "drug": "Pulmicort-*** 1Mg /2 mL *** Respule",
+        "code": "51161703000011",
+        "quantity": "20 Tube",
+        "comment": "Inhale with Nebulizer 1 Tube Every 12 Hours",
+        "note": "บ้วนปากด้วยน้ำหลังพ่นยาทุกครั้ง",
+        "noteEn": "Should Gargle With Water after inhale",
+        "route": "Inhalation",
+        "frequency": "Every 12 Hours",
+        "frequencyTh": "ทุก 12 ชั่วโมง",
+        "dosage": "1",
+        "provider": "พิมพ์วิมล จันทร์แสง, พญ.",
+        "oral": false,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "",
+        "comments": "",
+        "broughtFromOutside": true,
+        "mealSlots": []
+      },
+      {
+        "drug": "Levothyroxine 100 mcg TABLET",
+        "code": "51181601000005",
+        "quantity": "39 Tablet",
+        "comment": "Take 1 Tablet Once Daily After Wake up in the Morning",
+        "note": "ทาน 06.00 น. เฉพาะ วันจันทร์-ศุกร์ ก่อนอาหาร มากกว่า 1 ชั่วโมง\nกินตอนท้องว่าง ก่อนอาหารเช้า 30–60 นาที เว้นธาตุเหล็ก/แคลเซียมอย่างน้อย 4 ชม.",
+        "noteEn": "ทาน 06.00 น. เฉพาะ วันจันทร์-ศุกร์ ก่อนอาหาร มากกว่า 1 ชั่วโมง\nTake fasting 30–60 min before breakfast; separate iron/calcium by at least 4 h.",
+        "route": "Orally",
+        "frequency": "Once Daily After Wake up in the Morning",
+        "frequencyTh": "วันละ 1 ครั้ง หลังตื่นนอนตอนเช้าทันที",
+        "dosage": "1",
+        "provider": "จิระศักดิ์ ปิยะพรมดี, นพ.",
+        "oral": true,
+        "priority": "Routine",
+        "isStat": false,
+        "store": "Inpatient Pharmacy (Floor G)",
+        "adminInstruction": "ทาน 06.00 น. เฉพาะ วันจันทร์-ศุกร์ ก่อนอาหาร มากกว่า 1 ชั่วโมง",
+        "comments": "at 06.00 เฉพาะ วันจันทร์-ศุกร์ ก่อนอาหาร มากกว่า 1 ชั่วโมง",
+        "broughtFromOutside": false,
+        "mealSlots": [
+          "abf"
+        ]
+      }
+    ],
+    "allMeds": 6,
+    "ok": true,
+    "source": "arcus-api",
+    "cacheStatus": "stale-cache",
+    "allergies": {
+      "nkda": true,
+      "items": [],
+      "hasRecord": true
+    },
+    "appointmentText": "คนไข้มีนัดหมาย วันที่ 24 พฤศจิกายน 2569 เวลา 17:20 น.\tที่แผนก Medicine Unit กับ จิระศักดิ์ ปิยะพรมดี, นพ. หมายเหตุ นัดติดตามอาการเรื่องไทรอยด์และเจาะเลือดก่อนพบแพทย์ FreeT4,THS",
+    "cacheSavedAt": 1792135375.0024545,
+    "refreshStatus": "refreshing"
+  },
+  "edits": {},
+  "rendered": null,
+  "history": [
+    {
+      "revision": 2,
+      "action": "build",
+      "at": 1792135914.2900279
+    }
+  ],
+  "createdAt": 1792135913.4325945,
+  "displayContext": {
+    "patientName": "MISS SUPADA  DWORSKI",
+    "hn": "48-24-008638",
+    "patientId": "48-24-008638",
+    "an": "",
+    "patientVisitId": "",
+    "bed": "618",
+    "doctor": "",
+    "diagnosis": "Pneumonia, unspecified, Human metapneumovirus pneumonia",
+    "pharmacistName": "ภัทรานิษฐ์ คำตื้อ, ภญ."
+  },
+  "error": null,
+  "updatedAt": 1792135914.2900279
+}
