@@ -443,6 +443,17 @@ function _buildMedicinePhotoSlot(med, candidates) {
   return `<div class="med-photo-slot no-image" aria-label="Medicine picture placeholder">${_renderNoImageSlot(icon)}</div>`;
 }
 
+function _setMedicineImage(img, url) {
+  if (!window.HMEmbed) { img.src = url; return; }
+  // Embedded in HTTPS Arcus: use image bytes from the background worker,
+  // never a direct HTTP subresource request from the framed document.
+  window.HMEmbed.image(url).then(dataUrl => {
+    if (!img.isConnected) return;
+    if (dataUrl) img.src = dataUrl;
+    else img.dispatchEvent(new Event('error'));
+  }).catch(() => { if (img.isConnected) img.dispatchEvent(new Event('error')); });
+}
+
 function _bindMedicineImageFallbacks(root) {
   if (!root) return;
   root.querySelectorAll("img.med-photo[data-img-candidates]").forEach((img) => {
@@ -455,7 +466,7 @@ function _bindMedicineImageFallbacks(root) {
       const nextIndex = Number(img.dataset.imgIndex || "0") + 1;
       if (nextIndex < candidates.length) {
         img.dataset.imgIndex = String(nextIndex);
-        img.src = candidates[nextIndex];
+        _setMedicineImage(img, candidates[nextIndex]);
         return;
       }
       const slot = img.closest(".med-photo-slot");
@@ -465,7 +476,7 @@ function _bindMedicineImageFallbacks(root) {
       slot.classList.add("no-image");
       slot.innerHTML = _renderNoImageSlot(icon);
     });
-    img.src = candidates[0];
+    _setMedicineImage(img, candidates[0]);
   });
 }
 
@@ -589,8 +600,30 @@ function _ownMedBadge(med) {
     data-no-translate translate="no" title="${escapeHtml(why)}">${escapeHtml(label)}</button>`;
 }
 
+function _newReportMedicationRows(reportMeds, savedMeds) {
+  const remaining = new Set(reportMeds.map((_, i) => i));
+  const sameDrug = (a, b) => norm(a.code || "") === norm(b.code || "") &&
+    norm(a.drug || "").toLowerCase() === norm(b.drug || "").toLowerCase();
+  // Reserve exact keyed matches before attempting legacy matches.
+  savedMeds.filter(m => m.sourceRowKey).forEach(saved => {
+    const i = [...remaining].find(i => reportMeds[i].sourceRowKey === saved.sourceRowKey);
+    if (i !== undefined) remaining.delete(i);
+  });
+  savedMeds.filter(m => !m.sourceRowKey).forEach(saved => {
+    const candidates = [...remaining].filter(i => sameDrug(saved, reportMeds[i]));
+    const exact = candidates.find(i => norm(_instructionText(reportMeds[i])) === norm(saved.instruction || ""));
+    const i = exact === undefined ? candidates[0] : exact;
+    if (i !== undefined) {
+      saved.sourceRowKey = norm(reportMeds[i].sourceRowKey || "");
+      remaining.delete(i);
+    }
+  });
+  return reportMeds.filter((_, i) => remaining.has(i));
+}
+
 function _medFromReport(m) {
   return {
+    sourceRowKey: norm(m.sourceRowKey || ""),
     drug:        norm(m.drug || ""),
     instruction: _instructionText(m),
     note:        normMultiline(m.note || ""),     // note (admin-instr + Patient Instruction) — Thai (default)
@@ -798,7 +831,7 @@ function renderReviewMeds() {
     const imgUrl = (_medImagesBase && m.code)
       ? `${_medImagesBase}/med-image/${encodeURIComponent(norm(m.code))}` : "";
     const photo = imgUrl
-      ? `<img class="rev-photo" src="${escapeHtml(imgUrl)}" alt="" loading="lazy">`
+      ? `<img class="rev-photo" ${window.HMEmbed ? "data-image-url" : "src"}="${escapeHtml(imgUrl)}" alt="" loading="lazy">`
       : `<span class="rev-photo-ph">${_medicineIcon(m)}</span>`;
     return `<div class="rev-med" data-index="${i}" data-drugkey="${escapeHtml(k)}" data-medidx="${i}"
                  style="--hc-bar:${c.bar};--hc-dot:${c.dot};--hc-soft:${c.soft};--hc-edge:${c.edge};">
@@ -863,6 +896,7 @@ function _bindReviewMeds(host) {
       const card = img.closest(".rev-med");
       if (card) card.classList.add("no-photo");
     }, { once: true });
+    if (img.dataset.imageUrl) _setMedicineImage(img, img.dataset.imageUrl);
   });
   host.querySelectorAll(".rev-med [contenteditable][data-field]").forEach((el) => {
     el.addEventListener("blur", () => {
@@ -1675,6 +1709,7 @@ function bindPharmMic() {
 
 /* ─────────────────────────── Fetch + orchestrate ──────────────────────── */
 function _setStatus(text) {
+  if (window.HMEmbed) window.HMEmbed.status(text);
   const el = document.getElementById("fetchStatus");
   if (el) el.textContent = text;
 }
@@ -1777,6 +1812,7 @@ async function fetchAndRender() {
         : (_freshCont[code] || "");
       return {
       drug: norm(m.drug || ""), instruction: norm(m.instruction || ""),
+      sourceRowKey: norm(m.sourceRowKey || ""),
       instructionEdited: !!m.instructionEdited,
       note: normMultiline(m.note || ""), noteEn: normMultiline(m.noteEn || ""),
       quantity: norm(m.quantity || ""),
@@ -1796,9 +1832,10 @@ async function fetchAndRender() {
       };
     });
     // Detect new discharge meds added after the cache was saved and inject them.
-    const savedCodes = new Set(_meds.map((m) => m.code).filter(Boolean));
-    // Hosted edits belong to this exact source snapshot; removed rows must stay removed.
-    const newItems = window.HMHosted ? [] : reportMeds.filter((m) => m.code && !savedCodes.has(norm(m.code)));
+    // Match each saved row to at most one source row. Older caches have no
+    // source key; match their instruction first, then consume a single legacy
+    // row for pharmacist-edited instructions. Other regimens still get added.
+    const newItems = window.HMHosted ? [] : _newReportMedicationRows(reportMeds, _meds);
     if (newItems.length) {
       _meds = _meds.concat(newItems.map(_medFromReport));
       _setStatus(`✅ ${_meds.length} รายการ (แก้ไขไว้ + ${newItems.length} รายการใหม่จาก ArcusAir)`);
@@ -2594,6 +2631,8 @@ function bindToolbarCollapse() {
  *   3. Visit summary (emr/summary/getemrsummaryvisit)
  * `data` = { patient, allergies, diagnosis, vitals, visits, doctorNotes }. */
 function renderVisitSummary(data) {
+  if (window.HMEmbed) window.HMEmbed.summary(data);
+
   const statusTarget = document.getElementById("reviewStatus");   // patient/vitals/allergy/notes + current-visit summary
   if (!statusTarget) return;
   const d = data || {};
@@ -2834,7 +2873,7 @@ document.addEventListener("DOMContentLoaded", () => {
   bindLangControl();
   _bindReconPanel();
 
-  (window.HMHosted || HMReportBoundary.extensionTransport(chrome)).subscribe(
+  (window.HMEmbed || window.HMHosted || HMReportBoundary.extensionTransport(chrome)).subscribe(
     _MSG_TYPE, _PAYLOAD_KEY, _applyContextAndRender, () => {
       const tbody = document.querySelector("#medTable tbody");
       if (tbody) _appendNoData(tbody, _IS_OPD_SHEET

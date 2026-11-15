@@ -194,7 +194,7 @@ class ReportSessions:
         if not isinstance(edits.get('pharmNote', ''), str) or len(edits.get('pharmNote', '')) > 10000:
             raise SessionError(400, 'Invalid pharmacist note')
         medicines = edits.get('medicines')
-        fields = {'drug','code','instruction','quantity','note','noteEn','continuity','provider','frequencyTh','source','store','dispenseGroup','continueStartDate','continueEndDate','continueNote','adminInstruction','comments'}
+        fields = {'sourceRowKey','drug','code','instruction','quantity','note','noteEn','continuity','provider','frequencyTh','source','store','dispenseGroup','continueStartDate','continueEndDate','continueNote','adminInstruction','comments'}
         if not isinstance(medicines, list) or len(medicines) > 500:
             raise SessionError(400, 'Invalid medicines list')
         for row in medicines:

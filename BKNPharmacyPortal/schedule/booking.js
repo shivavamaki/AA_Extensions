@@ -24,22 +24,23 @@ let pharmacists = [
   { id: "P02", name: "อัปสร", status: "general" },
   { id: "P03", name: "ปิยะธิดา", status: "general" },
   { id: "P04", name: "ภัทรานิษฐ์", status: "clinical" },
-  { id: "P05", name: "สุจีรา", status: "general" },
-  { id: "P06", name: "อลิสาร์", status: "general" },
-  { id: "P07", name: "ชนนาถ", status: "general" },
+  { id: "P05", name: "สุชีรา", status: "general" },
+  { id: "P06", name: "อคิราภ์", status: "general" },
+  { id: "P07", name: "ชนินาถ", status: "general" },
   { id: "P08", name: "ปัทมพร", status: "deputy" },
-  { id: "P09", name: "เบญศ์", status: "general" },
-  { id: "P10", name: "ปุณยพร", status: "general" },
-  { id: "P11", name: "เปรมวนันท์", status: "clinical" },
-  { id: "P12", name: "เมราวี", status: "general" },
-  { id: "P13", name: "พิจารณ", status: "general" },
-  { id: "P14", name: "ศิราวุธ", status: "general" },
+  { id: "P09", name: "นงนภัส", status: "general" },
+  { id: "P10", name: "ปุณญาพร", status: "general" },
+  { id: "P11", name: "ปฬาภรณ์", status: "clinical" },
+  { id: "P12", name: "เมธาวี", status: "general" },
+  { id: "P13", name: "พิจาริน", status: "general" },
+  { id: "P14", name: "ศิวาวุธ", status: "general" },
   { id: "P15", name: "อนัญญา", status: "general" },
   { id: "P16", name: "นาตยา", status: "general" },
-  { id: "P17", name: "ชนนวา", status: "general" },
-  { id: "P18", name: "ธัญนิตา", status: "general" },
+  { id: "P17", name: "ชนาภา", status: "general" },
+  { id: "P18", name: "ธัญธิดา", status: "general" },
   { id: "P19", name: "อุดมชัย", status: "general" },
-  { id: "P20", name: "ภาณนี", status: "parttime" }
+  { id: "P20", name: "ภาณินี", status: "parttime" },
+  { id: "P21", name: "ธัญชนก", status: "general" }
 ];
 
 const statusLabel = {
@@ -448,7 +449,7 @@ function init() {
     .then(state => {
       if (state && typeof state === 'object') {
         if (Array.isArray(state.staff) && state.staff.length > 0) {
-          pharmacists = state.staff.map(p => ({ id: p.id, name: p.name, status: p.status }));
+          pharmacists = reconcileScheduleStaff(state.staff, pharmacists).map(p => ({ id: p.id, name: p.name, status: p.status }));
           if (!pharmacists.find(p => p.id === selectedPersonId)) selectedPersonId = pharmacists.find(p => p.status !== 'hod')?.id || pharmacists[0].id;
         }
         if (state.bookingRules && Number.isFinite(state.bookingRules.maxDays)) {

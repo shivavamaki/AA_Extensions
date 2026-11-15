@@ -460,3 +460,39 @@ This does not verify production login, extension-to-server window handoff, actua
 Each new sheet launch clears the previous context, delivery timer, and READY listener before opening the tab. Delivery retries capture their own tab and context; old callbacks cannot send into a newer launch. Repeated sheet/Journey clicks are ignored while context extraction is pending. This prevents an early READY message from building a report for the previous patient, since the hosted receiver accepts its first context only. Regression: `node BKNPharmacyPortal/test/test-hm-launch-patient.js`. Update/reload the extension and refresh ArcusAir tabs to activate this content-script fix; existing saved report links remain associated with their original patient.
 
 Release 3.61.0 includes this patient-handoff fix. Update through `/update-extension.html` using the manual ZIP instructions, reload the extension, and refresh ArcusAir; batch updaters have been retired.
+
+### Concurrent regimens (2026-11-15)
+
+Home-med rows now deduplicate by medicine identity plus regimen, instruction/notes, quantity and dispensing context. The same code with a different dose, frequency, route, administration instruction or comment remains on separate rows. Exact matching rows still collapse; cancelled and non-medicine filtering is unchanged. Both IPD and OPD use this builder.
+
+A sourceRowKey follows each row through saved edits so the extension can add a second regimen without treating its code as already present. Legacy saved rows match one source row each, preferring matching instructions; edited legacy rows fall back to one name/code match. Hosted saved reports remain authoritative snapshots and require Revert with live context or a fresh report to fetch corrected source data.
+
+Synthetic checks: python -m unittest test_home_med_regimens test_report_sessions (from pharmacy_server), node BKNPharmacyPortal/test/test-home-med-regimens.cjs, and node BKNPharmacyPortal/test/test-hm-hosted.js. Live Arcus and print acceptance remain unverified.
+
+### Dispense Details integration (2026-11-15)
+
+On the OPD dispense route, `content-opd-review.js` observes the open `vm.showdetailspanel` panel. It loads the existing OPD sheet in an extension-origin frame and inserts vitals, doctor notes and current-visit summary before the native Other Orders heading (`ng-if="vm.otherorders.length > 0"`). When Other Orders is absent, it inserts before Patient Tracking (with the supplied eighth-child heading as a final fallback). If Angular adds/removes Other Orders, the summary moves while preserving the existing review session. The review button opens medication review/history, pharmacist notes and the existing explicit Send to dispensing control. Closing/replacing the panel or changing its patient/order replaces the frame and clears prior data.
+
+Identity is read explicitly from the selected dispense record through the MAIN-world extractor. The embedded page bypasses shared startup/message payloads, accepts one parent context with matching Arcus origin, source window and per-frame nonce, and returns only the clinical summary/status to that parent. No automatic dispensing or order edits occur. Existing stand-alone sheets keep their original transport and layout.
+
+Checks: `node BKNPharmacyPortal/test/test-opd-embed.cjs`; Playwright CLI `run-code --filename BKNPharmacyPortal/test/browser-opd-review.cjs` in a separate synthetic browser session. The fixture covers placement, one insertion, overlay/Escape, patient change and panel removal without live records. Live Chrome extension framing, Arcus scope extraction and real dispensing remain unverified. The existing `test-hm-launch-patient.js` harness currently fails because its sandbox lacks crypto/hmDebug; its launch implementation was not changed here.
+
+Activation: reload the unpacked extension and refresh ArcusAir, then open an OPD Details panel. No server restart is required for this integration alone.
+
+### Embedded summary and image correction (2026-11-15)
+
+The inline summary omits vitals because ArcusAir already displays them in its patient banner. Doctor notes and the current-visit summary remain. Embedded OPD photos now use the background server proxy's imageDataUrl response, with raster MIME/path validation and a 5 MB size limit. The renderer assigns only returned data URLs in embedded mode, including hidden A4 rows, review thumbnails and their zoom copies. This avoids mixed-content HTTP image requests from the HTTPS Arcus frame. Stand-alone/hosted sheet image loading is unchanged. Checks: test-med-image-proxy.cjs, test-opd-embed.cjs, JS syntax and the synthetic browser placement/lifecycle fixture (including no duplicate vitals). Reload the extension and refresh ArcusAir to activate; existing Chrome error entries remain until cleared.
+
+### Today's lab results in dispense Details (2026-11-15)
+
+`opd-labs.js` loads the selected visit's order-item IDs through `POST /ordermanagement/patientorder/getallorderitem`, paginating at 500 items. It then calls `POST /lab/labresult/getresultitem` in batches of 100 IDs with the supplied discontinued-status UID. Live Arcus session headers are forwarded through the existing background proxy; example credentials are never hard-coded. No lab category code is assumed: the result endpoint resolves the visit's item IDs to lab results.
+
+A separate section immediately after `.bkn-data` groups today's results by panel with result time, test, value, unit and explicit H/L flags. Today means `resultdate` on the current Asia/Bangkok calendar date, regardless of the order date. Blank values are omitted, numeric zero is retained, and old-date/deleted/other-patient/other-visit records are excluded. No reference ranges are invented. The panel has independent loading, empty and failure states; the existing reload button refreshes it. Response rendering checks the active patient before updating the DOM; results and tokens stay in page memory.
+
+Validation: `node BKNPharmacyPortal/test/test-opd-labs.cjs` covers Thai midnight boundaries, request shape, IDs, live-header allowlist, blank/zero values, flags, identity filtering, duplicates, empty and error cases. The synthetic Playwright fixture verifies lab placement, rendering, no duplicate vitals and the existing panel lifecycle; `reports/opd-labs-synthetic.png` contains synthetic data only. Actual API permissions and the order-ID discovery response must still be verified in live Arcus after extension reload and page refresh. No pharmacy-server restart is needed.
+
+### Pharmacist-only dispense feature gate (2026-11-15)
+
+The injected clinical summary, lab loader and medication-review overlay run only when the visible Arcus header `div[layout="column"][show-gt-sm].font-size-14-imp.ng-binding` ends with the exact role `Pharmacist` after the final ` - ` separator. Assistant, Pharmacist Assistant, other, missing and hidden role headers disable the integration. Header mutations re-evaluate the role, remove active UI and prevent further context/lab requests when it is no longer eligible. This is an extension display/execution gate based on the Arcus role label; existing server authorization and standalone sheet tools are unchanged.
+
+The synthetic browser fixture verifies initial Assistant blocking without context extraction, Pharmacist enablement, cleanup for Pharmacist Assistant/Nurse/missing roles, and re-enablement. Reload the extension and refresh ArcusAir to activate.

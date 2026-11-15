@@ -319,6 +319,24 @@ function _arcusExtractAngularCtx() {
       out._raw.medhistoryMap = window.__arcus_medhistory__ || {};
     } catch (_) {}
 
+    // Read the active dispense details panel explicitly; root/tap context may
+    // still refer to the previously selected patient during a list selection.
+    var detailPanel = document.querySelector('md-content[ng-if="vm.showdetailspanel"]');
+    if (detailPanel) {
+      var panelScope = angular.element(detailPanel).scope();
+      for (var pd = 0; pd < 8 && panelScope; pd++, panelScope = panelScope.$parent) {
+        var selected = panelScope.vm && panelScope.vm.selecteddispense;
+        if (selected && selected.patientuid && selected.patientvisituid) {
+          var idOf = function(value) { return typeof value === 'string' ? value : value && value._id || ''; };
+          out._raw.dispensePanel = {
+            patientuid: idOf(selected.patientuid), patientvisituid: idOf(selected.patientvisituid),
+            hn: selected.patientuid.mrn || '', orderId: selected._id || '',
+          };
+          break;
+        }
+      }
+    }
+
     if (pc && (pc.patientuid || pc.patientvisituid)) out.patientCtx = pc;
 
   } catch (e) { out._error = String(e); }
@@ -602,6 +620,23 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const res = await fetch(msg.url, {
           method, headers, body, redirect: 'follow', signal: ctl.signal,
         });
+        if (msg.responseType === 'imageDataUrl') {
+          const imageType = (res.headers.get('content-type') || '').split(';')[0].toLowerCase();
+          if (method !== 'GET' || !new URL(msg.url).pathname.startsWith('/med-image/') ||
+              !res.ok || !/^image\/(jpeg|png|gif|webp|avif|bmp|x-icon|vnd.microsoft.icon|jxl)$/.test(imageType)) {
+            sendResponse({ok:false,status:res.status,error:'Invalid medicine image response'});
+            return;
+          }
+          const bytes = new Uint8Array(await res.arrayBuffer());
+          if (bytes.length > 5 * 1024 * 1024) {
+            sendResponse({ok:false,status:413,error:'Medicine image exceeds 5 MB'});
+            return;
+          }
+          let binary = '';
+          for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+          sendResponse({ok:true,status:res.status,dataUrl:`data:${imageType};base64,${btoa(binary)}`});
+          return;
+        }
         const text = await res.text();
         let json = null;
         try { json = text ? JSON.parse(text) : null; } catch (_) {}

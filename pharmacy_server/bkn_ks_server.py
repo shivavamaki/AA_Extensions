@@ -1961,26 +1961,22 @@ def build_home_med_from_arcus(data):
     discharge meds — the home-med fetch already filters by ordertype)."""
     norm = _normalize_orderitems(data)
     meds = []
-    seen_codes = {}   # (drug,code) → index in meds; later dispensed replaces earlier cancelled
+    seen_rows = set()
     for med in norm['items']:
-        code = med.get('code') or ''
-        name = med.get('drug') or ''
-        # Drop the timeline-only fields for the home-med sheet shape.
+        # A drug can have multiple concurrent regimens. Only collapse matching
+        # rows; never treat a shared medicine code as a shared instruction.
+        fields = ('drug', 'code', 'comment', 'dosage', 'route', 'frequency',
+                  'frequencyTh', 'adminInstruction', 'comments', 'note', 'noteEn',
+                  'quantity', 'store', 'isStat', 'broughtFromOutside')
+        row_key = tuple(str(med.get(k) or '').strip() for k in fields)
+        if med.get('code') and row_key in seen_rows:
+            continue
+        seen_rows.add(row_key)
+        # Preserve source identity through pharmacist edits and cached reloads.
+        med['sourceRowKey'] = hashlib.sha256(json.dumps(row_key, ensure_ascii=False).encode('utf-8')).hexdigest()
         for k in ('ordertype', 'ordertypecode', 'status', 'ordercat', 'orderdate', 'startdate'):
             med.pop(k, None)
-        # De-dupe by (drug, code), NOT code alone: non-formulary items all share
-        # the generic code "011001", so de-duping by code would silently drop
-        # every non-formulary drug after the first (e.g. carvedilol vanishing
-        # because sildenafil already claimed 011001). The first occurrence is the
-        # newest (ArcusAir sorts -orderdate); a later same-(drug,code) order is a
-        # superseded duplicate and is skipped.
-        dedup_key = (name.strip().lower(), code)
-        if code and dedup_key in seen_codes:
-            pass
-        else:
-            if code:
-                seen_codes[dedup_key] = len(meds)
-            meds.append(med)
+        meds.append(med)
     return {'patient': norm['patient'], 'meds': meds, 'allMeds': len(meds)}
 
 

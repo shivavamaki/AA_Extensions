@@ -1,0 +1,24 @@
+'use strict';
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const ctx={Intl,Date,Set};vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/features/home-med/opd-labs.js'),'utf8'),ctx);
+const labs=ctx.BKNOpdLabs,p='a'.repeat(24),v='b'.repeat(24),o='c'.repeat(24),context={patientuid:p,patientvisituid:v};
+const report=(extra={})=>({_id:'lab',patientuid:p,patientvisituid:v,resultdate:'2026-11-14T17:00:00Z',orderitemuid:{name:'Synthetic panel'},resultvalues:[{name:'Example',resultvalue:0,HLN:'L'},{name:'Blank',resultvalue:''}],...extra});
+assert.equal(labs.dateKey('2026-11-14T17:00:00Z'),'2026-11-15');
+assert.equal(labs.dateKey('2026-11-14T16:59:59Z'),'2026-11-14');
+assert.equal(labs.normalize({labresult:[report(),report()]},context,'2026-11-15').length,1);
+assert.equal(labs.normalize({labresult:[report()]},context,'2026-11-15')[0].rows[0].value,'0');
+for(const extra of [{patientuid:'d'.repeat(24)},{patientvisituid:'e'.repeat(24)},{resultdate:'2026-11-13T12:00:00Z'},{resultdate:null},{statusflag:'D'}])assert.equal(labs.normalize({labresult:[report(extra)]},context,'2026-11-15').length,0);
+(async()=>{
+ const calls=[];
+ const request=async message=>{calls.push(message);return {ok:true,json:message.url.includes('getallorderitem')?{orderitems:[{patientorderitems:{_id:o}},{patientorderitems:{_id:o}}]}:{labresult:[report({resultdate:new Date().toISOString()})]}};};
+ const result=await labs.load(context,{'incus-token':'synthetic','cookie':'must-not-forward'},request);
+ assert.equal(result.length,1);assert.equal(calls.length,2);
+ assert.equal(calls[1].body.patientvisituid,v);assert.equal(calls[1].body.patientorderitemuid.length,1);assert.equal(calls[1].body.patientorderitemuid[0],o);
+ assert.equal(calls[1].headers.cookie,undefined);
+ assert.equal((await labs.load(context,{'incus-token':'synthetic'},async()=>({ok:true,json:{orderitems:[]}}))).length,0);
+ await assert.rejects(labs.load(context,{'incus-token':'synthetic'},async()=>({ok:false})));
+ await assert.rejects(labs.load(context,{},request));
+ await assert.rejects(labs.load(context,{'incus-token':'synthetic'},async()=>({ok:true,json:{}})));
+ console.log('PASS: Bangkok date boundaries, blank/zero values, H/L, identity, duplicates, request IDs/headers, empty and failure states');
+})().catch(e=>{console.error(e);process.exitCode=1});

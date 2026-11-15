@@ -1,0 +1,18 @@
+const fs = require('fs');
+const vm = require('vm');
+const assert = require('assert');
+const path = require('path');
+const script = fs.readFileSync(path.join(__dirname, '../src/features/home-med/page-home-med.js'), 'utf8');
+const start = script.indexOf('function _newReportMedicationRows(');
+const end = script.indexOf('function _medFromReport(', start);
+const ctx = {norm: s => String(s || '').trim().replace(/\s+/g, ' '), _instructionText: m => m.comment};
+vm.createContext(ctx);
+vm.runInContext(script.slice(start, end), ctx);
+const morning = {code:'510001', drug:'Example', comment:'Take 1 morning', sourceRowKey:'morning'};
+const evening = {...morning, comment:'Take 2 evening', sourceRowKey:'evening'};
+const pending = saved => ctx._newReportMedicationRows([morning, evening], saved);
+assert.equal(pending([{code:'510001',drug:'Example',instruction:morning.comment}])[0].sourceRowKey, 'evening');
+assert.equal(pending([{code:'510001',drug:'Example',instruction:'Pharmacist edit'}]).length, 1);
+assert.equal(pending([{...morning, instruction:'Edited'}, evening]).length, 0);
+assert.equal(pending([{code:'510001',drug:'Other medicine',instruction:morning.comment}]).length, 2);
+console.log('Saved medication regimen merge: 4 checks passed');

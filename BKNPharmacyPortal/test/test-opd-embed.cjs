@@ -1,0 +1,30 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const nonce='a'.repeat(32), origin='https://arcusair.bdms.co.th';
+let listener, received=[];
+const sent=[];
+const parent={postMessage:(data,target)=>sent.push({data,target})};
+const sandbox={URLSearchParams,location:{hash:'#opdEmbed='+nonce},parent,
+  document:{body:{classList:{add(){}}},head:{append(){}},createElement:()=>({})},
+  addEventListener:(type,fn)=>{listener=fn;}};
+sandbox.window=sandbox;
+vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/features/home-med/opd-embed.js'),'utf8'),sandbox);
+sandbox.HMEmbed.subscribe('', '', msg=>received.push(msg));
+assert.equal(sent[0].data.type,'BKN_OPD_READY');
+const data={type:'BKN_OPD_CONTEXT',nonce,context:{patientuid:'b'.repeat(24),patientvisituid:'c'.repeat(24)}};
+listener({origin:'https://unrelated.test',source:parent,data});
+listener({origin,source:{},data});
+listener({origin,source:parent,data:{...data,nonce:'wrong'}});
+assert.equal(received.length,0,'untrusted handoffs must be rejected');
+listener({origin,source:parent,data});
+listener({origin,source:parent,data});
+assert.equal(received.length,1,'context must be accepted exactly once');
+assert.equal(received[0].context.mode,'opd');
+sandbox.HMEmbed.summary({vitals:[]});
+assert.equal(sent[1].data.type,'BKN_OPD_SUMMARY');
+assert.equal(sent[1].target,origin);
+console.log('PASS: embed origin, source, nonce, one-time context and summary channel');

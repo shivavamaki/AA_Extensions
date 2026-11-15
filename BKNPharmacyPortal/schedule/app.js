@@ -61,22 +61,23 @@ const initialPharmacists = [
   { id: "P02", name: "อัปสร", target: 202, status: "general", skills: ["D", "M", "H", "V"] },
   { id: "P03", name: "ปิยะธิดา", target: 205, status: "general", skills: ["D", "M", "O", "V"] },
   { id: "P04", name: "ภัทรานิษฐ์", target: 202, status: "clinical", skills: ["D", "O", "H", "Che"] },
-  { id: "P05", name: "สุจีรา", target: 202, status: "general", skills: ["D", "M", "V"] },
-  { id: "P06", name: "อลิสาร์", target: 205, status: "general", skills: ["D", "O", "H", "V"] },
-  { id: "P07", name: "ชนนาถ", target: 201, status: "general", skills: ["D", "M", "O", "V"] },
+  { id: "P05", name: "สุชีรา", target: 202, status: "general", skills: ["D", "M", "V"] },
+  { id: "P06", name: "อคิราภ์", target: 205, status: "general", skills: ["D", "O", "H", "V"] },
+  { id: "P07", name: "ชนินาถ", target: 201, status: "general", skills: ["D", "M", "O", "V"] },
   { id: "P08", name: "ปัทมพร", target: 201, status: "deputy", skills: ["D", "O", "V"] },
-  { id: "P09", name: "เบญศ์", target: 202, status: "general", skills: ["D", "O", "H"] },
-  { id: "P10", name: "ปุณยพร", target: 202, status: "general", skills: ["D", "M", "V"] },
-  { id: "P11", name: "เปรมวนันท์", target: 202, status: "clinical", skills: ["D", "O", "H"] },
-  { id: "P12", name: "เมราวี", target: 201, status: "general", skills: ["D", "M", "O"] },
-  { id: "P13", name: "พิจารณ", target: 201, status: "general", skills: ["D", "O", "V"] },
-  { id: "P14", name: "ศิราวุธ", target: 204, status: "general", skills: ["C2", "O"] },
+  { id: "P09", name: "นงนภัส", target: 202, status: "general", skills: ["D", "O", "H"] },
+  { id: "P10", name: "ปุณญาพร", target: 202, status: "general", skills: ["D", "M", "V"] },
+  { id: "P11", name: "ปฬาภรณ์", target: 202, status: "clinical", skills: ["D", "O", "H"] },
+  { id: "P12", name: "เมธาวี", target: 201, status: "general", skills: ["D", "M", "O"] },
+  { id: "P13", name: "พิจาริน", target: 201, status: "general", skills: ["D", "O", "V"] },
+  { id: "P14", name: "ศิวาวุธ", target: 204, status: "general", skills: ["C2", "O"] },
   { id: "P15", name: "อนัญญา", target: 202, status: "general", skills: ["C1", "D", "M"] },
   { id: "P16", name: "นาตยา", target: 203, status: "general", skills: ["C1", "D", "O"] },
-  { id: "P17", name: "ชนนวา", target: 203, status: "general", skills: ["C1", "D", "O"] },
-  { id: "P18", name: "ธัญนิตา", target: 204, status: "general", skills: ["C1", "D", "O"] },
+  { id: "P17", name: "ชนาภา", target: 203, status: "general", skills: ["C1", "D", "O"] },
+  { id: "P18", name: "ธัญธิดา", target: 204, status: "general", skills: ["C1", "D", "O"] },
   { id: "P19", name: "อุดมชัย", target: 201, status: "general", skills: ["C2", "D", "O"] },
-  { id: "P20", name: "ภาณนี", target: 201, status: "parttime", skills: ["C2", "D", "V"] }
+  { id: "P20", name: "ภาณินี", target: 201, status: "parttime", skills: ["C2", "D", "V"] },
+  { id: "P21", name: "ธัญชนก", target: 202, status: "general", skills: [] }
 ];
 
 let shiftTemplates = {
@@ -960,7 +961,7 @@ async function saveState() {
 }
 
 function applyState(state) {
-  if (Array.isArray(state.staff)) staff = state.staff;
+  if (Array.isArray(state.staff)) staff = reconcileScheduleStaff(state.staff, initialPharmacists);
   if (state.requests) requests = state.requests;
   if (state.parttimeAvailability) parttimeAvailability = state.parttimeAvailability;
   if (state.adminOverrides) adminOverrides = state.adminOverrides;
