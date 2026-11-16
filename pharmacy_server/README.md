@@ -42,6 +42,10 @@ The server prints its URL on startup. The extension connects to it automatically
 
 ### Health
 
+The root monitoring dashboard includes an **API fetch summary** with two groups: server-side ArcusAir fetches and incoming pharmacy API requests. Totals, success/failure counts, weighted average latency, endpoint breakdowns, and ArcusAir retries are kept in memory since server startup. Incoming counts include browser/extension traffic and dashboard polling, exclude static assets and OPTIONS, and do not identify individual people. Direct browser-to-ArcusAir calls are outside this server's visibility. Endpoint keys omit queries and group record identifiers; cardinality is bounded. Restart the Python server after installing this update; existing historical calls cannot be reconstructed.
+
+`GET /api/fetch-summary` returns the same summary independently. `/api/server-status` includes it as `fetchSummary`, so the dashboard uses its existing four-second poll.
+
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/ping` | Health check — returns the server URL |

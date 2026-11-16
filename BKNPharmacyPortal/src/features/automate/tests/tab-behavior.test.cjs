@@ -257,3 +257,14 @@ test("startup barrier waits for settings callbacks and their follow-up writes", 
   assert.equal(restored, true);
   assert.equal((await a.settings.get(null)).arcusMode, "restored");
 });
+
+test("paperless panel position persists through real settings validation and reload", async () => {
+  const key=source('content/paperless-checker.js').match(/ArcusTabSettings\.set\(\{'([^']+)':\{x:box\.left/)[1];
+  const bg=background();
+  await bg.request(12,{type:'tabSettingsInit'});
+  const response=await bg.request(12,{type:'tabSettingsSet',values:{[key]:{x:50,y:75}}});
+  assert.equal(response.ok,true);
+  const restarted=background(bg.storage);
+  const restored=await restarted.request(12,{type:'tabSettingsGet'});
+  assert.deepEqual(plain(restored.values[key]),{x:50,y:75});
+});

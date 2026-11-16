@@ -110,6 +110,23 @@ h2 { font-size: 15px; font-weight: 650; letter-spacing: -.15px; }
 .live-panel h2 { margin-bottom: 16px; }
 .speech-bubble { padding: 13px 15px; color: #42695e; background: #edf6f2; border-left: 3px solid #60a18d; border-radius: 0 8px 8px 0; font-size: 13px; margin-bottom: 18px; overflow-wrap: anywhere; }
 .speech-bubble.is-error { color: #a03535; background: #fff0ef; border-left-color: #b64040; }
+.fetch-summary { grid-column: 1 / -1; padding: 22px; min-width: 0; }
+.summary-note { color: var(--gray); font-size: 12px; margin-top: 6px; }
+.fetch-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 22px; }
+.fetch-group { min-width: 0; }
+.fetch-group h3 { margin: 0; font-size: 15px; font-weight: 650; }
+.fetch-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 18px 0; }
+.fetch-metric span { display: block; color: var(--gray); font-size: 11px; }
+.fetch-metric strong { display: block; font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.fetch-table-wrap { max-height: 280px; overflow: auto; scrollbar-width: thin; }
+.fetch-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.fetch-table th { position: sticky; top: 0; background: white; color: var(--gray); font-weight: 500; text-align: right; }
+.fetch-table td, .fetch-table th { border-bottom: 1px solid var(--border); padding: 9px 7px; text-align: right; }
+.fetch-table td:first-child, .fetch-table th:first-child { text-align: left; overflow-wrap: anywhere; }
+.fetch-table td:not(:first-child) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fetch-table .fetch-failed { color: var(--red); font-weight: 650; }
+@media (max-width: 900px) { .fetch-groups { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .fetch-summary { padding: 18px 12px; } .fetch-table { font-size: 11px; } .fetch-table td, .fetch-table th { padding: 9px 4px; } }
 .quick-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .action-btn { display: flex; justify-content: flex-start; align-items: center; min-height: 40px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 7px; background: white; color: #4c5874; font-size: 12px; text-decoration: none; text-align: left; }
 .action-btn:hover { color: #5541ae; background: #f5f2ff; border-color: #bfb3e8; }

@@ -84,6 +84,25 @@
         </section>
       </aside>
 
+      <section class="pixel-panel fetch-summary" aria-labelledby="fetch-summary-title">
+        <div class="panel-head-row"><div><h2 id="fetch-summary-title">API fetch summary</h2><p class="summary-note" id="fetch-summary-status" role="status">Waiting for server counters…</p></div></div>
+        <p class="summary-note">Server-side activity since restart. Incoming requests include browser, extension and dashboard polling. Direct browser calls to ArcusAir are not visible here.</p>
+        <div class="fetch-groups">
+          <section class="fetch-group" aria-labelledby="fetch-arcus-title">
+            <h3 id="fetch-arcus-title">Live fetches to ArcusAir</h3>
+            <p class="summary-note">Pharmacy server → ArcusAir</p>
+            <div id="fetch-arcus-metrics" class="fetch-metrics"></div>
+            <div class="fetch-table-wrap" tabindex="0" aria-label="ArcusAir endpoint summary"><table class="fetch-table"><thead><tr><th scope="col">Endpoint</th><th scope="col">Fetches</th><th scope="col">Failed</th><th scope="col">Avg. ms</th><th scope="col">Retries</th></tr></thead><tbody id="fetch-arcus-rows"></tbody></table></div>
+          </section>
+          <section class="fetch-group" aria-labelledby="fetch-pharmacy-title">
+            <h3 id="fetch-pharmacy-title">User requests to pharmacy server</h3>
+            <p class="summary-note">Browsers & extensions → Pharmacy server</p>
+            <div id="fetch-pharmacy-metrics" class="fetch-metrics"></div>
+            <div class="fetch-table-wrap" tabindex="0" aria-label="Pharmacy endpoint summary"><table class="fetch-table"><thead><tr><th scope="col">Endpoint</th><th scope="col">Requests</th><th scope="col">Failed</th><th scope="col">Avg. ms</th></tr></thead><tbody id="fetch-pharmacy-rows"></tbody></table></div>
+          </section>
+        </div>
+      </section>
+
       <section class="pixel-panel recent-panel">
         <div class="panel-head-row">
           <h2>Recent requests</h2>

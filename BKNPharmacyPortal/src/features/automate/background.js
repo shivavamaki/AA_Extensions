@@ -2,6 +2,7 @@
 
 // The CDP bridge registers its own onMessage listener for cdp* message types.
 importScripts("src/features/automate/cdp-bridge.js", "src/features/automate/tab-settings.js", "src/features/automate/paperless-review-store.js");
+importScripts("src/features/automate/mobile-auto-bridge.js");
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   // Each download carries its own filename; no global next-download slot.

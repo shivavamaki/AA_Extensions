@@ -104,6 +104,7 @@ Data layout:
 """
 
 import medication_preparation
+import mobile_preparation_auto
 import hm_report_cache
 import hm_report_loading
 import report_sessions
@@ -129,6 +130,7 @@ import ssl
 # Sibling module: IV Worklist store + CRUD (see iv_worklist.py).
 import iv_worklist
 import iv_atb_scan
+import api_fetch_summary
 import tempfile
 import time
 import urllib.error
@@ -173,6 +175,7 @@ PATIENTS_DIR      = DATA_DIR / 'patients'
 HMR_DIR           = DATA_DIR / 'hmr'
 HMQ_DIR           = DATA_DIR / 'hmq'
 MED_PREPARATION_DIR = DATA_DIR / 'medication-preparation'
+MOBILE_AUTO_DIR = DATA_DIR / 'mobile-preparation-auto'
 IV_WORKLIST_DIR   = DATA_DIR / 'iv-worklist'
 OPD_QUEUE_DIR     = DATA_DIR / 'opd-queue'
 LOGS_DIR          = DATA_DIR / 'logs'
@@ -648,6 +651,7 @@ def _is_transient_net_err(exc):
 # using ArcusAir and spot a slow/failing upstream. In-memory only, thread-safe;
 # no patient data (keyed by the endpoint path, never the request body/ids).
 _ARCUS_LOCK  = threading.Lock()
+_FETCH_SUMMARY = api_fetch_summary.FetchSummary()
 _ARCUS_STATS = {}   # path -> {calls, ok, err, retries, totalMs, minMs, maxMs, lastMs, lastAt, lastError}
 _ARCUS_RECENT = []  # rolling window of the last N calls: {path, ok, ms, at, error}
 _ARCUS_RECENT_MAX = 50
@@ -687,6 +691,7 @@ def _record_arcus_call(url, ok, elapsed_ms, retries=0, error=''):
         if len(_ARCUS_RECENT) > _ARCUS_RECENT_MAX:
             _ARCUS_RECENT.pop(0)
     # Also surface on the general dashboard request stream (short label).
+    _FETCH_SUMMARY.record('arcus', 'POST', path, ok, ms, retries)
     try:
         _record_request('ARCUS', path, 'ok' if ok else 'ERR', 0, ms)
     except Exception:
@@ -3772,6 +3777,7 @@ def dashboard_status():
         'okCountWindow': ok_count,
         'errorCountWindow': err_count,
         'arcus': arcus_stats(),
+        'fetchSummary': _FETCH_SUMMARY.snapshot(),
         'generatedAt': datetime.now().isoformat(timespec='seconds'),
     }
 
@@ -3855,6 +3861,9 @@ class Handler(BaseHTTPRequestHandler):
             size = args[2] if len(args) > 2 and str(args[2]).isdigit() else 0
             elapsed = (time.time() - getattr(self, '_req_started', time.time())) * 1000
             _record_request(self.command, urllib.parse.urlsplit(self.path).path, status, size, elapsed)
+            api_path = urllib.parse.urlsplit(self.path).path
+            if api_path.startswith('/api/') and self.command != 'OPTIONS':
+                _FETCH_SUMMARY.record('pharmacy', self.command, api_path, 200 <= int(status) < 400, elapsed)
         except Exception:
             pass
         # Suppress default stderr output — the dashboard shows it.
@@ -3942,7 +3951,7 @@ class Handler(BaseHTTPRequestHandler):
         body = json.dumps(obj, ensure_ascii=False).encode('utf-8')
         self.send_response(code)
         self.send_header('Content-Type',   'application/json; charset=utf-8')
-        if urllib.parse.urlsplit(self.path).path.startswith(('/api/report-sessions', '/api/medication-preparations')):
+        if urllib.parse.urlsplit(self.path).path.startswith(('/api/report-sessions', '/api/medication-preparations', '/api/mobile-preparation/auto')):
             self.send_header('Cache-Control', 'no-store')
         self.send_header('Content-Length', str(len(body)))
         self._cors()
@@ -4315,6 +4324,33 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(503, {'error': 'Report storage unavailable'})
         return True
 
+    def _handle_mobile_preparation_auto(self):
+        parsed = urllib.parse.urlsplit(self.path)
+        prefix = '/api/mobile-preparation/auto'
+        if parsed.path != prefix and not parsed.path.startswith(prefix + '/'):
+            return False
+        if not self._allow_write(self._is_trusted_extension()):
+            return True
+        try:
+            if self.command == 'POST' and parsed.path == prefix:
+                length = int(self.headers.get('Content-Length', '0'))
+                if not 0 < length <= 65536:
+                    self.send_json(413, {'error':'Mobile snapshot must be 1–65536 bytes'}); return True
+                result = mobile_preparation_auto.enqueue(MOBILE_AUTO_DIR, self._read_json_body(), _load_users())
+                mobile_preparation_auto.start(MOBILE_AUTO_DIR, _load_users)
+                self.send_json(202, result)
+            elif self.command == 'GET' and parsed.path.startswith(prefix + '/'):
+                self.send_json(200, mobile_preparation_auto.status(MOBILE_AUTO_DIR, parsed.path[len(prefix)+1:]))
+            else:
+                self.send_json(405, {'error':'Method not supported'})
+        except mobile_preparation_auto.AutoError as exc:
+            self.send_json(exc.status, {'error':str(exc)})
+        except (ValueError, TypeError):
+            self.send_json(400, {'error':'Invalid mobile snapshot'})
+        except OSError:
+            self.send_json(503, {'error':'Mobile publication storage unavailable; retry the same event'})
+        return True
+
     def _handle_medication_preparation(self):
         parsed = urllib.parse.urlsplit(self.path)
         if parsed.path != '/api/medication-preparations':
@@ -4358,6 +4394,7 @@ class Handler(BaseHTTPRequestHandler):
     @_iv_queue_read_errors
     def do_GET(self):
         if self._serve_iv_presets(): return
+        if self._handle_mobile_preparation_auto(): return
         if self._handle_medication_preparation(): return
         if self._serve_hm_pilot(): return
         if self._handle_report_session(): return
@@ -4484,6 +4521,10 @@ class Handler(BaseHTTPRequestHandler):
         # ── API ────────────────────────────────────────────────
         if clean in ('/api/health', '/api/server-status'):
             self.send_json(200, {**dashboard_status(), 'serverVersion': SERVER_VERSION, 'extensionVersion': _ext_manifest_version()})
+            return
+
+        if clean == '/api/fetch-summary':
+            self.send_json(200, _FETCH_SUMMARY.snapshot())
             return
 
         if clean == '/api/iv-worklist/capabilities':
@@ -5176,6 +5217,7 @@ class Handler(BaseHTTPRequestHandler):
     # POST — login / logout / create user / append med error
     @_iv_queue_read_errors
     def do_POST(self):
+        if self._handle_mobile_preparation_auto(): return
         if self._handle_medication_preparation(): return
         if self._handle_report_session(): return
         rtype, key, _ = self.parse_route()
@@ -5970,6 +6012,7 @@ def start_server_background(port=None):
     Handler._ip = ip
     Handler._port = port
     server = _QuietHTTPServer(('0.0.0.0', port), Handler)
+    mobile_preparation_auto.start(MOBILE_AUTO_DIR, _load_users)
     _SERVER_START = time.time()
     threading.Thread(target=server.serve_forever, daemon=True).start()
     # Warm the dashboard cache (the disk scan is slow over SMB) so the GUI's
@@ -6008,6 +6051,7 @@ def main():
     Handler._port = port
     server = _QuietHTTPServer(('0.0.0.0', port), Handler)
 
+    mobile_preparation_auto.start(MOBILE_AUTO_DIR, _load_users)
     _SERVER_START = time.time()
     _enable_ansi()
     _install_close_guard()

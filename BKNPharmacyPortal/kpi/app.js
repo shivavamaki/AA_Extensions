@@ -19,6 +19,7 @@ const OPD_CHECKS = [
   { key:'narc2',   label:'รายงานยอดยาเสพติด - วัตถุออกฤทธิ์ (ชั้น 2)', sub:'ตรง / ถ้าไม่ตรง ระบุสาเหตุ' },
   { key:'air_clean', label:'ช่องแอร์สะอาด ไม่มีฝุ่น' },
   { key:'daily_stock_count', label:'ตรวจสอบรายการยา stock daily count' },
+  { key:'narc_cabinet_locked', label:'ตู้ยาเสพติด และวัตถุออกฤทธิ์ ปิดล็อกเรียบร้อย + กุญแจอยู่ที่ incharge เรียบร้อยดี' },
 ];
 
 const IPD_CHECKS = [
@@ -35,6 +36,7 @@ const IPD_CHECKS = [
   { key:'it',      label:'สำรวจอุปกรณ์ IT', sub:'ไอแพด / ปากกา / โทรศัพท์ / สายชาร์ท — ครบ/ไม่ครบ' },
   { key:'air_clean', label:'ช่องแอร์สะอาด ไม่มีฝุ่น' },
   { key:'daily_stock_count', label:'ตรวจสอบรายการยา stock daily count' },
+  { key:'narc_cabinet_locked', label:'ตู้ยาเสพติด และวัตถุออกฤทธิ์ ปิดล็อกเรียบร้อย + กุญแจอยู่ที่ incharge เรียบร้อยดี' },
 ];
 
 const OPD_DEPTS = ['PED','OBG','MED','SUR','ENT','EYE','ORT','DER','PSY','ER','Other'];

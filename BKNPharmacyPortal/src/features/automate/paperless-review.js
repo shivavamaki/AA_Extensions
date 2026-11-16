@@ -115,6 +115,28 @@
     const link = document.createElement("a"); link.href = url; link.download = `paperless-review-${session.sessionId}.json`; link.click();
     setTimeout(() => URL.revokeObjectURL(url),1000);
   });
+  $("mobile-export").addEventListener("click", async () => {
+    $("mobile-export").disabled=true;
+    try {
+      if (!source) throw Error("Select the current ArcusAir tab first.");
+      const tab=Number(source);
+      const result=await chrome.scripting.executeScript({target:{tabId:tab},func:()=>window.ArcusPaperless?.mobileSnapshot?.() || null});
+      if (String(tab)!==source) throw Error("Selected tab changed. Export again.");
+      const snapshot=result[0]?.result;
+      if(!snapshot) throw Error("Current checker data changed or is unavailable. Reload the extension/tab, scan the order again and leave the checker idle.");
+      const day=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
+      const key="mobile.package:"+day+":"+snapshot.prescription;
+      const previous=(await chrome.storage.local.get(key))[key];
+      const built=window.BknMobilePackage.build(snapshot,$("mobile-staff").value,previous);
+      if(!confirm(`Export ${built.package.orderNumber}, revision ${built.package.revision}, for ${built.package.assignedStaffIds.join(", ")}?`)) return;
+      await chrome.storage.local.set({[key]:built.identity});
+      const url=URL.createObjectURL(new Blob([JSON.stringify(built.package,null,2)],{type:"application/json"}));
+      const link=document.createElement("a");link.href=url;link.download="mobile-order-package.json";link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+      text("mobile-result",`Exported ${built.package.orderNumber}, revision ${built.package.revision}. Publish the downloaded JSON with bridge.py within five minutes. This export has not been uploaded.`);
+    } catch(error) { text("mobile-result",error.message); }
+    finally { $("mobile-export").disabled=false; }
+  });
   setInterval(() => {if ($("auto").checked && !document.hidden) refresh();},3000);
   document.addEventListener("visibilitychange", () => {if (!document.hidden && $("auto").checked) refresh();});
   refresh();

@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bkn-mobile-preparation",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-10-20",
+  "workers_dev": true,
+  "triggers": { "crons": ["0 17 * * *"] },
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+  "d1_databases": [{
+    "binding": "bknmobile",
+    "database_id": "f2ddf86e-952e-4694-850e-1eda6760d7ea",
+    "migrations_dir": "migrations"
+  }],
+  "observability": { "enabled": false }
+}

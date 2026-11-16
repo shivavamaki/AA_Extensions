@@ -20,9 +20,15 @@ window.chrome = { runtime: {
       window.testReviews.push(structuredClone(message.snapshot));
       return queueMicrotask(() => callback({ok:true}));
     }
+    if (message.type === "paperlessAutoPublish") {
+      window.testAutoPackages ||= [];
+      window.testAutoPackages.push(structuredClone(message.event));
+      return queueMicrotask(()=>callback({ok:true,eventId:message.event.eventId,state:'published',message:'Published to mobile preparation. ArcusAir allocation result is not verified.'}));
+    }
     if (message.type === "tabSettingsInit") return queueMicrotask(() => callback({ok:true,token:"11111111-1111-1111-1111-111111111111"}));
     if (message.type === "tabSettingsGet") return queueMicrotask(() => callback({ok:true,values:window.testSettings || {}}));
     if (message.type === "tabSettingsSet") {
+      if(Object.keys(message.values || {}).some(key=>!key.startsWith("arcus")))return queueMicrotask(()=>callback({ok:false,error:"Invalid tab settings"}));
       window.testSettings = {...window.testSettings,...message.values};
       return queueMicrotask(() => callback({ok:true}));
     }
@@ -98,9 +104,43 @@ let browser, socket;
   await call("Input.dispatchMouseEvent",{type:"mouseMoved",x:150,y:140,button:"left",buttons:1});
   await call("Input.dispatchMouseEvent",{type:"mouseReleased",x:150,y:140,button:"left",clickCount:1});
   await new Promise(r=>setTimeout(r,400));
-  const dragCheck=await call("Runtime.evaluate",{awaitPromise:true,returnByValue:true,expression:"(async()=>{const p=document.querySelector('#arcus-paperless-panel'),r=p.getBoundingClientRect(),v=await ArcusTabSettings.get('paperless.position');return r.x<200&&r.y<200&&Number.isFinite(v['paperless.position']?.x);})()"});
+  const dragCheck=await call("Runtime.evaluate",{awaitPromise:true,returnByValue:true,expression:"(async()=>{const p=document.querySelector('#arcus-paperless-panel'),r=p.getBoundingClientRect(),v=await ArcusTabSettings.get('arcusPaperlessPosition');return r.x<200&&r.y<200&&Number.isFinite(v['arcusPaperlessPosition']?.x);})()"});
   if(!dragCheck.result.value)throw Error("Checker drag and saved position failed");
   console.log("PASS: header drag and tab-local position persistence");
+  const automatic=await call("Runtime.evaluate",{awaitPromise:true,returnByValue:true,expression:`(async()=>{
+    const check=(v,m)=>{if(!v)throw Error(m)},sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    const root=document.querySelector('#arcus-paperless-panel').shadowRoot;
+    root.querySelector('[data-status="Ordered"]').click();await sleep(400);
+    document.querySelectorAll('md-content[ng-if="vm.showdetailspanel"]').forEach(p=>p.remove());
+    const make=(order,cancelled=false)=>{
+      const panel=document.createElement('md-content');panel.setAttribute('ng-if','vm.showdetailspanel');
+      panel.innerHTML='<h4>Order Details ('+order+')</h4><p>PRIVATE PATIENT — MUST NOT EXPORT</p><table id="ordertable"><tbody></tbody></table><button id="allocatedispense"><span>Allocate</span></button>';
+      for(let i=0;i<2;i++){
+        const row=document.createElement('tr');row.setAttribute('ng-repeat-start','orderitems in vm.selecteddispense.patientorderitems');
+        row.innerHTML='<td>Alert</td><td id="showMonographcode'+i+'">MED-A</td><td>Private medicine narrative</td>';
+        if(cancelled)row.classList.add('cancel-order');panel.querySelector('tbody').append(row);
+      }
+      const button=panel.querySelector('#allocatedispense');button.onclick=()=>panel.remove();document.body.append(panel);return button;
+    };
+    make('I-AUTO-001').querySelector('span').click();await sleep(100);
+    check((window.testAutoPackages||[]).length===1,'allocation click captured once: '+root.querySelector('#mobile-auto-status').textContent+'; mode='+ArcusPaperless.snapshot().mode+'; '+root.querySelector('#message').textContent);
+    const event=testAutoPackages[0];
+    check(event.orderNumber==='I-AUTO-001'&&event.medicineRows.length===2,'captured before Angular removes rows');
+    check(event.medicineRows[0].rowId!==event.medicineRows[1].rowId,'repeated code rows retained');
+    check(event.sourceEvent==='first_check_allocate_clicked'&&event.medicineRows.every(r=>r.sourceChecked===false),'click does not assert barcode or allocation success');
+    check(!JSON.stringify(event).includes('PRIVATE')&&!JSON.stringify(event).includes('narrative'),'minimal field allowlist');
+    make('I-AUTO-001').click();await sleep(100);check(testAutoPackages.length===1,'rapid duplicate click ignored');
+    make('I-AUTO-CANCELLED',true).click();await sleep(100);check(testAutoPackages.length===1,'cancelled rows blocked');
+    const disabled=make('I-AUTO-DISABLED');disabled.disabled=true;disabled.click();await sleep(80);disabled.closest('md-content').remove();
+    check(testAutoPackages.length===1,'disabled button ignored');
+    root.querySelector('[data-status="Second"]').click();await sleep(400);
+    make('I-AUTO-SECOND').click();await sleep(100);check(testAutoPackages.length===1,'Second Check cannot trigger First Check publisher');
+    ArcusPaperless.stop();make('I-AUTO-STOPPED').click();await sleep(80);check(testAutoPackages.length===1,'stopped checker listener removed');
+    check(testErrors.length===0,testErrors.join('; '));
+    return {passed:['First Check allocation trigger','capture before DOM removal','duplicate protection','repeated codes','no patient fields','honest source provenance','cancelled and disabled guards','Second Check isolation','Stop cleanup']};
+  })()`});
+  if(automatic.exceptionDetails)throw Error(automatic.exceptionDetails.exception?.description||automatic.exceptionDetails.text);
+  console.log(JSON.stringify(automatic.result.value,null,2));
 
   console.log(JSON.stringify(result.result.value, null, 2));
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => {

@@ -9,7 +9,7 @@ if(document.getElementById('bkn-paperless-status-test'))return {ok:false,error:'
 if(location.hash.split('?')[0].replace(/\/$/,'')!==window.ArcusShared.CONFIG.routes.dispenseWorkbench)return {ok:false,error:'Open the dispense workbench first.'};
 mount();window.ArcusPanel?.removePanel();return {ok:true};
 }
-window.ArcusPaperless={open,stop(){active?.stop();},isActive(){return !!active;},snapshot(){return active?.snapshot()||null;},canOpen(){return !conflicts();}};
+window.ArcusPaperless={open,stop(){active?.stop();},isActive(){return !!active;},snapshot(){return active?.snapshot()||null;},mobileSnapshot(){return active?.mobileSnapshot()||null;},canOpen(){return !conflicts();}};
 window.addEventListener('arcus-toolkit:show-paperless',()=>{const result=open();if(!result.ok)console.warn('[Paperless]',result.error);});
 window.addEventListener('arcus-toolkit:stop-paperless',()=>active?.stop());
 window.addEventListener('arcus-toolkit:stop',()=>active?.stop());
@@ -70,6 +70,51 @@ function scannerReady(){return !disposed&&!busy&&onRoute()&&mode==='Second'&&sta
 
 let scanTimer=null,medicineSnapshot=null;
 const checkMarks=new Set(),checkedRows=new Set(),dispenseAttempts=new Set();
+let autoLast='',autoLastAt=0;
+const mobileStatus=document.createElement('p');mobileStatus.id='mobile-auto-status';mobileStatus.setAttribute('role','status');
+mobileStatus.style.cssText='font-size:11px;overflow-wrap:anywhere';$('#message').after(mobileStatus);
+function mobileRequest(message){return new Promise((resolve,reject)=>{
+  chrome.runtime.sendMessage(message,result=>{
+    if(chrome.runtime.lastError || !result?.ok) reject(Error(result?.error || chrome.runtime.lastError?.message || 'Mobile bridge unavailable'));
+    else resolve(result);
+  });
+});}
+async function allocationForMobile(event){
+  const button=event.target.closest?.('#allocatedispense');
+  if(!button||disposed||busy||!onRoute()||mode!=='Ordered'||!statusMatches('Ordered')||button.disabled||button.getAttribute('aria-disabled')==='true')return;
+  try {
+    const panels=[...document.querySelectorAll(DETAILS)].filter(panel=>panel.getClientRects().length);
+    if(panels.length!==1||!panels[0].contains(button))throw Error('Cannot identify one current order for mobile preparation.');
+    const panel=panels[0];
+    const headers=[...panel.querySelectorAll('h4')].map(h=>normalized(h.textContent).match(/\(([^()]*)\)\s*$/)?.[1]).filter(Boolean);
+    const order=headers.length===1?headers[0]:'';
+    if(!/^[IOE][A-Za-z0-9._/-]{1,159}$/.test(order))throw Error('Current order identity is unavailable.');
+    const rows=medicineRows(panel);
+    if(!rows.length||rows.length>200||rows.some(row=>row.classList.contains('cancel-order')))throw Error('Review missing or cancelled medicine rows before mobile publication.');
+    const capturedRows=rows.map((row,index)=>{
+      const code=normalized(row.querySelector('td[id^="showMonographcode"]')?.textContent);
+      if(!code||code.length>80||/[\x00-\x1f\x7f]/.test(code))throw Error('A current medicine code is invalid.');
+      return {rowId:String(index+1),code,sourceChecked:false};
+    });
+    const signature=JSON.stringify([order,capturedRows]);
+    if(signature===autoLast&&Date.now()-autoLastAt<2000)return;
+    autoLast=signature;autoLastAt=Date.now();
+    const captured={eventId:'evt_'+crypto.randomUUID().replaceAll('-',''),orderNumber:order,
+      sourceCapturedAt:new Date().toISOString(),medicineRows:capturedRows,sourceEvent:'first_check_allocate_clicked'};
+    mobileStatus.textContent='Mobile preparation: saving allocation-click snapshot…';
+    record('First Check allocation clicked; requesting mobile snapshot publication (ArcusAir result not verified)');
+    let result=await mobileRequest({type:'paperlessAutoPublish',event:captured});
+    for(let count=0;count<30&&result.state==='queued'&&!disposed;count++){
+      mobileStatus.textContent='Mobile preparation: '+result.message;
+      await delay(3000);
+      if(disposed)return;
+      result=await mobileRequest({type:'paperlessAutoStatus',eventId:result.eventId});
+    }
+    if(!disposed)mobileStatus.textContent='Mobile preparation: '+result.message;
+  }catch(error){if(!disposed)mobileStatus.textContent='Mobile preparation: '+error.message;}
+}
+// Capture before Angular's allocation handler can remove the current detail rows.
+document.addEventListener('click',allocationForMobile,true);
 function resetMedicineChecks(){
 clearTimeout(scanTimer);scanTimer=null;
 for(const mark of checkMarks)mark.remove();
@@ -397,7 +442,7 @@ if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();submitScanner();}
 $('#scan-input').addEventListener('blur',()=>clearTimeout(scanTimer));
 $('#scan-reset').onclick=()=>{clearScanner();record('Scanner reset for next prescription');$('#scan-input').focus();};
 buttons.forEach(b=>b.onclick=()=>apply(b.dataset.status));
-function dispose(){if(disposed)return;record('Checker stopped; sent actions are not undone');disposed=true;publishReview();window.removeEventListener('resize',fitPanel);disposed=true;clearInterval(timer);window.removeEventListener('hashchange',refresh);standbyPending=false;pendingFinal=null;resetMedicineChecks();host.remove();lookupSerial++;delete document[KEY];active=null;}
+function dispose(){if(disposed)return;document.removeEventListener('click',allocationForMobile,true);record('Checker stopped; sent actions are not undone');disposed=true;publishReview();window.removeEventListener('resize',fitPanel);disposed=true;clearInterval(timer);window.removeEventListener('hashchange',refresh);standbyPending=false;pendingFinal=null;resetMedicineChecks();host.remove();lookupSerial++;delete document[KEY];active=null;}
 $('#close').onclick=dispose;$('#stop').onclick=dispose;
 document[KEY]={show(){host.hidden=false;refresh();}};
 
@@ -424,18 +469,18 @@ if(!dragState||event.pointerId!==dragState.id)return;
 dragState=null;
 if(dragHandle.hasPointerCapture(event.pointerId))dragHandle.releasePointerCapture(event.pointerId);
 const box=host.getBoundingClientRect();
-window.ArcusTabSettings.set({'paperless.position':{x:box.left,y:box.top}});
+window.ArcusTabSettings.set({'arcusPaperlessPosition':{x:box.left,y:box.top}});
 }
 dragHandle.addEventListener('pointerup',finishDrag);
 dragHandle.addEventListener('pointercancel',finishDrag);
 function fitPanel(){if(host.style.left&&host.isConnected){const box=host.getBoundingClientRect();placePanel(box.left,box.top);}}
 window.addEventListener('resize',fitPanel);
-window.ArcusTabSettings.get('paperless.position').then(values=>{
-const saved=values['paperless.position'];
+window.ArcusTabSettings.get('arcusPaperlessPosition').then(values=>{
+const saved=values['arcusPaperlessPosition'];
 if(!disposed&&!positionTouched&&saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y))placePanel(saved.x,saved.y);
 });
 
-active={stop:dispose,host,snapshot:reviewSnapshot};
+active={stop:dispose,host,snapshot:reviewSnapshot,mobileSnapshot:()=>!busy&&!pendingFinal&&scannedPrescription&&medicinesUnchanged()?reviewSnapshot():null};
 window.ArcusPanelHost.register(host,()=>!disposed&&(onRoute()||!!pendingFinal||busy));
 document.documentElement.append(host);
 window.addEventListener('hashchange',refresh);const timer=setInterval(()=>{refresh();syncScanner();maybeDispense();resumeStandby();focusScanner();scheduleReview();},500);refresh();syncScanner();record('Checker opened; waiting for mode selection');

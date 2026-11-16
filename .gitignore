@@ -9,33 +9,10 @@ __pycache__/
 pharmacy_server/backup_files/
 
 # ── Pharmacy server: production-written data (never overwrite from git) ──────
-# All runtime data under pharmacy_server/data is server-written. New files must
-# never be tracked. Files already committed stay tracked (ignore rules don't
-# untrack); this only stops *new* untracked files from showing up.
-# Ignore the sensitive/runtime subfolders individually rather than all of
-# data/, so the reference collections (rx/, ks/) can be versioned. Listing
-# the parent would stop git descending at all and no !negation could work.
-pharmacy_server/data/patients/
-pharmacy_server/data/hmr/
-pharmacy_server/data/hmq/
-pharmacy_server/data/opd-queue/
-pharmacy_server/data/auth/
-pharmacy_server/data/logs/
-pharmacy_server/data/report-cache/
-pharmacy_server/data/ext-pkg/
-pharmacy_server/data/med-images/
-# IV Worklist rows carry HN, patient name, ward and room — production data,
-# never committed. Written by the server as data/iv-worklist/YYYY-MM-DD.json.
-pharmacy_server/data/iv-worklist/
-pharmacy_server/data/users.json
-# Monthly shift-roster snapshots the server writes (state-YYYY-MM.json).
-# state.json + bookings.json stay tracked — they were committed long ago
-# and the app reads them as reference; the dated snapshots are runtime.
-pharmacy_server/data/schedule/state-*.json
-# (kept explicit for clarity)
-pharmacy_server/data/kpi/
-# Temporary Jasper report downloads
-pharmacy_server/data/temp-reports/
+# Keep all server-written data and local reference collections out of Git.
+# Includes patient records, tokens, password hashes, caches, bookings and backups.
+# Existing history is not removed by this rule or by untracking current files.
+/pharmacy_server/data/
 
 # Sample report exports dropped at repo root for local testing — contain real
 # patient data (name/HN/ward), never commit.
@@ -63,14 +40,20 @@ Pharmacy_Student_game/
 *.lnk
 pharmacy_server/www/static/0..png
 
-# ── Reference data: safe to version (no patient identifiers) ─────────────────
-# data/ is ignored wholesale above because it is production-written and holds
-# patient records. These two collections are clinical REFERENCE data — drug
-# database, mixing protocols, frequency master, FAQs — maintained by the
-# pharmacists and worth keeping in history. Verified free of HN/name/patientuid.
-# NOTE: never un-ignore patients/, hmr/, hmq/, opd-queue/, temp-reports/, logs/
-# or auth/ — those carry identifiable patient data and credential hashes.
-
 # Local extension signing keys (outside the loaded extension directory)
 /.signing-keys/
 *.pem
+
+# Local deployment state and credentials
+.wrangler/
+.env
+.env.*
+!.env.example
+!.env.sample
+.dev.vars*
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.har

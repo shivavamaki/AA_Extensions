@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Paperless Checker · Review</title>
-<link rel="stylesheet" href="paperless-review.css"><script defer src="paperless-review.js"></script>
+<link rel="stylesheet" href="paperless-review.css"><script defer src="mobile-package.js"></script><script defer src="paperless-review.js"></script>
 </head>
 <body>
 <header><div><p class="eyebrow">ARCUS TOOLKIT</p><h1>Paperless Checker</h1><p>Current checks and session activity</p></div><span id="connection" class="badge">Connecting…</span></header>
@@ -20,6 +20,7 @@
 <article><h2>Medicine checks</h2><strong id="progress">—</strong><p>Barcode matches only; quantity is not verified.</p></article>
 </section>
 <section class="panel"><div class="section-head"><h2>Current medicines</h2><span id="current-message"></span></div><div id="medicines" class="medicine-list"><p>No current check.</p></div></section>
+<section class="panel" aria-label="Mobile preparation export"><h2>Send an order snapshot to mobile preparation</h2><p>Exports only the current order number, medicine codes and checked flags. No patient names, HN, logs, quantities or instructions. Publishing remains an explicit workstation action.</p><label>Assigned pharmacy usernames (comma separated)<input id="mobile-staff" placeholder="IPD_Mobile" maxlength="4096"></label><button id="mobile-export">Export current mobile package</button><p id="mobile-result" role="status" aria-live="polite">Refresh and scan the current order in Paperless Checker before exporting.</p></section>
 <section class="panel">
 <div class="section-head"><div><h2>Review log</h2><p>Recent sessions saved in this browser profile.</p></div><button id="export" disabled>Export filtered log</button></div>
 <div class="filters">

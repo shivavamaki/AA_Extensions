@@ -9,7 +9,7 @@ if(document.getElementById('bkn-paperless-status-test'))return {ok:false,error:'
 if(location.hash.split('?')[0].replace(/\/$/,'')!==window.ArcusShared.CONFIG.routes.dispenseWorkbench)return {ok:false,error:'Open the dispense workbench first.'};
 mount();window.ArcusPanel?.removePanel();return {ok:true};
 }
-window.ArcusPaperless={open,stop(){active?.stop();},isActive(){return !!active;},snapshot(){return active?.snapshot()||null;},canOpen(){return !conflicts();}};
+window.ArcusPaperless={open,stop(){active?.stop();},isActive(){return !!active;},snapshot(){return active?.snapshot()||null;},mobileSnapshot(){return active?.mobileSnapshot()||null;},canOpen(){return !conflicts();}};
 window.addEventListener('arcus-toolkit:show-paperless',()=>{const result=open();if(!result.ok)console.warn('[Paperless]',result.error);});
 window.addEventListener('arcus-toolkit:stop-paperless',()=>active?.stop());
 window.addEventListener('arcus-toolkit:stop',()=>active?.stop());
@@ -435,7 +435,7 @@ const saved=values['paperless.position'];
 if(!disposed&&!positionTouched&&saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y))placePanel(saved.x,saved.y);
 });
 
-active={stop:dispose,host,snapshot:reviewSnapshot};
+active={stop:dispose,host,snapshot:reviewSnapshot,mobileSnapshot:()=>!busy&&!pendingFinal&&scannedPrescription&&medicinesUnchanged()?reviewSnapshot():null};
 window.ArcusPanelHost.register(host,()=>!disposed&&(onRoute()||!!pendingFinal||busy));
 document.documentElement.append(host);
 window.addEventListener('hashchange',refresh);const timer=setInterval(()=>{refresh();syncScanner();maybeDispense();resumeStandby();focusScanner();scheduleReview();},500);refresh();syncScanner();record('Checker opened; waiting for mode selection');

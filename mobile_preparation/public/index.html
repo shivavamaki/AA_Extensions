@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#126b5a"><title>BKN Mobile preparation</title><link rel="stylesheet" href="/app.css"><script defer src="/scanner.js"></script><script defer src="/app.js"></script></head>
+<body><main>
+  <header><span class="brand-mark" aria-hidden="true">✚</span><div><p>BKN Hospital Pharmacy</p><h1>Mobile preparation</h1></div></header>
+  <p id="message" class="message" role="status" aria-live="polite">Connecting…</p>
+  <section id="enroll" hidden><h2>Register your phone once</h2><p>Use your pharmacy-server account on a hospital workstation to approve this browser. Registration lasts 90 days and renews when you return. Your pharmacy password stays inside the hospital.</p><button id="pair" class="primary">Register this phone</button><div id="pairing" hidden><p>Show this registration code at the workstation:</p><output id="pair-code"></output><p id="pair-expiry"></p><button id="pair-status">Check approval</button></div></section>
+  <section id="workspace" hidden>
+    <div class="identity"><span id="staff"></span><button id="logout" class="quiet">Forget this phone</button></div>
+    <p id="registration" class="hint"></p>
+    <p class="hint">Your phone stays registered. Order packages expire at midnight Bangkok time. You can open only orders published for your account.</p>
+    <button id="scan" class="primary scan-button">Scan order barcode / QR</button>
+    <div id="camera" hidden><video id="video" playsinline muted aria-label="Order barcode camera preview"></video><button id="stop-camera">Stop camera</button></div>
+    <details><summary>Camera unavailable?</summary><form id="lookup"><label for="order-input">Enter the printed order number</label><div class="input-row"><input id="order-input" autocomplete="off" maxlength="160" placeholder="Order beginning with I, O or E" required><button type="submit">Open</button></div></form></details>
+    <section id="order-card" hidden><p class="label">Published order</p><h2 id="order-number"></h2><p id="revision" class="hint"></p><div class="notice">Code-only checker snapshot. This page does not verify medicine quantities or clinical suitability.</div><ol id="medicines"></ol><p id="pending-note" class="hint"></p><button id="submit" class="primary">Submit preparation acknowledgement</button><p class="hint">Submitting sends a record for internal review. It does not check, allocate or dispense the order in ArcusAir.</p></section>
+  </section>
+  <footer>Only your assigned order data is available here.<br>Daily expiry follows Bangkok time.</footer>
+</main></body></html>

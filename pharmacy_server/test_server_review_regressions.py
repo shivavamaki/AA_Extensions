@@ -140,6 +140,7 @@ class ServerReviewTests(unittest.TestCase):
         responses = []
         handler = SimpleNamespace(
             _handle_medication_preparation=lambda: False,
+            _handle_mobile_preparation_auto=lambda: False,
             _handle_report_session=lambda: False,
             parse_route=lambda: (route, None, None),
             _read_json_body=lambda: copy.deepcopy(body),

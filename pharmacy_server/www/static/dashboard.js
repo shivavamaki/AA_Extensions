@@ -496,6 +496,7 @@
       setText('miniScene', `Server offline: ${error.message || error}`);
       $('miniScene')?.classList.add('is-error');
       setText('lastUpdated', 'Connection lost. Displayed values may be out of date. Retrying…');
+      setText('fetch-summary-status', 'Connection lost. Summary values may be out of date. Retrying…');
     } finally {
       window.setTimeout(poll, 4000);
     }
@@ -558,6 +559,7 @@
     setText('avgText', `${data.avgResponseMs || 0}ms`);
 
     renderArcus(data.arcus);
+    renderFetchSummary(data.fetchSummary);
 
     drawSparkline();
     renderRequests(recent);
@@ -567,6 +569,44 @@
       setText('miniScene', 'Server is responding. Services and activity update automatically.');
     } else if (!ok) {
       setText('miniScene', 'Some services need attention. Check Service health for details.');
+    }
+  }
+
+  function renderFetchSummary(summary) {
+    const available = summary?.groups?.arcus && summary?.groups?.pharmacy;
+    setText('fetch-summary-status', available
+      ? 'Since ' + new Date(summary.since).toLocaleString('en-GB', {timeZone: 'Asia/Bangkok'}) + ' (Bangkok time). Updates every 4 seconds.'
+      : 'Restart the pharmacy server to enable API fetch counters.');
+    for (const group of ['arcus', 'pharmacy']) {
+      const values = available ? summary.groups[group] : {};
+      const metrics = $('fetch-' + group + '-metrics');
+      const rows = $('fetch-' + group + '-rows');
+      if (!metrics || !rows) continue;
+      metrics.replaceChildren();
+      for (const [label, value] of [['Total', values.calls], ['Successful', values.ok], ['Failed', values.failed], ['Avg. ms', values.avgMs]]) {
+        const item = document.createElement('div'); item.className = 'fetch-metric';
+        const name = document.createElement('span'); name.textContent = label;
+        const count = document.createElement('strong'); count.textContent = value == null ? '—' : Number(value).toLocaleString();
+        item.append(name, count); metrics.append(item);
+      }
+      rows.replaceChildren();
+      for (const endpoint of values.endpoints || []) {
+        const row = document.createElement('tr');
+        const cells = [endpoint.method + ' ' + endpoint.endpoint, endpoint.calls, endpoint.failed, endpoint.avgMs];
+        if (group === 'arcus') cells.push(endpoint.retries);
+        cells.forEach((value, index) => {
+          const cell = document.createElement('td'); cell.textContent = String(value ?? '—');
+          if (index === 2 && endpoint.failed) cell.className = 'fetch-failed';
+          row.append(cell);
+        });
+        rows.append(row);
+      }
+      if (!rows.children.length) {
+        const row = document.createElement('tr'), cell = document.createElement('td');
+        cell.colSpan = group === 'arcus' ? 5 : 4;
+        cell.textContent = available ? 'No API activity recorded since restart.' : 'Counters unavailable on the running server.';
+        row.append(cell); rows.append(row);
+      }
     }
   }
 
