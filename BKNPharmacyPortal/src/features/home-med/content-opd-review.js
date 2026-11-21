@@ -39,7 +39,7 @@
       #bkn-opd-clinical{margin:10px 0;padding:12px;border:1px solid #a7dfc2;border-radius:8px;background:#f0fdf5;color:#164734;font:13px/1.5 Tahoma,sans-serif}
       #bkn-opd-clinical .bkn-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#bkn-opd-clinical .bkn-head strong{flex:1}
       #bkn-opd-clinical button,#bkn-opd-overlay button{cursor:pointer;padding:6px 10px;border:1px solid #9bcbb3;border-radius:5px;background:white;color:#164734;font:inherit}
-      #bkn-opd-clinical .bkn-columns{display:grid;grid-template-columns:2fr 1fr;gap:12px}#bkn-opd-clinical article{white-space:pre-wrap;margin:6px 0;padding:8px;background:white;border-left:3px solid #67b88e}#bkn-opd-clinical time{font-size:11px;color:#526e62;display:block}
+      #bkn-opd-clinical .bkn-columns{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:12px}#bkn-opd-clinical article{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;padding:8px;background:white;border-left:3px solid #67b88e}#bkn-opd-clinical time{font-size:11px;color:#526e62;display:block}
       #bkn-opd-overlay{position:fixed;inset:72px 12px 12px 12px;z-index:10050;display:flex;flex-direction:column;background:#fff;border:1px solid #8bbca4;border-radius:9px;box-shadow:0 12px 40px #102b3440}#bkn-opd-overlay[hidden]{display:none}#bkn-opd-overlay header{padding:8px 12px;display:flex;align-items:center;gap:12px;background:#e8f7ee;color:#164734;font:14px Tahoma,sans-serif}#bkn-opd-overlay header strong{flex:1}#bkn-opd-overlay iframe{flex:1;width:100%;border:0;min-height:0}
       @media(max-width:800px){#bkn-opd-clinical .bkn-columns{grid-template-columns:1fr}}
       @media print{#bkn-opd-clinical,#bkn-opd-overlay{display:none!important}}
@@ -77,6 +77,7 @@
       if (!selected?.patientuid || !selected?.patientvisituid || !hdr['incus-token']) throw Error('context');
       // Only the selected details panel supplies identity; no root/tap fallback.
       state.context = {...page.userCtx, ...page.stateParams, ...selected, incusToken:hdr['incus-token'], mode:'opd'};
+      state.arcusHeaders = hdr;
       state.overlay.querySelector('header strong').textContent = 'ตรวจสอบยา / ประวัติการใช้ยา' + (selected.hn ? ' — HN ' + selected.hn : '');
       deliver(state);
       void loadLabs(state, hdr);
@@ -86,15 +87,18 @@
       else state.inline.querySelector('.bkn-data').textContent = 'ยังอ่านข้อมูลผู้ป่วยไม่ได้ กรุณาปิดและเปิด Details ใหม่ หรือกดโหลดใหม่';
     }
   }
+  function requestArcus(state, message) {
+    return new Promise(resolve => {
+      if (!isCurrent(state)) { resolve({ok:false}); return; }
+      chrome.runtime.sendMessage(message, response => {
+        const error = chrome.runtime.lastError;
+        resolve(error ? {ok:false} : response);
+      });
+    });
+  }
   async function loadLabs(state, headers) {
     try {
-      const reports = await BKNOpdLabs.load(state.context, headers, message => new Promise(resolve => {
-        if (!isCurrent(state)) { resolve({ok:false}); return; }
-        chrome.runtime.sendMessage(message, response => {
-          const error = chrome.runtime.lastError;
-          resolve(error ? {ok:false} : response);
-        });
-      }));
+      const reports = await BKNOpdLabs.load(state.context, headers, message => requestArcus(state, message));
       if (!isCurrent(state)) return;
       const host = state.inline.querySelector('.bkn-lab-content');
       if (!reports.length) { host.textContent = 'No lab results reported today (Bangkok time).'; return; }
@@ -108,13 +112,63 @@
     if (!isCurrent(state) || !state.context || !state.ready) return;
     state.frame.contentWindow.postMessage({type:'BKN_OPD_CONTEXT',nonce:state.nonce,context:state.context}, new URL(state.frame.src).origin);
   }
+  async function loadCcHpi(state, visits) {
+    const departments = new Map();
+    const pairs = [];
+    for (const visit of visits) {
+      if (!visit.visitUid || !visit.departmentUid) continue;
+      const key = visit.visitUid + '/' + visit.departmentUid;
+      if (departments.has(key)) continue;
+      departments.set(key, visit.department);
+      pairs.push(visit);
+    }
+    if (!pairs.length) return null;
+    const headers = {'content-type':'application/json;charset=UTF-8',appname:'ARCUSAIR',utcoffset:'420',hasanonymouspermission:'false'};
+    for (const key of ['incus-token','departmentuid','orguid','parentorguid','roleuid','useruid']) {
+      if (state.arcusHeaders[key]) headers[key] = state.arcusHeaders[key];
+    }
+    const patientuid = state.context.patientuid;
+    const response = await requestArcus(state, {
+      type:'BKN_SERVER_PROXY', url:location.origin + '/emr/cchpi/getlist', method:'POST', headers,
+      body:{patientuid, patientvisituid:pairs.map(v => v.visitUid), departmentuid:pairs.map(v => v.departmentUid)},
+    });
+    if (!response?.ok || !Array.isArray(response.json?.cchpis)) return null;
+    return response.json.cchpis.flatMap(entry => {
+      const key = entry.patientvisituid + '/' + entry.departmentuid;
+      if (entry.patientuid !== patientuid || !departments.has(key) || entry.statusflag === 'D') return [];
+      const complaints = (entry.cchpis || []).map(item => String(item.chiefcomplaint || '').trim()).filter(Boolean);
+      const hpi = String(entry.presentillness || '').trim();
+      const at = entry.createdat || entry.modifiedat;
+      return at && (complaints.length || hpi) ? [{at, department:departments.get(key), complaints, hpi}] : [];
+    }).sort((a, b) => new Date(b.at) - new Date(a.at));
+  }
   function renderSummary(state, data) {
     const d = data || {};
-    const plainNote = html => new DOMParser().parseFromString(String(html || ''), 'text/html').body.textContent || '';
     const date = value => { const dt = new Date(value); return Number.isNaN(dt.getTime()) ? '' : dt.toLocaleString('th-TH'); };
-    const notes = (Array.isArray(d.doctorNotes) ? d.doctorNotes : []).map(n => `<article><b>${escape(n.provider || 'แพทย์')}</b><time>${escape(date(n.at))}</time>${escape(plainNote(n.html))}</article>`).join('');
+    const bangkok = {timeZone:'Asia/Bangkok'};
+    const today = new Date().toLocaleDateString('th-TH', bangkok);
+    const ccHpi = rows => Array.isArray(rows)
+      ? rows.filter(row => new Date(row.at).toLocaleDateString('th-TH', bangkok) === today).map(row => {
+        const cc = row.complaints.length ? `<div><b>CC</b> ${escape(row.complaints.join('\n'))}</div>` : '';
+        const hpi = row.hpi ? `<div><b>HPI</b> ${escape(row.hpi)}</div>` : '';
+        return `<article><b>${escape(row.department)}</b><time>${escape(new Date(row.at).toLocaleString('th-TH', bangkok))}</time>${cc}${hpi}</article>`;
+      }).join('') || '<p>ไม่มีข้อมูล CC/HPI วันนี้</p>'
+      : '<p>ไม่สามารถโหลด CC/HPI ได้</p>';
     const visits = (Array.isArray(d.visits) ? d.visits : []).filter(v => v.isCurrent).map(v => `<article><b>${escape(v.department)}</b><time>${escape(date(v.date))}</time>${escape(v.provider)}\n${escape(v.complaint)}</article>`).join('');
-    state.inline.querySelector('.bkn-data').innerHTML = `<div class="bkn-columns"><div><b>บันทึกแพทย์</b>${notes || '<p>ไม่มีบันทึกแพทย์</p>'}</div><div><b>สรุปการตรวจครั้งนี้</b>${visits || '<p>ไม่มีข้อมูลสรุปการตรวจ</p>'}</div></div>`;
+    const appointments = (d.appointmentText || '').split('\n').filter(line => line.trim()).map(line => {
+      const [time, details] = line.split('\t');
+      return details === undefined
+        ? `<p>${escape(time)}</p>`
+        : `<article><time>${escape(time)}</time>${escape(details)}</article>`;
+    }).join('');
+    const hasCcHpi = Array.isArray(d.currentCcHpi);
+    state.inline.querySelector('.bkn-data').innerHTML = `<div class="bkn-columns"><div><b>Current CC/HPI</b><div class="bkn-cc-hpi">${hasCcHpi ? ccHpi(d.currentCcHpi) : '<p>กำลังโหลด CC/HPI…</p>'}</div></div><div><b>สรุปการตรวจครั้งนี้</b>${visits || '<p>ไม่มีข้อมูลสรุปการตรวจ</p>'}</div><div><b>นัดหมายครั้งถัดไป</b>${appointments || '<p>ไม่มีข้อมูลนัดหมาย</p>'}</div></div>`;
+    if (!hasCcHpi) {
+      const host = state.inline.querySelector('.bkn-cc-hpi');
+      void loadCcHpi(state, Array.isArray(d.visits) ? d.visits : []).catch(() => null).then(rows => {
+        if (isCurrent(state) && host.isConnected) host.innerHTML = ccHpi(rows);
+      });
+    }
   }
   window.addEventListener('message', event => {
     const state = active;

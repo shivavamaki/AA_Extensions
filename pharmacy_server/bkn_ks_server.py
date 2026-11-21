@@ -849,6 +849,7 @@ def build_opd_visit_history(ctx, current_visit_uid='', visitcount=5):
 ARCUS_VITALS_URL     = ARCUS_BASE + '/emr/observation/getlatestemrbannervitalsigns'
 ARCUS_SUMMARY_URL    = ARCUS_BASE + '/emr/summary/getemrsummaryvisit'
 ARCUS_DOCTORNOTE_URL = ARCUS_BASE + '/emr/doctornote/search'
+ARCUS_CCHPI_URL      = ARCUS_BASE + '/emr/cchpi/getlist'
 # Fixed valuecode used by ArcusAir's own summary call (note-entry type).
 ARCUS_SUMMARY_NOTENTYPEUID = '5b3c67b88c9df34c3e943525'
 
@@ -969,11 +970,57 @@ def _sanitize_note_html(html):
     s = _NOTE_TAG_RE.sub(_clean, s)
     return s.strip()
 
+def fetch_today_cc_hpi(ctx, visits):
+    """Fetch CC/HPI for the patient's visit/department pairs and keep today's entries."""
+    patient_uid = ctx.get('patientuid')
+    departments = {
+        (v['visitUid'], v['departmentUid']): v.get('department', '') for v in visits
+        if v.get('visitUid') and v.get('departmentUid')
+    }
+    if not patient_uid or not departments:
+        return None
+    visit_uids, department_uids = zip(*departments)
+    today = _bangkok_today()
+    data = _arcus_post_json(ARCUS_CCHPI_URL, ctx, {
+        'patientuid': patient_uid,
+        'patientvisituid': list(visit_uids),
+        'departmentuid': list(department_uids),
+    }, retries=1, timeout=12)
+    entries = data.get('cchpis')
+    if not isinstance(entries, list):
+        return None
+
+    bangkok = timezone(timedelta(hours=7))
+    rows = []
+    for entry in entries:
+        pair = (entry.get('patientvisituid'), entry.get('departmentuid'))
+        if entry.get('patientuid') != patient_uid or pair not in departments:
+            continue
+        at = entry.get('createdat') or entry.get('modifiedat') or ''
+        try:
+            recorded = datetime.fromisoformat(at.replace('Z', '+00:00'))
+        except ValueError:
+            continue
+        if recorded.tzinfo is None or recorded.astimezone(bangkok).date().isoformat() != today:
+            continue
+        complaints = [
+            item['chiefcomplaint'].strip() for item in (entry.get('cchpis') or [])
+            if isinstance(item.get('chiefcomplaint'), str) and item['chiefcomplaint'].strip()
+        ]
+        hpi = (entry.get('presentillness') or '').strip()
+        if complaints or hpi:
+            rows.append({
+                'at': recorded.astimezone(timezone.utc).isoformat(),
+                'department': departments[pair],
+                'complaints': complaints,
+                'hpi': hpi,
+            })
+    return sorted(rows, key=lambda row: row['at'], reverse=True)
+
+
 def build_opd_visit_summary(ctx):
-    """Assemble the OPD current-visit summary panel: {vitals, visits, doctorNotes}.
-    Each part best-effort; the visit summary supplies the visit's department for a
-    correctly-scoped doctornote fetch and the careprovider names for the notes."""
-    out = {'vitals': [], 'visits': [], 'doctorNotes': []}
+    """Assemble OPD vitals, visit history, doctor notes and today's CC/HPI."""
+    out = {'vitals': [], 'visits': [], 'doctorNotes': [], 'currentCcHpi': None}
     cur_uid = ctx.get('patientvisituid', '')
     # 1) Vitals.
     try:
@@ -999,12 +1046,11 @@ def build_opd_visit_summary(ctx):
                     dept_uid = r['departmentUid']; break
     except Exception:
         pass
-    # 3) Doctor notes (scoped to the visit's department when known).
-    try:
-        out['doctorNotes'] = build_doctor_notes(
-            fetch_arcus_doctor_notes(ctx, dept_uid), prov_by_uid)
-    except Exception:
-        pass
+    out.update(_gather({
+        'doctorNotes': (lambda: build_doctor_notes(
+            fetch_arcus_doctor_notes(ctx, dept_uid), prov_by_uid), []),
+        'currentCcHpi': (lambda: fetch_today_cc_hpi(ctx, out['visits']), None),
+    }))
     return out
 
 

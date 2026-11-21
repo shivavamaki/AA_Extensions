@@ -5,7 +5,7 @@ await page.route('https://arcusair.bdms.co.th/**', r=>r.fulfill({contentType:'te
 await page.route('https://extension.test/**', r=>r.fulfill({contentType:'text/html',body:`<html><body><p>Synthetic review</p><script>
 const nonce=new URLSearchParams(location.hash.slice(1)).get('opdEmbed');
 parent.postMessage({type:'BKN_OPD_READY',nonce},'https://arcusair.bdms.co.th');
-addEventListener('message',e=>{if(e.data.type==='BKN_OPD_CONTEXT')parent.postMessage({type:'BKN_OPD_SUMMARY',nonce,data:{vitals:[{key:'WT',value:'60',unit:'kg'}],doctorNotes:[{provider:'Synthetic doctor',html:'<b>Example note</b>'}],visits:[{isCurrent:true,department:'Synthetic clinic',complaint:'Example complaint'}]}},'https://arcusair.bdms.co.th')});
+addEventListener('message',e=>{if(e.data.type==='BKN_OPD_CONTEXT')parent.postMessage({type:'BKN_OPD_SUMMARY',nonce,data:{vitals:[{key:'WT',value:'60',unit:'kg'}],currentCcHpi:[{at:new Date().toISOString(),department:'Synthetic clinic',complaints:['Synthetic CC'],hpi:'Synthetic HPI'},{at:'2000-01-01T00:00:00Z',complaints:['Old CC'],hpi:''}],visits:[{isCurrent:true,department:'Synthetic clinic',complaint:'Example complaint'}]}},'https://arcusair.bdms.co.th')});
 </script></body></html>`}));
 await page.goto('https://arcusair.bdms.co.th/#!/pharmacy/dispenseworkbench/pharmacy/dispense');
 await page.evaluate(()=>{
@@ -22,7 +22,9 @@ await page.addScriptTag({path:"\\\\10.134.10.70\\Pharmacy\\EXT\\BKNPharmacyPorta
 await page.waitForTimeout(350);
 if(await page.locator('#bkn-opd-clinical').count() || await page.evaluate(()=>window.extractCalls))throw Error('Assistant started feature');
 await page.evaluate(()=>document.getElementById('roleHeader').textContent='BANGKOK HOSPITAL KHON KAEN - Outpatient Pharmacy (Floor 1) - Pharmacist');
-await page.waitForFunction(()=>document.querySelector('#bkn-opd-clinical .bkn-data')?.textContent.includes('Synthetic doctor'));
+await page.waitForFunction(()=>document.querySelector('#bkn-opd-clinical .bkn-data')?.textContent.includes('Synthetic HPI'));
+const ccHpi = await page.locator('.bkn-columns > div').first().textContent();
+if (!ccHpi.includes('Current CC/HPI') || !ccHpi.includes('Synthetic CC') || ccHpi.includes('Old CC')) throw Error('Incorrect current CC/HPI');
 if(await page.locator('#bkn-opd-clinical .bkn-vital').count())throw Error('Duplicate vitals');
 if(await page.locator('#bkn-opd-clinical').count()!==1)throw Error('Duplicate section');
 if(!await page.evaluate(()=>document.querySelector('#bkn-opd-clinical').nextElementSibling.textContent==='Other Orders'))throw Error('Wrong placement');
@@ -52,7 +54,7 @@ if(await page.locator('#bkn-opd-overlay').isVisible())throw Error('Escape did no
 const oldNonce=await page.locator('#bkn-opd-overlay iframe').getAttribute('src');
 await page.evaluate(()=>{document.querySelector('patient-emr-banner').textContent='HN SYNTHETIC-B';document.querySelector('h4').textContent='Order Details (SYNTHETIC-B)'});
 await page.waitForFunction(old=>document.querySelector('#bkn-opd-overlay iframe')?.src!==old,oldNonce);
-await page.waitForFunction(()=>document.querySelector('#bkn-opd-clinical .bkn-data')?.textContent.includes('Synthetic doctor'));
+await page.waitForFunction(()=>document.querySelector('#bkn-opd-clinical .bkn-data')?.textContent.includes('Synthetic HPI'));
 if(await page.locator('#bkn-opd-clinical .bkn-vital').count())throw Error('Duplicate vitals');
 for(const role of ['Pharmacist Assistant','Nurse','']) {
  await page.evaluate(role=>document.getElementById('roleHeader').textContent=role ? 'BANGKOK HOSPITAL KHON KAEN - Outpatient Pharmacy (Floor 1) - '+role : '',role);

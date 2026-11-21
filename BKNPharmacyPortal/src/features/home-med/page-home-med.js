@@ -1862,6 +1862,7 @@ async function fetchAndRender() {
       patient: data.patient, allergies: data.allergies,
       diagnosis: _context && _context.diagnosis,
       ...(data.visitSummary || {}),   // vitals, visits, doctorNotes
+      appointmentText: data.appointmentText,
     });
     // Sync the pharmacist-note textarea with the value loaded from the cache.
     const _ta = document.getElementById("pharmNote");
