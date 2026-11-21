@@ -321,7 +321,12 @@ function _arcusExtractAngularCtx() {
 
     // Read the active dispense details panel explicitly; root/tap context may
     // still refer to the previously selected patient during a list selection.
-    var detailPanel = document.querySelector('md-content[ng-if="vm.showdetailspanel"]');
+    var detailPanels = Array.from(document.querySelectorAll('md-content[ng-if="vm.showdetailspanel"]')).filter(function(panel) {
+      return panel.getClientRects().length && Array.from(panel.querySelectorAll('h4')).some(function(heading) {
+        return heading.getClientRects().length && /^\s*Order Details\b/i.test(heading.textContent);
+      });
+    });
+    var detailPanel = detailPanels.length === 1 ? detailPanels[0] : null;
     if (detailPanel) {
       var panelScope = angular.element(detailPanel).scope();
       for (var pd = 0; pd < 8 && panelScope; pd++, panelScope = panelScope.$parent) {

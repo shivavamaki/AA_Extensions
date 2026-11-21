@@ -2,27 +2,227 @@
 (() => {
   const guard = Symbol.for('BKN_OPD_REVIEW');
   if (document[guard]) return;
+  let sheetUrl;
+  try {
+    sheetUrl = chrome.runtime.getURL('src/features/home-med/OPD-Sheet.html');
+  } catch (_) {
+    return;
+  }
   document[guard] = true;
   const route = '#!/pharmacy/dispenseworkbench/pharmacy/dispense';
-  const selector = 'md-content[ng-if="vm.showdetailspanel"].stickydiv';
+  const selector = 'md-content[ng-if="vm.showdetailspanel"]';
   let active = null, scheduled = null;
+  const listeners = new AbortController();
+  function hasExtensionContext() {
+    if (listeners.signal.aborted) return false;
+    try {
+      if (chrome.runtime?.id) return true;
+    } catch (_) {
+      // Chrome can invalidate this content script while the ArcusAir tab stays open.
+    }
+    listeners.abort();
+    observer.disconnect();
+    clearTimeout(scheduled);
+    clear();
+    delete document[guard];
+    return false;
+  }
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function pharmacistRoleEnabled() {
     const headers = [...document.querySelectorAll('div[layout="column"][show-gt-sm].font-size-14-imp.ng-binding')]
       .filter(el => el.getClientRects().length && el.textContent.includes(' - '));
     return headers.length > 0 && headers.every(el => el.textContent.trim().split(' - ').pop().trim() === 'Pharmacist');
   }
+  function orderHeading(panel) {
+    return [...panel.querySelectorAll('h4')].find(el =>
+      el.getClientRects().length && /^\s*Order Details\b/i.test(el.textContent));
+  }
   function isCurrent(state) {
-    if (!pharmacistRoleEnabled() || active !== state || !location.hash.startsWith(route) || !state.panel.isConnected || !state.panel.getClientRects().length) return false;
-    const body = state.panel.querySelector(':scope > div.ng-isolate-scope.flex-initial');
-    const heading = body && [...body.children].find(el => el.matches('h4') && /Order Details/i.test(el.textContent));
+    if (!hasExtensionContext() || !pharmacistRoleEnabled() || active !== state || !location.hash.startsWith(route) || !state.panel.isConnected || !state.panel.getClientRects().length) return false;
+    const heading = orderHeading(state.panel);
     const banner = state.panel.querySelector('patient-emr-banner');
     return !!heading && (banner?.textContent || '') + '|' + heading.textContent === state.signature;
   }
   function clear() {
     if (!active) return;
     clearTimeout(active.retry);
+    active.medicationChecks?.forEach(({checkbox}) => checkbox?.remove());
     active.inline.remove(); active.overlay.remove(); active = null;
+  }
+  function medicationRows(panel) {
+    const statusColumn = [...panel.querySelectorAll('#ordertable thead th')]
+      .find(th => th.textContent.trim().toLowerCase() === 'status')?.cellIndex;
+    return [...panel.querySelectorAll('#ordertable tbody > tr[ng-repeat-start]')]
+      .filter(row => row.getAttribute('ng-repeat-start').includes('selecteddispense.patientorderitems')
+        && row.cells[4] && !row.classList.contains('cancel-order') && row.getClientRects().length)
+      .map(row => ({
+        row,
+        code:row.querySelector('td[id^="showMonographcode"]')?.textContent.trim(),
+        name:row.cells[2]?.textContent.trim(),
+        allocated:row.cells[statusColumn]?.textContent.trim() === 'Allocated',
+      }))
+      .filter(({code, name}) => code || name);
+  }
+  function updateMedicationChecks(state, heading) {
+    const orderNumber = heading.textContent.match(/Order Details\s*\(\s*([OE]\d+)\s*\)/i)?.[1]?.toUpperCase();
+    state.checkOrderNumber = orderNumber;
+    state.logButton.hidden = !orderNumber;
+    const rows = orderNumber ? medicationRows(state.panel) : [];
+    const checks = state.medicationChecks || [];
+    const unchanged = checks.length === rows.length && rows.every(({row, allocated}, i) =>
+      checks[i].row === row
+      && (allocated ? checks[i].checkbox?.parentElement === row.cells[4] : !checks[i].checkbox)
+      && checks[i].signature === row.textContent.trim().replace(/\s+/g, ' '));
+    if (unchanged) return;
+
+    checks.forEach(({checkbox}) => checkbox?.remove());
+    medicationCheckError(state, '');
+    state.medicationChecks = rows.map(({row, code, name, allocated}) => {
+      // Keep the saved snapshot and row indexes stable across status changes.
+      const signature = row.textContent.trim().replace(/\s+/g, ' ');
+      if (!allocated) return {row, signature, code, name};
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.disabled = true;
+      checkbox.className = 'bkn-med-check';
+      checkbox.title = 'ตรวจสอบยารายการนี้';
+      checkbox.setAttribute('aria-label', 'ตรวจสอบยา ' + [code, name].filter(Boolean).join(' '));
+      checkbox.addEventListener('click', event => event.stopPropagation());
+      checkbox.addEventListener('change', event => {
+        event.stopPropagation();
+        if (!isCurrent(state)) { queue(); return; }
+        updateMedicationChecks(state, heading);
+        const index = state.medicationChecks.findIndex(entry => entry.checkbox === checkbox);
+        if (index !== -1) void saveMedicationCheck(state, index, checkbox.checked);
+      });
+      row.cells[4].append(checkbox);
+      return {row, checkbox, signature, code, name};
+    });
+    state.savedChecks = null;
+    void loadMedicationChecks(state);
+  }
+  function medicationCheckError(state, message) {
+    const status = state.inline.querySelector('.bkn-med-check-status');
+    status.textContent = message;
+    status.hidden = !message;
+  }
+  async function medicationCheckDigest(values) {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(values)));
+    return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+  }
+  async function postMedicationCheck(body) {
+    const response = await window.BKNData.serverFetch('/api/opd-medication-check', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body,
+    });
+    return response?.ok ? response.json : null;
+  }
+  async function requestMedicationCheck(body) {
+    const data = await postMedicationCheck(body);
+    return Array.isArray(data?.checkedRows) ? data : null;
+  }
+  function medicationOrderKey(state) {
+    return medicationCheckDigest([
+      state.arcusHeaders.orguid || state.context.organisationuid || '',
+      state.context.patientuid, state.context.patientvisituid, state.checkOrderNumber,
+    ]);
+  }
+  function showSavedMedicationChecks(checks, saved) {
+    const checkedRows = new Set(saved.checkedRows);
+    checks.forEach(({checkbox}, index) => {
+      if (!checkbox) return;
+      checkbox.checked = checkedRows.has(index);
+      checkbox.disabled = false;
+    });
+  }
+  async function loadMedicationChecks(state) {
+    const checks = state.medicationChecks;
+    if (!checks?.some(({checkbox}) => checkbox)) return;
+    if (!state.context) return;
+    const current = () => isCurrent(state) && state.medicationChecks === checks;
+    try {
+      const orderKey = await medicationOrderKey(state);
+      const extraColumns = [...state.panel.querySelectorAll('#ordertable thead th')]
+        .filter(th => /administration instruction|comments/i.test(th.textContent)).map(th => th.cellIndex);
+      const snapshot = await medicationCheckDigest(checks.map(({row}) =>
+        [1, 2, 3, 4, ...extraColumns].map(i => row.cells[i]?.textContent.trim().replace(/\s+/g, ' ') || '')));
+      if (!current()) return;
+      const key = {orderKey, snapshot, orderNumber:state.checkOrderNumber,
+        medicines:checks.map(({code, name}) => ({code:(code || '').slice(0, 80), name:(name || '').slice(0, 240)}))};
+      const saved = await requestMedicationCheck(key).catch(() => null);
+      if (!current()) return;
+      state.savedChecks = {key, saved:saved || {checkedRows:[], storedSnapshot:null}};
+      showSavedMedicationChecks(checks, state.savedChecks.saved);
+    } catch (_) {
+      if (current()) medicationCheckError(state, 'โหลดสถานะการตรวจสอบไม่สำเร็จ');
+    }
+  }
+  async function saveMedicationCheck(state, row, checked) {
+    const checks = state.medicationChecks;
+    const previous = state.savedChecks;
+    if (!previous) return;
+    const checkbox = checks[row].checkbox;
+    checkbox.checked = previous.saved.checkedRows.includes(row);
+    const pharmacistName = state.pharmacistName;
+    if (!pharmacistName) {
+      medicationCheckError(state, 'ไม่พบชื่อเภสัชกรที่เข้าสู่ระบบ');
+      return;
+    }
+    medicationCheckError(state, '');
+    checkbox.disabled = true;
+    const saved = await requestMedicationCheck({
+      ...previous.key, storedSnapshot:previous.saved.storedSnapshot, row, checked, pharmacistName,
+    }).catch(() => null);
+    if (!isCurrent(state) || state.medicationChecks !== checks) return;
+    checkbox.disabled = false;
+    if (saved) {
+      const confirmed = new Set(previous.saved.checkedRows);
+      checkbox.checked = saved.checkedRows.includes(row);
+      if (checkbox.checked) confirmed.add(row);
+      else confirmed.delete(row);
+      previous.saved.checkedRows = [...confirmed];
+      previous.saved.storedSnapshot = saved.storedSnapshot;
+    } else {
+      medicationCheckError(state, 'บันทึกการตรวจสอบไม่สำเร็จ');
+    }
+  }
+  async function openMedicationLog(state) {
+    if (!isCurrent(state) || !state.context || !state.checkOrderNumber) return;
+    const dialog = state.inline.querySelector('.bkn-check-log');
+    if (dialog.open) return;
+    const status = dialog.querySelector('[role="status"]');
+    const table = dialog.querySelector('table');
+    const rows = table.tBodies[0];
+    const request = state.logRequest = Symbol();
+    const orderNumber = state.checkOrderNumber;
+    dialog.querySelector('h2').textContent = 'Log · ' + orderNumber;
+    status.textContent = 'กำลังโหลด…';
+    table.hidden = true;
+    rows.replaceChildren();
+    dialog.showModal();
+
+    try {
+      const orderKey = await medicationOrderKey(state);
+      if (!isCurrent(state) || !dialog.open || state.logRequest !== request) return;
+      const data = await postMedicationCheck({action:'log', orderKey, orderNumber});
+      if (!isCurrent(state) || !dialog.open || state.logRequest !== request) return;
+      if (!Array.isArray(data?.checks)) throw Error('Invalid check log response');
+      const format = new Intl.DateTimeFormat('th-TH', {
+        timeZone:'Asia/Bangkok', dateStyle:'short', timeStyle:'medium',
+      });
+      for (const check of data.checks) {
+        const row = rows.insertRow();
+        const timestamp = check.checkedAt ? new Date(check.checkedAt) : null;
+        row.insertCell().textContent = check.medicine || 'รายการ ' + check.row;
+        row.insertCell().textContent = timestamp && Number.isFinite(timestamp.getTime()) ? format.format(timestamp) : '—';
+        row.insertCell().textContent = check.pharmacistName || '—';
+      }
+      table.hidden = !data.checks.length;
+      status.textContent = data.checks.length ? '' : 'ยังไม่มีรายการยาที่ตรวจสอบแล้ว';
+    } catch (_) {
+      if (isCurrent(state) && dialog.open && state.logRequest === request) {
+        status.textContent = 'โหลดประวัติการตรวจสอบไม่สำเร็จ';
+      }
+    }
   }
   function setOpen(state, open) {
     if (!isCurrent(state)) { clear(); queue(); return; }
@@ -31,18 +231,37 @@
     if (open) state.close.focus();
     else state.toggle.focus();
   }
-  function create(panel, anchor, signature) {
+  function placeReview(inline, body, anchor) {
+    if (anchor) {
+      if (inline.nextElementSibling !== anchor) anchor.before(inline);
+    } else if (inline.parentElement !== body || body.lastElementChild !== inline) {
+      body.append(inline);
+    }
+  }
+  function create(panel, body, anchor, signature) {
     clear();
     const inline = document.createElement('section');
     inline.id = 'bkn-opd-clinical';
     inline.innerHTML = `<style>
       #bkn-opd-clinical{margin:10px 0;padding:12px;border:1px solid #a7dfc2;border-radius:8px;background:#f0fdf5;color:#164734;font:13px/1.5 Tahoma,sans-serif}
       #bkn-opd-clinical .bkn-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#bkn-opd-clinical .bkn-head strong{flex:1}
+      #ordertable td:has(> .bkn-med-check){white-space:nowrap}
+      #ordertable .bkn-med-check{appearance:auto;display:inline-block;accent-color:#18754e;cursor:pointer;width:16px;height:16px;margin:0 0 0 5px;vertical-align:middle}
+      #ordertable tr:has(> td > .bkn-med-check:checked),#ordertable tr:has(> td > .bkn-med-check:checked)>td{background-color:#e1f5e9!important}
+      #bkn-opd-clinical .bkn-med-check-status{font-weight:600;margin:6px 0}
+      #bkn-opd-clinical .bkn-check-log{padding:0;border:1px solid #8bbca4;border-radius:8px;background:white;color:#164734;width:min(600px,calc(100vw - 32px));max-height:70vh;box-shadow:0 10px 32px #102b3440}
+      #bkn-opd-clinical .bkn-check-log::backdrop{background:#14251e55}
+      #bkn-opd-clinical .bkn-check-log header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;background:#e8f7ee}
+      #bkn-opd-clinical .bkn-check-log h2{margin:0;font:600 15px Tahoma,sans-serif}
+      #bkn-opd-clinical .bkn-check-log table{width:100%;border-collapse:collapse;text-align:left}
+      #bkn-opd-clinical .bkn-check-log th,#bkn-opd-clinical .bkn-check-log td{padding:8px 12px;border-bottom:1px solid #dcebe2;vertical-align:top;overflow-wrap:anywhere}
+      #bkn-opd-clinical .bkn-check-log [role="status"]{margin:12px}
+      #bkn-opd-clinical .bkn-check-log [role="status"]:empty{display:none}
       #bkn-opd-clinical button,#bkn-opd-overlay button{cursor:pointer;padding:6px 10px;border:1px solid #9bcbb3;border-radius:5px;background:white;color:#164734;font:inherit}
       #bkn-opd-clinical .bkn-columns{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:12px}#bkn-opd-clinical article{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;padding:8px;background:white;border-left:3px solid #67b88e}#bkn-opd-clinical time{font-size:11px;color:#526e62;display:block}
       #bkn-opd-overlay{position:fixed;inset:72px 12px 12px 12px;z-index:10050;display:flex;flex-direction:column;background:#fff;border:1px solid #8bbca4;border-radius:9px;box-shadow:0 12px 40px #102b3440}#bkn-opd-overlay[hidden]{display:none}#bkn-opd-overlay header{padding:8px 12px;display:flex;align-items:center;gap:12px;background:#e8f7ee;color:#164734;font:14px Tahoma,sans-serif}#bkn-opd-overlay header strong{flex:1}#bkn-opd-overlay iframe{flex:1;width:100%;border:0;min-height:0}
       @media(max-width:800px){#bkn-opd-clinical .bkn-columns{grid-template-columns:1fr}}
-      @media print{#bkn-opd-clinical,#bkn-opd-overlay{display:none!important}}
+      @media print{#bkn-opd-clinical,#bkn-opd-overlay,#ordertable .bkn-med-check{display:none!important}}
       #bkn-opd-clinical .bkn-labs{container-type:inline-size;margin-top:12px;border-top:1px solid #bed5df;padding-top:10px;color:#173e55}
       #bkn-opd-clinical .bkn-labs h3{font:600 14px Tahoma,sans-serif;margin:0 0 8px}#bkn-opd-clinical .bkn-lab-panels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
       #bkn-opd-clinical .bkn-lab-panel{min-width:0;background:#fff;border:1px solid #cbdfe9;border-radius:5px;max-height:380px;overflow:auto}#bkn-opd-clinical .bkn-lab-panel header{background:#eef6fa;padding:7px 9px;position:sticky;top:0;display:flex;justify-content:space-between;gap:8px}#bkn-opd-clinical .bkn-labs table{width:100%;table-layout:fixed;border-collapse:collapse;font:12px/1.5 Tahoma,sans-serif}#bkn-opd-clinical .bkn-labs th,#bkn-opd-clinical .bkn-labs td{padding:5px 8px;text-align:left;border-bottom:1px solid #edf2f5;overflow-wrap:anywhere}#bkn-opd-clinical .bkn-labs th{color:#587381;font-weight:400}#bkn-opd-clinical .bkn-lab-H{color:#a02728;background:#fff1f0}#bkn-opd-clinical .bkn-lab-L{color:#225a9b;background:#eff6ff}#bkn-opd-clinical .bkn-lab-value{font-weight:600;white-space:pre-wrap}
@@ -50,21 +269,23 @@
       @container(max-width:1100px){#bkn-opd-clinical .bkn-lab-panels{grid-template-columns:repeat(3,minmax(0,1fr))}}
       @container(max-width:800px){#bkn-opd-clinical .bkn-lab-panels{grid-template-columns:repeat(2,minmax(0,1fr))}}
       @container(max-width:520px){#bkn-opd-clinical .bkn-lab-panels{grid-template-columns:minmax(0,1fr)}}
-    </style><div class="bkn-head"><strong>สรุปข้อมูลประกอบการตรวจสอบยา</strong><button type="button" aria-expanded="false">ตรวจสอบยา / ประวัติการใช้ยา</button><button type="button" class="bkn-retry">โหลดใหม่</button></div><div class="bkn-data" role="status">กำลังโหลดข้อมูลการตรวจครั้งนี้…</div><section class="bkn-labs" aria-label="Today Lab result"><h3>Today Lab result</h3><div class="bkn-lab-content" role="status">Loading lab results…</div></section>`;
-    anchor.before(inline);
+    </style><div class="bkn-head"><strong>สรุปข้อมูลประกอบการตรวจสอบยา</strong><button type="button" aria-expanded="false">ตรวจสอบยา / ประวัติการใช้ยา</button><button type="button" class="bkn-retry">โหลดใหม่</button><button type="button" class="bkn-log-button" aria-haspopup="dialog" disabled hidden>Log</button></div><p class="bkn-med-check-status" role="status" hidden></p><div class="bkn-data" role="status">กำลังโหลดข้อมูลการตรวจครั้งนี้…</div><section class="bkn-labs" aria-label="Today Lab result"><h3>Today Lab result</h3><div class="bkn-lab-content" role="status">Loading lab results…</div></section><dialog class="bkn-check-log" aria-labelledby="bkn-check-log-title"><header><h2 id="bkn-check-log-title">Log</h2><form method="dialog"><button type="submit" aria-label="ปิด" autofocus>×</button></form></header><p role="status"></p><table hidden><thead><tr><th scope="col">Medicine</th><th scope="col">Checked time</th><th scope="col">Pharmacist</th></tr></thead><tbody></tbody></table></dialog>`;
+    placeReview(inline, body, anchor);
     const overlay = document.createElement('section');
     overlay.id = 'bkn-opd-overlay'; overlay.hidden = true;
     overlay.setAttribute('role', 'region'); overlay.setAttribute('aria-label','ตรวจสอบรายการยา');
     overlay.innerHTML = '<header><strong>ตรวจสอบยา / ประวัติการใช้ยา</strong><button type="button">ปิด</button></header>';
     const frame = document.createElement('iframe'); frame.title = 'OPD medication review';
     const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join('');
-    frame.src = chrome.runtime.getURL('src/features/home-med/OPD-Sheet.html') + '#opdEmbed=' + nonce;
+    frame.src = sheetUrl + '#opdEmbed=' + nonce;
     overlay.append(frame); document.body.append(overlay);
     const state = active = {panel, signature, inline, overlay, frame, nonce, context:null, ready:false, attempts:0,
-      toggle:inline.querySelector('button'), close:overlay.querySelector('button')};
+      toggle:inline.querySelector('button'), close:overlay.querySelector('button'),
+      logButton:inline.querySelector('.bkn-log-button')};
     state.toggle.addEventListener('click', () => setOpen(state, overlay.hidden));
     state.close.addEventListener('click', () => setOpen(state, false));
     inline.querySelector('.bkn-retry').addEventListener('click', () => { clear(); queue(); });
+    state.logButton.addEventListener('click', () => { void openMedicationLog(state); });
     void loadContext(state);
   }
   async function loadContext(state) {
@@ -77,7 +298,11 @@
       if (!selected?.patientuid || !selected?.patientvisituid || !hdr['incus-token']) throw Error('context');
       // Only the selected details panel supplies identity; no root/tap fallback.
       state.context = {...page.userCtx, ...page.stateParams, ...selected, incusToken:hdr['incus-token'], mode:'opd'};
+      const user = page._raw.UserContext;
+      state.pharmacistName = String(user?.DisplayName || user?.displayName || page.userCtx?.pharmacistName || '').trim().slice(0, 160);
       state.arcusHeaders = hdr;
+      state.logButton.disabled = false;
+      void loadMedicationChecks(state);
       state.overlay.querySelector('header strong').textContent = 'ตรวจสอบยา / ประวัติการใช้ยา' + (selected.hn ? ' — HN ' + selected.hn : '');
       deliver(state);
       void loadLabs(state, hdr);
@@ -90,10 +315,16 @@
   function requestArcus(state, message) {
     return new Promise(resolve => {
       if (!isCurrent(state)) { resolve({ok:false}); return; }
-      chrome.runtime.sendMessage(message, response => {
-        const error = chrome.runtime.lastError;
-        resolve(error ? {ok:false} : response);
-      });
+      try {
+        chrome.runtime.sendMessage(message, response => {
+          if (!hasExtensionContext()) { resolve({ok:false}); return; }
+          const error = chrome.runtime.lastError;
+          resolve(error ? {ok:false} : response);
+        });
+      } catch (_) {
+        hasExtensionContext();
+        resolve({ok:false});
+      }
     });
   }
   async function loadLabs(state, headers) {
@@ -155,14 +386,17 @@
       }).join('') || '<p>ไม่มีข้อมูล CC/HPI วันนี้</p>'
       : '<p>ไม่สามารถโหลด CC/HPI ได้</p>';
     const visits = (Array.isArray(d.visits) ? d.visits : []).filter(v => v.isCurrent).map(v => `<article><b>${escape(v.department)}</b><time>${escape(date(v.date))}</time>${escape(v.provider)}\n${escape(v.complaint)}</article>`).join('');
-    const appointments = (d.appointmentText || '').split('\n').filter(line => line.trim()).map(line => {
-      const [time, details] = line.split('\t');
-      return details === undefined
-        ? `<p>${escape(time)}</p>`
-        : `<article><time>${escape(time)}</time>${escape(details)}</article>`;
-    }).join('');
+    const noAppointmentMessage = 'ไม่มีนัดติดตามอาการ แต่ถ้าพบอาการผิดปรกติหรืออาการแย่ลง แนะนำให้กลับมาพบแพทย์เพื่อตรวจเพิ่มเติม';
+    const appointments = (d.appointmentText || '').split('\n')
+      .map(line => line.trim()).filter(line => line && line !== noAppointmentMessage)
+      .map(line => {
+        const [time, details] = line.split('\t');
+        return details === undefined
+          ? `<p>${escape(time)}</p>`
+          : `<article><time>${escape(time)}</time>${escape(details)}</article>`;
+      }).join('');
     const hasCcHpi = Array.isArray(d.currentCcHpi);
-    state.inline.querySelector('.bkn-data').innerHTML = `<div class="bkn-columns"><div><b>Current CC/HPI</b><div class="bkn-cc-hpi">${hasCcHpi ? ccHpi(d.currentCcHpi) : '<p>กำลังโหลด CC/HPI…</p>'}</div></div><div><b>สรุปการตรวจครั้งนี้</b>${visits || '<p>ไม่มีข้อมูลสรุปการตรวจ</p>'}</div><div><b>นัดหมายครั้งถัดไป</b>${appointments || '<p>ไม่มีข้อมูลนัดหมาย</p>'}</div></div>`;
+    state.inline.querySelector('.bkn-data').innerHTML = `<div class="bkn-columns"><div><b>Current CC/HPI</b><div class="bkn-cc-hpi">${hasCcHpi ? ccHpi(d.currentCcHpi) : '<p>กำลังโหลด CC/HPI…</p>'}</div></div><div><b>สรุปการตรวจครั้งนี้</b>${visits || '<p>ไม่มีข้อมูลสรุปการตรวจ</p>'}</div><div><b>นัดหมายครั้งถัดไป</b>${appointments || '<p>No appointment data</p>'}</div></div>`;
     if (!hasCcHpi) {
       const host = state.inline.querySelector('.bkn-cc-hpi');
       void loadCcHpi(state, Array.isArray(d.visits) ? d.visits : []).catch(() => null).then(rows => {
@@ -177,35 +411,38 @@
     if (event.data.type === 'BKN_OPD_STATUS' && typeof event.data.text === 'string' && event.data.text.includes('❌')) state.inline.querySelector('.bkn-data').textContent = event.data.text;
     if (event.data.type === 'BKN_OPD_READY') { state.ready = true; deliver(state); }
     if (event.data.type === 'BKN_OPD_SUMMARY' && state.context) renderSummary(state, event.data.data);
-  });
-  document.addEventListener('keydown', event => { if (event.key === 'Escape' && active && !active.overlay.hidden) setOpen(active,false); });
+  }, {signal:listeners.signal});
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && active && !active.overlay.hidden) setOpen(active,false); }, {signal:listeners.signal});
   function sync() {
     scheduled = null;
-    if (!pharmacistRoleEnabled()) { clear(); return; }
-    const panel = location.hash.startsWith(route) && document.querySelector(selector);
-    if (!panel || !panel.getClientRects().length) { clear(); return; }
-    const body = panel.querySelector(':scope > div.ng-isolate-scope.flex-initial');
-    if (!body) { clear(); return; }
-    // Keep order identity separate from the requested insertion anchor.
-    const heading = [...body.children].find(el => el.matches('h4') && /Order Details/i.test(el.textContent));
+    if (!hasExtensionContext() || !pharmacistRoleEnabled()) { clear(); return; }
+    if (!location.hash.startsWith(route)) { clear(); return; }
+    const panels = [...document.querySelectorAll(selector)]
+      .filter(panel => panel.getClientRects().length && orderHeading(panel));
+    if (panels.length !== 1) { clear(); return; }
+    const [panel] = panels;
+    const heading = orderHeading(panel);
+    const body = panel.querySelector(':scope > div.ng-isolate-scope.flex-initial') || heading.parentElement;
     const anchor = [...body.querySelectorAll('h4')].find(el =>
       (el.getAttribute('ng-if') || '').replace(/\s/g, '') === 'vm.otherorders.length>0' ||
       el.textContent.trim() === 'Other Orders') ||
-      [...body.querySelectorAll('h4')].find(el => el.textContent.trim() === 'Patient Tracking') ||
-      body.querySelector(':scope > h4:nth-child(8)');
-    if (!heading || !anchor) { clear(); return; }
+      [...body.querySelectorAll('h4')].find(el => el.textContent.trim() === 'Patient Tracking');
     const banner = panel.querySelector('patient-emr-banner');
     const signature = (banner?.textContent || '') + '|' + heading.textContent;
     if (active?.panel === panel && active.signature === signature) {
       // Angular may add/remove Other Orders without changing the patient.
       // Move the existing summary without restarting its review session.
-      if (active.inline.nextElementSibling !== anchor) anchor.before(active.inline);
+      placeReview(active.inline, body, anchor);
+      updateMedicationChecks(active, heading);
       return;
     }
-    create(panel, anchor, signature);
+    create(panel, body, anchor, signature);
+    updateMedicationChecks(active, heading);
   }
-  function queue() { if (!scheduled) scheduled = setTimeout(sync, 200); }
-  new MutationObserver(queue).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style']});
-  window.addEventListener('hashchange',queue); window.addEventListener('popstate',queue);
+  function queue() { if (hasExtensionContext() && !scheduled) scheduled = setTimeout(sync, 200); }
+  const observer = new MutationObserver(queue);
+  observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style']});
+  window.addEventListener('hashchange',queue,{signal:listeners.signal});
+  window.addEventListener('popstate',queue,{signal:listeners.signal});
   queue();
 })();

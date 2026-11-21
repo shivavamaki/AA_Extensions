@@ -178,6 +178,8 @@ MED_PREPARATION_DIR = DATA_DIR / 'medication-preparation'
 MOBILE_AUTO_DIR = DATA_DIR / 'mobile-preparation-auto'
 IV_WORKLIST_DIR   = DATA_DIR / 'iv-worklist'
 OPD_QUEUE_DIR     = DATA_DIR / 'opd-queue'
+OPD_CHECK_DIR     = DATA_DIR / 'opd-medication-checks'
+OPD_CHECK_FILE    = DATA_DIR / 'opd-medication-checks.json'
 LOGS_DIR          = DATA_DIR / 'logs'
 WWW_DIR           = Path(__file__).parent / 'www'
 
@@ -2433,6 +2435,264 @@ def _atomic_write_text(path, text, encoding='utf-8'):
 def _atomic_write_json(path, data):
     _atomic_write_text(path, json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
 
+
+_OPD_CHECK_LOCK = threading.Lock()
+_OPD_CHECK_DIGEST = re.compile(r'[0-9a-f]{64}')
+_OPD_CHECK_ORDER = re.compile(r'[OE]\d{1,30}')
+_OPD_CHECK_ROLLOVER = None
+_OPD_CHECK_ARCHIVE_LOOKUPS = {}
+
+
+def _read_opd_check_store(path):
+    try:
+        store = json.loads(path.read_text(encoding='utf-8'))
+    except FileNotFoundError:
+        return {'orders': {}, 'unmatched': {}}
+    if not isinstance(store, dict) or any(not isinstance(store.get(key), dict) for key in ('orders', 'unmatched')):
+        raise ValueError('Invalid OPD check store')
+    return store
+
+
+def _opd_check_day(record):
+    try:
+        timestamp = datetime.fromisoformat(record['savedAt'].replace('Z', '+00:00'))
+        if timestamp.tzinfo is not None:
+            return timestamp.astimezone(timezone(timedelta(hours=7))).date().isoformat()
+    except (KeyError, AttributeError, ValueError):
+        pass
+    return ''
+
+
+def _merge_opd_check_record(store, record):
+    key = record['orderKey']
+    order = record.get('orderNumber')
+    if not isinstance(order, str) or not _OPD_CHECK_ORDER.fullmatch(order):
+        order = None
+    existing = store['orders'].get(order)
+    if order and (not existing or existing['orderKey'] == key):
+        bucket, index = store['orders'], order
+        pending = store['unmatched'].pop(key, None)
+        if pending and pending['savedAt'] > record['savedAt']:
+            record = {**pending, 'orderNumber': order}
+    else:
+        bucket, index = store['unmatched'], key
+        if not order and any(item['orderKey'] == key and item['savedAt'] >= record['savedAt']
+                             for item in store['orders'].values()):
+            return
+    if index not in bucket or bucket[index]['savedAt'] < record['savedAt']:
+        bucket[index] = record
+
+
+def _load_opd_check_store():
+    """Roll closed Bangkok days into daily archives under the caller's lock."""
+    global _OPD_CHECK_ROLLOVER
+    today = _bangkok_today()
+    store = _read_opd_check_store(OPD_CHECK_FILE)
+    rollover = (OPD_CHECK_FILE, OPD_CHECK_DIR, today)
+    if _OPD_CHECK_ROLLOVER == rollover:
+        return store
+    backup_dir = OPD_CHECK_DIR / 'backup_data'
+    if backup_dir.resolve().parent != OPD_CHECK_DIR.resolve():
+        raise OSError('Invalid OPD archive directory')
+    active = {'orders': {}, 'unmatched': {}}
+    closed = {}
+    archived_files = []
+    for bucket in ('orders', 'unmatched'):
+        for index, record in store[bucket].items():
+            day = _opd_check_day(record)
+            if day and day < today:
+                closed.setdefault(day, []).append(record)
+            else:
+                active[bucket][index] = record
+
+    for path in OPD_CHECK_DIR.glob('*.json'):
+        if not _OPD_CHECK_DIGEST.fullmatch(path.stem):
+            continue
+        try:
+            if path.is_symlink() or path.resolve().parent != OPD_CHECK_DIR.resolve():
+                continue
+            source_stat = path.stat()
+            saved = json.loads(path.read_text(encoding='utf-8'))
+        except (FileNotFoundError, ValueError):
+            continue
+        day = _opd_check_day(saved) if isinstance(saved, dict) else ''
+        rows = saved.get('checkedRows', []) if day else []
+        if (not day or not isinstance(rows, list)
+                or any(type(row) is not int or not 0 <= row < 500 for row in rows)):
+            continue
+        saved['orderKey'] = path.stem
+        saved.pop('checkedRows', None)
+        saved.setdefault('rowChecks', {str(row): {'checked': True, 'updatedAt': None, 'pharmacistName': None}
+                                       for row in rows})
+        if day < today:
+            closed.setdefault(day, []).append(saved)
+            archived_files.append((path, source_stat))
+        else:
+            _merge_opd_check_record(active, saved)
+
+    # Publish archives first. A failed or interrupted write leaves all source data available.
+    for day, records in sorted(closed.items()):
+        archive_path = backup_dir / (day + '.json')
+        archive = _read_opd_check_store(archive_path)
+        for record in records:
+            _merge_opd_check_record(archive, record)
+        _atomic_write_json(archive_path, archive)
+        if _read_opd_check_store(archive_path) != archive:
+            raise OSError('OPD archive verification failed')
+    if active != store:
+        _atomic_write_json(OPD_CHECK_FILE, active)
+    for path, source_stat in archived_files:
+        try:
+            if path.is_symlink() or path.resolve().parent != OPD_CHECK_DIR.resolve():
+                continue
+            stat = path.stat()
+            if (stat.st_mtime_ns, stat.st_size) == (source_stat.st_mtime_ns, source_stat.st_size):
+                path.unlink(missing_ok=True)
+        except FileNotFoundError:
+            continue
+    _OPD_CHECK_ARCHIVE_LOOKUPS.clear()
+    _OPD_CHECK_ROLLOVER = rollover
+    return active
+
+
+def _find_opd_check_record(store, order, key):
+    saved = store['orders'].get(order) or store['unmatched'].get(key)
+    if not saved and not order:
+        saved = next((record for record in store['orders'].values() if record['orderKey'] == key), None)
+    if saved:
+        return saved, store, OPD_CHECK_FILE
+    backup_dir = OPD_CHECK_DIR / 'backup_data'
+    lookup = (order, key)
+    if lookup in _OPD_CHECK_ARCHIVE_LOOKUPS:
+        cached = _OPD_CHECK_ARCHIVE_LOOKUPS[lookup]
+        candidates = [cached] if cached else []
+    else:
+        candidates = sorted(backup_dir.glob('????-??-??.json'), reverse=True)
+    for path in candidates:
+        archive = _read_opd_check_store(path)
+        saved = archive['orders'].get(order) or archive['unmatched'].get(key)
+        if not saved and not order:
+            saved = next((record for record in archive['orders'].values() if record['orderKey'] == key), None)
+        if saved:
+            _remember_opd_check_archive(lookup, path)
+            return saved, archive, path
+    _remember_opd_check_archive(lookup, None)
+    return {}, store, OPD_CHECK_FILE
+
+
+def _remember_opd_check_archive(lookup, path):
+    if len(_OPD_CHECK_ARCHIVE_LOOKUPS) >= 4096:
+        _OPD_CHECK_ARCHIVE_LOOKUPS.clear()
+    _OPD_CHECK_ARCHIVE_LOOKUPS[lookup] = path
+
+
+def _opd_check_archive_worker():
+    bangkok = timezone(timedelta(hours=7))
+    while True:
+        now = datetime.now(bangkok)
+        midnight = (now + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+        try:
+            with _OPD_CHECK_LOCK:
+                _load_opd_check_store()
+        except (OSError, ValueError) as exc:
+            print(f'[opd-check] Archive retry: {type(exc).__name__}', file=sys.stderr)
+            time.sleep(60)
+            continue
+        time.sleep(max(0, (midnight - datetime.now(bangkok)).total_seconds()))
+
+
+def _checked_opd_rows(row_checks):
+    return sorted(int(row) for row, check in row_checks.items() if check['checked'])
+
+
+def opd_medication_check_log(body):
+    order, key = body.get('orderNumber'), body.get('orderKey')
+    if (not isinstance(order, str) or not _OPD_CHECK_ORDER.fullmatch(order)
+            or not isinstance(key, str) or not _OPD_CHECK_DIGEST.fullmatch(key)):
+        return 400, {'error': 'Invalid worklist order'}
+    with _OPD_CHECK_LOCK:
+        store = _load_opd_check_store()
+        saved, _, _ = _find_opd_check_record(store, order, key)
+    if not saved:
+        return 200, {'ok': True, 'checks': []}
+    if saved['orderKey'] != key:
+        return 409, {'error': 'Order number belongs to a different worklist order'}
+    checks = saved['rowChecks']
+    medicines = saved.get('medicines') or []
+    return 200, {'ok': True, 'checks': [
+        {
+            'row': row + 1,
+            'medicine': medicines[row]['name'] or medicines[row]['code'] if row < len(medicines) else '',
+            'checkedAt': checks[str(row)]['updatedAt'],
+            'pharmacistName': checks[str(row)]['pharmacistName'],
+        }
+        for row in _checked_opd_rows(checks)
+    ]}
+
+
+def opd_medication_check(body):
+    """Read an order snapshot or update one row under the same storage lock."""
+    if not isinstance(body, dict):
+        return 400, {'error': 'Invalid check request'}
+    key, snapshot = body.get('orderKey'), body.get('snapshot')
+    if not all(isinstance(value, str) and _OPD_CHECK_DIGEST.fullmatch(value)
+               for value in (key, snapshot)):
+        return 400, {'error': 'Invalid order key or snapshot'}
+    details = {}
+    order = body.get('orderNumber')
+    if 'orderNumber' in body or 'medicines' in body:
+        medicines = body.get('medicines')
+        if (not isinstance(order, str) or not _OPD_CHECK_ORDER.fullmatch(order)
+                or not isinstance(medicines, list) or not 1 <= len(medicines) <= 500
+                or any(not isinstance(med, dict) or not isinstance(med.get('code'), str)
+                       or not isinstance(med.get('name'), str) or len(med['code']) > 80
+                       or len(med['name']) > 240 for med in medicines)):
+            return 400, {'error': 'Invalid order display details'}
+        details = {'orderNumber': order, 'medicines': [
+            {'code': med['code'], 'name': med['name']} for med in medicines
+        ]}
+    change = 'row' in body
+    if change:
+        row, checked = body['row'], body.get('checked')
+        expected = body.get('storedSnapshot')
+        pharmacist = body.get('pharmacistName')
+        if not isinstance(pharmacist, str) or not pharmacist.strip() or len(pharmacist) > 160:
+            return 400, {'error': 'Signed-in pharmacist name is required'}
+        if (not order or type(row) is not int or not 0 <= row < 500 or type(checked) is not bool
+                or (details and row >= len(details['medicines']))
+                or (expected is not None and (not isinstance(expected, str)
+                    or not _OPD_CHECK_DIGEST.fullmatch(expected)))):
+            return 400, {'error': 'Invalid row check update'}
+    with _OPD_CHECK_LOCK:
+        store = _load_opd_check_store()
+        orders = store['orders']
+        unmatched = store['unmatched']
+        saved, source, source_path = _find_opd_check_record(store, order, key)
+        if saved and saved['orderKey'] != key:
+            return 409, {'error': 'Order number belongs to a different worklist order'}
+        previous = saved.get('snapshot')
+        checks = saved.get('rowChecks', {}) if previous == snapshot else {}
+        if change:
+            if previous != snapshot and previous != expected:
+                return 409, {'error': 'Order checks changed. Reload the order.'}
+            now = _now_iso()
+            checks[str(row)] = {'checked': checked, 'updatedAt': now, 'pharmacistName': pharmacist.strip()}
+            saved = {'orderKey': key, 'snapshot': snapshot, 'rowChecks': checks, 'savedAt': now, **details}
+            orders[order] = saved
+            unmatched.pop(key, None)
+            _atomic_write_json(OPD_CHECK_FILE, store)
+        elif saved and details and previous == snapshot and not saved.get('orderNumber'):
+            saved.update(details)
+            source['orders'][order] = saved
+            source['unmatched'].pop(key, None)
+            _atomic_write_json(source_path, source)
+            if source_path != OPD_CHECK_FILE:
+                _OPD_CHECK_ARCHIVE_LOOKUPS.clear()
+        return 200, {
+            'ok': True, 'storedSnapshot': saved.get('snapshot'), 'checkedRows': _checked_opd_rows(checks),
+            'savedAt': saved.get('savedAt') if saved.get('snapshot') == snapshot else None,
+        }
+
 # ── Parsed-JSON cache (mtime + size keyed) ───────────────────────────────
 # HMQ/HMR store one file per live case/record, and EVERY /api/hmq request
 # re-opened and re-parsed all of them: measured ~5.9 ms per file, so a ward day
@@ -3997,7 +4257,8 @@ class Handler(BaseHTTPRequestHandler):
         body = json.dumps(obj, ensure_ascii=False).encode('utf-8')
         self.send_response(code)
         self.send_header('Content-Type',   'application/json; charset=utf-8')
-        if urllib.parse.urlsplit(self.path).path.startswith(('/api/report-sessions', '/api/medication-preparations', '/api/mobile-preparation/auto')):
+        if urllib.parse.urlsplit(self.path).path.startswith(('/api/report-sessions', '/api/medication-preparations',
+                '/api/mobile-preparation/auto', '/api/opd-medication-check')):
             self.send_header('Cache-Control', 'no-store')
         self.send_header('Content-Length', str(len(body)))
         self._cors()
@@ -4177,6 +4438,8 @@ class Handler(BaseHTTPRequestHandler):
         # /api/opd-logs          → ('opd-logs', None, None)   (GET: event feed)
         if parts == ['api', 'opd-queue']:
             return 'opd-queue', None, None
+        if parts == ['api', 'opd-medication-check']:
+            return 'opd-medication-check', None, None
         if len(parts) == 3 and parts[0] == 'api' and parts[1] == 'opd-queue':
             cid = urllib.parse.unquote(parts[2])
             if re.fullmatch(r'OPDQ-\d{8}-\d{3}', cid):
@@ -5272,6 +5535,18 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as e:
             self.send_json(400, {'error': str(e)}); return
 
+        if rtype == 'opd-medication-check':
+            log_request = isinstance(body, dict) and body.get('action') == 'log'
+            if isinstance(body, dict) and ('action' in body or 'orderNumber' in body or 'medicines' in body):
+                if not self._allow_write(self._is_trusted_extension()):
+                    return
+            try:
+                status, result = opd_medication_check_log(body) if log_request else opd_medication_check(body)
+            except (OSError, ValueError):
+                status, result = 500, {'error': 'Unable to access saved medication checks'}
+            self.send_json(status, result)
+            return
+
         # ── Auth: login (public) ───────────────────────────────
         if rtype == 'auth' and key == 'login':
             username = body.get('username', '').strip()
@@ -6060,6 +6335,7 @@ def start_server_background(port=None):
     server = _QuietHTTPServer(('0.0.0.0', port), Handler)
     mobile_preparation_auto.start(MOBILE_AUTO_DIR, _load_users)
     _SERVER_START = time.time()
+    threading.Thread(target=_opd_check_archive_worker, name='opd-check-archive', daemon=True).start()
     threading.Thread(target=server.serve_forever, daemon=True).start()
     # Warm the dashboard cache (the disk scan is slow over SMB) so the GUI's
     # first poll doesn't hit a multi-second cold call.
@@ -6099,6 +6375,7 @@ def main():
 
     mobile_preparation_auto.start(MOBILE_AUTO_DIR, _load_users)
     _SERVER_START = time.time()
+    threading.Thread(target=_opd_check_archive_worker, name='opd-check-archive', daemon=True).start()
     _enable_ansi()
     _install_close_guard()
     _run_dashboard(ip, port)   # one-time status line (GUI dashboard is separate)
