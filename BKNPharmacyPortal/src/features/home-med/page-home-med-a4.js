@@ -29,9 +29,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     // Screen-only control delegates to the original row handler (including save/re-render).
     if (node.matches("tr.med-row")) {
-      // Reuse source-row persistence for both editable preview fields.
+      // Reuse source-row persistence for editable preview fields.
       for (const [selector, label] of [
         ['.instruction-text', 'Edit medication instructions / แก้ไขวิธีใช้ยา'],
+        ['.note-line', 'Edit medication notes / แก้ไขหมายเหตุ'],
         ['.qty-main', 'Edit quantity / แก้ไขจำนวน'],
       ]) {
         const editable = clone.querySelector(selector);
@@ -39,18 +40,21 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!editable || !original) continue;
         editable.contentEditable = 'plaintext-only';
         editable.setAttribute('aria-label', label);
-        const initialText = editable.textContent;
+        const multiline = original.dataset.field === 'note';
+        const readText = () => multiline ? editable.innerText : editable.textContent;
+        const initialText = readText();
         editable.addEventListener('blur', () => {
           if (!node.isConnected) return;
-          if (editable.textContent !== initialText) {
-            original.textContent = editable.textContent;
+          const text = readText();
+          if (text !== initialText) {
+            original.textContent = text;
             original.dispatchEvent(new Event('blur'));
             renderMeds();
           }
           rebuild();
         });
         editable.addEventListener('keydown', event => {
-          if (event.key === 'Enter' && !event.isComposing) {
+          if (!multiline && event.key === 'Enter' && !event.isComposing) {
             event.preventDefault();
             editable.blur();
           }

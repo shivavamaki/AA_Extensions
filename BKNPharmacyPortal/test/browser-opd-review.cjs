@@ -32,7 +32,12 @@ window.BKNData={serverFetch:async (path,{body})=>{
 await page.evaluate(()=>{
  const original=window.MedicationJourney.extractAngularContextFromPage;
  window.extractCalls=0;
- window.MedicationJourney.extractAngularContextFromPage=async()=>{window.extractCalls++;return original();};
+ window.MedicationJourney.extractAngularContextFromPage=async()=>{
+   window.extractCalls++;
+   const context=await original();
+   context._raw.dispensePanel.visitId=window.syntheticVisitId;
+   return context;
+ };
  const visiblePanel=document.querySelector('md-content');
  const hiddenPanel=visiblePanel.cloneNode(false);
  hiddenPanel.style.display='none';
@@ -68,6 +73,22 @@ await page.addScriptTag({path:"\\\\10.134.10.70\\Pharmacy\\EXT\\BKNPharmacyPorta
 await page.waitForTimeout(350);
 if(await page.locator('#bkn-opd-clinical').count() || await page.evaluate(()=>window.extractCalls))throw Error('Assistant started feature');
 await page.evaluate(()=>document.getElementById('roleHeader').textContent='BANGKOK HOSPITAL KHON KAEN - Outpatient Pharmacy (Floor 1) - Pharmacist');
+await page.waitForFunction(()=>document.querySelector('#bkn-opd-clinical .bkn-data')?.textContent.includes('Synthetic HPI'));
+await page.evaluate(()=>{
+ document.querySelector('patient-emr-banner').textContent='HN SYNTHETIC-A I48-26-000001';
+});
+await page.waitForFunction(()=>!document.querySelector('#bkn-opd-clinical, #bkn-opd-overlay'));
+const callsBeforeIpd=await page.evaluate(()=>window.extractCalls);
+await page.evaluate(()=>{
+ window.syntheticVisitId='I48-26-000001';
+ document.querySelector('patient-emr-banner').textContent='HN SYNTHETIC-IPD';
+});
+await page.waitForFunction(previous=>window.extractCalls>previous &&
+ !document.querySelector('#bkn-opd-clinical, #bkn-opd-overlay'),callsBeforeIpd);
+await page.evaluate(()=>{
+ window.syntheticVisitId='O48-26-000001';
+ document.querySelector('patient-emr-banner').textContent='HN SYNTHETIC-A';
+});
 await page.waitForFunction(()=>document.querySelector('#bkn-opd-clinical .bkn-data')?.textContent.includes('Synthetic HPI'));
 const checks=page.locator('#ordertable .bkn-med-check');
 if(await checks.count()!==2)throw Error('Expected two independent medication rows');

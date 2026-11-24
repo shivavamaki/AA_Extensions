@@ -335,6 +335,7 @@ function _arcusExtractAngularCtx() {
           var idOf = function(value) { return typeof value === 'string' ? value : value && value._id || ''; };
           out._raw.dispensePanel = {
             patientuid: idOf(selected.patientuid), patientvisituid: idOf(selected.patientvisituid),
+            visitId: selected.patientvisituid.visitid || selected.visitid || '',
             hn: selected.patientuid.mrn || '', orderId: selected._id || '',
           };
           break;

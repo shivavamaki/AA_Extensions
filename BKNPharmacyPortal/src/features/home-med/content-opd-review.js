@@ -37,17 +37,24 @@
     return [...panel.querySelectorAll('h4')].find(el =>
       el.getClientRects().length && /^\s*Order Details\b/i.test(el.textContent));
   }
+  const inpatientVisit = /\bI48-\d{2}-\d{6}\b/i;
+  function isInpatientPanel(panel, banner) {
+    return inpatientVisit.test(banner?.textContent || '') ||
+      [...panel.querySelectorAll('td.md-cell')].some(cell =>
+        cell.getClientRects().length && /^\s*DISCHARGE\s+MEDICATION\s*$/i.test(cell.textContent));
+  }
   function isCurrent(state) {
     if (!hasExtensionContext() || !pharmacistRoleEnabled() || active !== state || !location.hash.startsWith(route) || !state.panel.isConnected || !state.panel.getClientRects().length) return false;
     const heading = orderHeading(state.panel);
     const banner = state.panel.querySelector('patient-emr-banner');
-    return !!heading && (banner?.textContent || '') + '|' + heading.textContent === state.signature;
+    return !!heading && !isInpatientPanel(state.panel, banner) &&
+      (banner?.textContent || '') + '|' + heading.textContent === state.signature;
   }
   function clear() {
     if (!active) return;
     clearTimeout(active.retry);
     active.medicationChecks?.forEach(({checkbox}) => checkbox?.remove());
-    active.inline.remove(); active.overlay.remove(); active = null;
+    active.inline?.remove(); active.overlay?.remove(); active = null;
   }
   function medicationRows(panel) {
     const statusColumn = [...panel.querySelectorAll('#ordertable thead th')]
@@ -294,6 +301,11 @@
       const page = await window.MedicationJourney?.extractAngularContextFromPage?.();
       if (!isCurrent(state)) { queue(); return; }
       const selected = page?._raw?.dispensePanel;
+      if (inpatientVisit.test(selected?.visitId || '')) {
+        clear();
+        active = {panel:state.panel, signature:state.signature, inpatient:true};
+        return;
+      }
       const hdr = page?._raw?.arcusHdrs || {};
       if (!selected?.patientuid || !selected?.patientvisituid || !hdr['incus-token']) throw Error('context');
       // Only the selected details panel supplies identity; no root/tap fallback.
@@ -428,8 +440,10 @@
       el.textContent.trim() === 'Other Orders') ||
       [...body.querySelectorAll('h4')].find(el => el.textContent.trim() === 'Patient Tracking');
     const banner = panel.querySelector('patient-emr-banner');
+    if (isInpatientPanel(panel, banner)) { clear(); return; }
     const signature = (banner?.textContent || '') + '|' + heading.textContent;
     if (active?.panel === panel && active.signature === signature) {
+      if (active.inpatient) return;
       // Angular may add/remove Other Orders without changing the patient.
       // Move the existing summary without restarting its review session.
       placeReview(active.inline, body, anchor);
