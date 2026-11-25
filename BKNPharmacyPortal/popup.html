@@ -90,12 +90,13 @@
     .auth-btn-cancel:hover{background:rgba(255,255,255,.12);}
   </style>
   <link rel="stylesheet" href="src/features/automate/popup.css">
+  <link rel="stylesheet" href="popup-pixel.css">
 </head>
-<body>
+<body class="pixel-popup">
 
   <header class="app-header">
     <div class="header-brand">
-      <div class="header-icon"><img src="images/bkn-logo-crayon.svg" alt="BKN" class="header-logo-img"></div>
+      <div class="header-icon"><img src="images/maprang-icon-48.png" alt="" class="header-logo-img" width="48" height="48"></div>
       <div class="header-text">
         <span class="header-title">BKN Pharmacy</span>
         <span class="header-sub">Bangkok Hospital Khon Kaen</span>
@@ -108,18 +109,18 @@
 
   <nav class="tab-bar" id="tabBar">
     <button class="tab-btn active" data-tab="tab-workspace">
-      <span class="tab-icon">🏠</span><span class="tab-label">Workspace</span>
+      <span class="tab-icon pixel-glyph" data-icon="monitor" aria-hidden="true"></span><span class="tab-label">Workspace</span>
     </button>
     <button class="tab-btn" data-tab="tab-ipdqueue">
-      <span class="tab-icon">🚑</span><span class="tab-label">IPD Queue</span>
+      <span class="tab-icon pixel-glyph" data-icon="bed" aria-hidden="true"></span><span class="tab-label">IPD Queue</span>
     </button>
     <button class="tab-btn" data-tab="tab-report">
-      <span class="tab-icon">📊</span><span class="tab-label">Report</span>
+      <span class="tab-icon pixel-glyph" data-icon="chart" aria-hidden="true"></span><span class="tab-label">Report</span>
     </button>
     <button class="tab-btn" data-tab="tab-knowledge">
-      <span class="tab-icon">📚</span><span class="tab-label">Knowledge</span>
+      <span class="tab-icon pixel-glyph" data-icon="book" aria-hidden="true"></span><span class="tab-label">Knowledge</span>
     </button>
-    <button class="tab-btn" data-tab="tab-automate"><span class="tab-icon">&#9881;</span><span class="tab-label">Automate</span></button>
+    <button class="tab-btn" data-tab="tab-automate"><span class="tab-icon pixel-glyph" data-icon="gear" aria-hidden="true"></span><span class="tab-label">Automate</span></button>
   </nav>
 
   <main class="tab-content">
@@ -127,7 +128,7 @@
       <h2 class="automate-title" id="automate-pharmacist-title">Automate Pharmacist</h2>
       <div class="automate-cards automate-pharmacist" role="group" aria-labelledby="automate-pharmacist-title">
 <div class="section">
-<div class="section-head"><span class="section-icon">▦</span><span class="section-title">Paperless Checker</span></div>
+<div class="section-head"><span class="section-icon pixel-glyph" data-icon="clipboard" aria-hidden="true"></span><span class="section-title">Paperless Checker</span></div>
 <div class="section-body"><p class="desc">Review prescriptions and scan medicines.</p>
 <div class="btn-row"><button id="openPaperless" class="btn btn-primary">Open Checker</button><button id="stopPaperless" class="btn btn-danger">Stop Checker</button></div>
 <div class="btn-row"><button id="reviewPaperless" class="btn btn-primary">Data &amp; review</button><button id="prepareMedication" class="btn btn-primary">Prepare medication</button></div>
@@ -136,7 +137,7 @@
   <!-- Auto Dispense -->
   <div class="section">
     <div class="section-head">
-      <span class="section-icon">⚙️</span>
+      <span class="section-icon pixel-glyph" data-icon="gear" aria-hidden="true"></span>
       <span class="section-title">Auto Dispense</span>
 
     </div>
@@ -144,10 +145,10 @@
       <p class="desc">Allocate and dispense on the workbench.</p>
       <div class="btn-row">
         <button id="openWorkbench" class="btn btn-primary">
-          <span class="btn-icon">🔗</span> Open Workbench
+          <span aria-hidden="true">↗</span> Open Workbench
         </button>
         <button id="closeWorkbenchPanel" class="btn btn-danger">
-          <span class="btn-icon">✕</span> Close Panel
+          <span aria-hidden="true">×</span> Close Panel
         </button>
       </div>
       <div id="dispenseStatus" class="status"></div>
@@ -157,7 +158,7 @@
   <!-- IP Fill -->
   <div class="section">
     <div class="section-head">
-      <span class="section-icon">💉</span>
+      <span class="section-icon pixel-glyph" data-icon="syringe" aria-hidden="true"></span>
       <span class="section-title">IP Fill</span>
 
     </div>
@@ -165,10 +166,10 @@
       <p class="desc">Fill inpatient medicines by ward.</p>
       <div class="btn-row">
         <button id="openIpFill" class="btn btn-primary">
-          <span class="btn-icon">🔗</span> Open IP Fill
+          <span aria-hidden="true">↗</span> Open IP Fill
         </button>
         <button id="closeIpFillPanel" class="btn btn-danger">
-          <span class="btn-icon">✕</span> Close Panel
+          <span aria-hidden="true">×</span> Close Panel
         </button>
       </div>
       <div id="ipfillStatus" class="status"></div>
@@ -181,7 +182,7 @@
   <!-- Drug Image Downloader -->
   <div class="section">
     <div class="section-head">
-      <span class="section-icon">🖼️</span>
+      <span class="section-icon pixel-glyph" data-icon="monitor" aria-hidden="true"></span>
       <span class="section-title">Drug Image Downloader</span>
 
     </div>
@@ -189,10 +190,10 @@
       <p class="desc">Download missing medication images.</p>
       <div class="btn-row">
         <button id="openDrugImage" class="btn btn-primary">
-          <span class="btn-icon">🔗</span> Open Item Master
+          <span aria-hidden="true">↗</span> Open Item Master
         </button>
         <button id="closeDrugImagePanel" class="btn btn-danger">
-          <span class="btn-icon">✕</span> Close Panel
+          <span aria-hidden="true">×</span> Close Panel
         </button>
       </div>
       <div id="drugImageStatus" class="status"></div>
@@ -202,7 +203,7 @@
   <!-- Frequency Master Scraper -->
   <div class="section">
     <div class="section-head">
-      <span class="section-icon">FM</span>
+      <span class="section-icon pixel-glyph" data-icon="book" aria-hidden="true"></span>
       <span class="section-title">Frequency Master Scraper</span>
 
     </div>
@@ -210,10 +211,10 @@
       <p class="desc">Export frequency details to JSON.</p>
       <div class="btn-row">
         <button id="openFrequencyMaster" class="btn btn-primary">
-          <span class="btn-icon">Open</span> Frequency Master
+          <span aria-hidden="true">↗</span> Frequency Master
         </button>
         <button id="closeFrequencyPanel" class="btn btn-danger">
-          <span class="btn-icon">X</span> Close Panel
+          <span aria-hidden="true">×</span> Close Panel
         </button>
       </div>
       <div id="frequencyStatus" class="status"></div>
@@ -223,7 +224,7 @@
   <!-- Order Item Instruction Scraper -->
   <div class="section">
     <div class="section-head">
-      <span class="section-icon">OI</span>
+      <span class="section-icon pixel-glyph" data-icon="box" aria-hidden="true"></span>
       <span class="section-title">Order Item Scraper</span>
 
     </div>
@@ -231,10 +232,10 @@
       <p class="desc">Export medication instructions to JSON.</p>
       <div class="btn-row">
         <button id="openOrderItem" class="btn btn-primary">
-          <span class="btn-icon">Open</span> Order Item
+          <span aria-hidden="true">↗</span> Order Item
         </button>
         <button id="closeOrderItemPanel" class="btn btn-danger">
-          <span class="btn-icon">X</span> Close Panel
+          <span aria-hidden="true">×</span> Close Panel
         </button>
       </div>
       <div id="orderItemStatus" class="status"></div>
@@ -244,7 +245,7 @@
   <!-- HIS Translations Scraper -->
   <div class="section">
     <div class="section-head">
-      <span class="section-icon">TR</span>
+      <span class="section-icon pixel-glyph" data-icon="message" aria-hidden="true"></span>
       <span class="section-title">HIS Translations</span>
 
     </div>
@@ -252,10 +253,10 @@
       <p class="desc">Export routes, frequencies and instructions.</p>
       <div class="btn-row">
         <button id="openTranslation" class="btn btn-primary">
-          <span class="btn-icon">Open</span> Translation
+          <span aria-hidden="true">↗</span> Translation
         </button>
         <button id="closeTranslationPanel" class="btn btn-danger">
-          <span class="btn-icon">X</span> Close Panel
+          <span aria-hidden="true">×</span> Close Panel
         </button>
       </div>
       <div id="translationStatus" class="status"></div>
@@ -272,33 +273,33 @@
       <!-- IPD -->
       <div class="ws-section">
         <button class="ws-section-toggle" aria-expanded="true" aria-controls="ws-ipd">
-          <span>IPD</span>
+          <span class="pixel-section-label"><span class="section-label-icon pixel-glyph" data-icon="bed" aria-hidden="true"></span>IPD</span>
           <span class="ws-chevron">▾</span>
         </button>
         <div class="ws-section-body" id="ws-ipd">
           <div class="link-grid">
             <a href="https://bdmsgroup-my.sharepoint.com/:x:/g/personal/pharmacy_khonkaen_bdms_co_th/IQDrGKzUriohQKt7gcQp_a27AZLTkgmN2wEPI0DZJ39lDoo?e=13DZds" class="link-card" target="_blank">
-              <span class="link-card-icon">🏥</span>
+              <span class="link-card-icon pixel-glyph" data-icon="bed" aria-hidden="true"></span>
               <span class="link-card-text">IPD ส่งเวร</span>
             </a>
             <a href="https://bdmsgroup-my.sharepoint.com/:x:/g/personal/pharmacy_khonkaen_bdms_co_th/IQBhY73Nu_X7Q7bBCPIrjnARAZjmoP501qZPp837q7X557Y?e=29Fwrr" class="link-card" target="_blank">
-              <span class="link-card-icon">📋</span>
+              <span class="link-card-icon pixel-glyph" data-icon="clipboard" aria-hidden="true"></span>
               <span class="link-card-text">กระดาน HM</span>
             </a>
             <button class="link-card" id="btnHmqDashboard">
-              <span class="link-card-icon">📋</span>
+              <span class="link-card-icon pixel-glyph" data-icon="clipboard" aria-hidden="true"></span>
               <span class="link-card-text">HM Queue Dashboard</span>
             </button>
             <a href="https://bdmsgroup-my.sharepoint.com/:x:/g/personal/pharmacy_khonkaen_bdms_co_th/IQCH8A3BwxiLQYGc9cCCJbN5AbrC44NFWjYn_ziBiv-ATNI?e=ZdIaro" class="link-card" target="_blank">
-              <span class="link-card-icon">💉</span>
+              <span class="link-card-icon pixel-glyph" data-icon="syringe" aria-hidden="true"></span>
               <span class="link-card-text">กระดาน IV</span>
             </a>
             <button class="link-card" id="btnIvWorklist" title="IV preparation queue — คิวเตรียมยาฉีด IPD">
-              <span class="link-card-icon">🧪</span>
+              <span class="link-card-icon pixel-glyph" data-icon="iv" aria-hidden="true"></span>
               <span class="link-card-text">IV Queue</span>
             </button>
             <button class="link-card" id="btnIvPresets" title="IV preparation presets — pharmacy server">
-              <span class="link-card-icon">⚙️</span>
+              <span class="link-card-icon pixel-glyph" data-icon="gear" aria-hidden="true"></span>
               <span class="link-card-text">IV Presets</span>
             </button>
           </div>
@@ -308,25 +309,25 @@
       <!-- OPD -->
       <div class="ws-section">
         <button class="ws-section-toggle" aria-expanded="true" aria-controls="ws-opd">
-          <span>OPD</span>
+          <span class="pixel-section-label"><span class="section-label-icon pixel-glyph" data-icon="queue" aria-hidden="true"></span>OPD</span>
           <span class="ws-chevron">▾</span>
         </button>
         <div class="ws-section-body" id="ws-opd">
           <div class="link-grid">
             <a href="https://bdmsgroup-my.sharepoint.com/:x:/g/personal/pharmacy_khonkaen_bdms_co_th/IQDpjKghcH2_Qal-MWG2750ZAbZF32kG30KwubCToTYjA74?e=izYvHI" class="link-card" target="_blank">
-              <span class="link-card-icon">🏨</span>
+              <span class="link-card-icon pixel-glyph" data-icon="bed" aria-hidden="true"></span>
               <span class="link-card-text">OPD ส่งเวร</span>
             </a>
             <button class="link-card" id="btnOpdQueue" title="OPD dispensing queue">
-              <span class="link-card-icon">🚀</span>
+              <span class="link-card-icon pixel-glyph" data-icon="queue" aria-hidden="true"></span>
               <span class="link-card-text">OPD Queue</span>
             </button>
             <button class="link-card" id="btnOpdDashboard" title="OPD activity dashboard (stats + log)">
-              <span class="link-card-icon">📊</span>
+              <span class="link-card-icon pixel-glyph" data-icon="chart" aria-hidden="true"></span>
               <span class="link-card-text">OPD Dashboard</span>
             </button>
             <button class="link-card" id="btnVaccineSchedule">
-              <span class="link-card-icon">💉</span>
+              <span class="link-card-icon pixel-glyph" data-icon="syringe" aria-hidden="true"></span>
               <span class="link-card-text">Vaccine Schedule</span>
             </button>
           </div>
@@ -336,37 +337,37 @@
       <!-- Clinical Tools -->
       <div class="ws-section">
         <button class="ws-section-toggle" aria-expanded="true" aria-controls="ws-clinical">
-          <span>Clinical Tools</span>
+          <span class="pixel-section-label"><span class="pixel-glyph" data-icon="pill" aria-hidden="true"></span>Clinical Tools</span>
           <span class="ws-chevron">▾</span>
         </button>
         <div class="ws-section-body" id="ws-clinical">
           <div class="link-grid">
             <a href="http://10.134.10.20/uptodate/goto_UptoDate.php/" class="link-card accent-teal" target="_blank">
-              <span class="link-card-icon">📖</span>
+              <span class="link-card-icon pixel-glyph" data-icon="book" aria-hidden="true"></span>
               <span class="link-card-text">UpToDate</span>
             </a>
             <a href="https://script.google.com/macros/s/AKfycbzKy7VJHra7ardsI7cHeqNzLdGERUg_O_-UabGb1z5XNLKV6h-ZQnnusGLu896rdSPb/exec" class="link-card accent-teal" target="_blank">
-              <span class="link-card-icon">💊</span>
+              <span class="link-card-icon pixel-glyph" data-icon="pill" aria-hidden="true"></span>
               <span class="link-card-text">Drugs Iden Exam</span>
             </a>
             <a href="https://bdmsgroup-my.sharepoint.com/:x:/g/personal/pharmacy_khonkaen_bdms_co_th/IQCFqYcvhQ0mTrNc6C4hecY9AURrKQRydT6i-kogjRYmfU8" class="link-card accent-teal" target="_blank">
-              <span class="link-card-icon">🧰</span>
+              <span class="link-card-icon pixel-glyph" data-icon="box" aria-hidden="true"></span>
               <span class="link-card-text">Drug Shortages List</span>
             </a>
             <button class="link-card accent-teal" id="btnOpenFormularyWS">
-              <span class="link-card-icon">🧪</span>
+              <span class="link-card-icon pixel-glyph" data-icon="iv" aria-hidden="true"></span>
               <span class="link-card-text">Formulary App</span>
             </button>
             <button class="link-card accent-teal" id="openIvSticker">
-              <span class="link-card-icon">💊</span>
+              <span class="link-card-icon pixel-glyph" data-icon="pill" aria-hidden="true"></span>
               <span class="link-card-text">All IV Sticker</span>
             </button>
             <button class="link-card accent-teal" id="openAuxSticker">
-              <span class="link-card-icon">🧪</span>
+              <span class="link-card-icon pixel-glyph" data-icon="iv" aria-hidden="true"></span>
               <span class="link-card-text">Aux Sticker</span>
             </button>
             <button class="link-card accent-teal" id="openChemoSticker">
-              <span class="link-card-icon">☣️</span>
+              <span class="link-card-icon pixel-glyph" data-icon="warning" aria-hidden="true"></span>
               <span class="link-card-text">Chemo Label</span>
             </button>
           </div>
@@ -382,47 +383,47 @@
         <div class="ws-section-body" id="ws-dash" hidden>
           <div class="link-grid">
             <button class="link-card" id="btnKpiApp">
-              <span class="link-card-icon">📈</span>
+              <span class="link-card-icon pixel-glyph" data-icon="chart" aria-hidden="true"></span>
               <span class="link-card-text">KPI STAT IPD/OPD</span>
             </button>
             <a href="http://10.131.10.61:8048/pq_bkn_hms/default3.aspx?site=BKN&floor=1&cuser=2&counter=5" class="link-card accent-purple" target="_blank">
-              <span class="link-card-icon">🔢</span>
+              <span class="link-card-icon pixel-glyph" data-icon="chart" aria-hidden="true"></span>
               <span class="link-card-text">Q System — F1</span>
             </a>
             <a href="http://10.131.10.61:8048/pq_bkn_hms/default3.aspx?site=BKN&floor=2&cuser=2&counter=3" class="link-card accent-purple" target="_blank">
-              <span class="link-card-icon">🔢</span>
+              <span class="link-card-icon pixel-glyph" data-icon="chart" aria-hidden="true"></span>
               <span class="link-card-text">Q System — F2</span>
             </a>
             <a href="https://lookerstudio.google.com/s/tFyNq6esS50" class="link-card accent-purple" target="_blank">
-              <span class="link-card-icon">📊</span>
+              <span class="link-card-icon pixel-glyph" data-icon="chart" aria-hidden="true"></span>
               <span class="link-card-text">Dashboard Workload</span>
             </a>
             <a href="https://lookerstudio.google.com/reporting/3a4532f9-c2e5-4d8a-915c-d3cf5a6fd045/page/KC8lD" class="link-card accent-purple" target="_blank">
-              <span class="link-card-icon">📊</span>
+              <span class="link-card-icon pixel-glyph" data-icon="chart" aria-hidden="true"></span>
               <span class="link-card-text">Dashboard HM Queue</span>
             </a>
             <a href="https://script.google.com/macros/s/AKfycbyB0GaqSGlWDi4EOYkN9MXaEuqd8fsnmJTJ3mqsgUKgNMMt0zuIVOmMT9aZJ9XIHaLaUw/exec" class="link-card accent-purple" target="_blank">
-              <span class="link-card-icon">📝</span>
+              <span class="link-card-icon pixel-glyph" data-icon="clipboard" aria-hidden="true"></span>
               <span class="link-card-text">Bedee Report</span>
             </a>
             <a href="https://occurrence.bdms.co.th/?bu=BKN" class="link-card accent-purple" target="_blank">
-              <span class="link-card-icon">✍</span>
+              <span class="link-card-icon pixel-glyph" data-icon="clipboard" aria-hidden="true"></span>
               <span class="link-card-text">Occurrence Report</span>
             </a>
             <a href="https://glsitsm.service-now.com/esc?id=ec_home" class="link-card accent-purple" target="_blank">
-              <span class="link-card-icon">🖥</span>
+              <span class="link-card-icon pixel-glyph" data-icon="monitor" aria-hidden="true"></span>
               <span class="link-card-text">SAP</span>
             </a>
             <a href="http://10.90.10.34/AntiAging/" class="link-card accent-purple" target="_blank">
-              <span class="link-card-icon">🌿</span>
+              <span class="link-card-icon pixel-glyph" data-icon="pill" aria-hidden="true"></span>
               <span class="link-card-text">BDMS Wellness</span>
             </a>
             <a href="https://bdmsgroup-my.sharepoint.com/:x:/g/personal/bkn_itsupport_bdms_co_th/IQALdus-xZ0WS4HVRWmEH-gVAeYQq4wyZrzbrumRbvvYzv8?e=3P3J7I" class="link-card accent-purple" target="_blank">
-              <span class="link-card-icon">☎️</span>
+              <span class="link-card-icon pixel-glyph" data-icon="phone" aria-hidden="true"></span>
               <span class="link-card-text">Telephone Full Time</span>
             </a>
             <a href="https://bdmsgroup-my.sharepoint.com/:x:/g/personal/bkn_itsupport_bdms_co_th/IQC3v3UHMXR7QL8XHnm_Wft7ARp3Lao69QURH2pVOuGhWhE?e=vVe1fS" class="link-card accent-purple" target="_blank">
-              <span class="link-card-icon">📞</span>
+              <span class="link-card-icon pixel-glyph" data-icon="phone" aria-hidden="true"></span>
               <span class="link-card-text">Telephone Part Time</span>
             </a>
           </div>
@@ -440,23 +441,23 @@
 
             <a href="http://10.134.110.81:8765/update-extension.html" class="link-card accent-red" target="_blank"
                title="Version, release notes, and the installer to run on your own PC">
-              <span class="link-card-icon">⬇️</span>
+              <span class="link-card-icon pixel-glyph" data-icon="arrow" aria-hidden="true"></span>
               <span class="link-card-text">Update Extension</span>
             </a>
             <button class="link-card accent-red" id="btnShiftSchedule">
-              <span class="link-card-icon">📅</span>
+              <span class="link-card-icon pixel-glyph" data-icon="calendar" aria-hidden="true"></span>
               <span class="link-card-text">Shift Schedule</span>
             </button>
             <button class="link-card accent-red" id="btnPendingCode">
-              <span class="link-card-icon">🏷️</span>
+              <span class="link-card-icon pixel-glyph" data-icon="tag" aria-hidden="true"></span>
               <span class="link-card-text">Pending Drug Code</span>
             </button>
             <button class="link-card accent-red" id="btnAdminConsole" title="http://10.134.110.81:8765/">
-              <span class="link-card-icon">⚙️</span>
+              <span class="link-card-icon pixel-glyph" data-icon="gear" aria-hidden="true"></span>
               <span class="link-card-text">Admin Console</span>
             </button>
             <button class="link-card accent-red" id="btnPatternEditor" title="Edit Home Med Sheet phrase translations">
-              <span class="link-card-icon">🧩</span>
+              <span class="link-card-icon pixel-glyph" data-icon="gear" aria-hidden="true"></span>
               <span class="link-card-text">Pattern Editor</span>
             </button>
           </div>
@@ -466,14 +467,14 @@
       <!-- API Test (Dev Tools) -->
       <div class="ws-section">
         <button class="ws-section-toggle" aria-expanded="false" aria-controls="ws-apitest">
-          <span>🧪 API Test</span>
+          <span class="pixel-section-label"><span class="pixel-glyph" data-icon="iv" aria-hidden="true"></span>API Test</span>
           <span class="ws-chevron">▾</span>
         </button>
         <div class="ws-section-body" id="ws-apitest" hidden>
           <p style="font-size:11px;color:var(--text-soft);margin:0 0 8px">Tests every pharmacy-server endpoint used by Home Med Sheet &amp; Medication Journey. Needs a patient open in ArcusAir for the POST report endpoints.</p>
           <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
-            <button type="button" id="btnApiTest" class="rpt-btn rpt-btn-primary" style="flex:1">🧪 Run All Tests</button>
-            <button type="button" id="btnApiTestClear" class="rpt-btn" style="flex:0 0 auto">🗑 Clear</button>
+            <button type="button" id="btnApiTest" class="rpt-btn rpt-btn-primary" style="flex:1">Run All Tests</button>
+            <button type="button" id="btnApiTestClear" class="rpt-btn" style="flex:0 0 auto">Clear</button>
           </div>
           <div id="apiTestLog" style="background:#0d1b2a;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:10px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;line-height:1.55;max-height:420px;overflow-y:auto;color:#c9d7e8;white-space:pre-wrap;word-break:break-all;">Ready — click Run All Tests.</div>
         </div>
@@ -497,18 +498,18 @@
           <button type="button" id="btnQueueSizeUp" title="Enlarge IPD Queue size" aria-label="Enlarge IPD Queue size">+</button>
           <button type="button" id="btnQueueOpenWindow" title="Open IPD Queue in a resizable window" aria-label="Open IPD Queue in a resizable window">↗</button>
         </div>
-        <a href="http://10.134.10.91:8809/drugdelivery/web/ipfill" target="_blank" rel="noopener noreferrer" style="font-size:20px;text-decoration:none;" title="Drug Delivery System">🚀</a>
+        <a href="http://10.134.10.91:8809/drugdelivery/web/ipfill" target="_blank" rel="noopener noreferrer" style="font-size:20px;text-decoration:none;" title="Drug Delivery System" aria-label="Drug Delivery System" class="queue-delivery-link"><span class="pixel-glyph" data-icon="queue" aria-hidden="true"></span></a>
       </div>
 
       <div class="rpt-btn-row" style="margin-bottom:8px">
-        <button class="rpt-btn rpt-btn-primary" id="btnQueueFetch">📥 Fetch from Server</button>
-        <button class="rpt-btn rpt-btn-teal" id="btnQueueDischarge" title="Fetch RT_COMMON_896 and flag patients past discharge stage 2">🏷 Check Discharge Status</button>
+        <button class="rpt-btn rpt-btn-primary" id="btnQueueFetch">Fetch from Server</button>
+        <button class="rpt-btn rpt-btn-teal" id="btnQueueDischarge" title="Fetch RT_COMMON_896 and flag patients past discharge stage 2">Check Discharge Status</button>
       </div>
       <details class="rpt-manual-details">
         <summary>Manual ▾</summary>
         <div class="rpt-btn-row" style="margin-top:6px">
-          <button class="rpt-btn rpt-btn-primary" id="btnQueueGenUrl">🔗 Generate URL</button>
-          <button class="rpt-btn rpt-btn-teal" id="btnQueueOpenXls" style="display:none">⬇ Open / Download XLS</button>
+          <button class="rpt-btn rpt-btn-primary" id="btnQueueGenUrl">Generate URL</button>
+          <button class="rpt-btn rpt-btn-teal" id="btnQueueOpenXls" style="display:none">Open / Download XLS</button>
         </div>
         <div id="queueUrlWrap" style="display:none;margin-bottom:6px">
           <div class="rpt-url-label">Report URL — click to open in new tab:</div>
@@ -516,7 +517,7 @@
         </div>
         <div class="rpt-divider"></div>
         <div class="rpt-file-row">
-          <label class="rpt-label" style="white-space:nowrap;margin-right:8px">📂 Load XLS file</label>
+          <label class="rpt-label" style="white-space:nowrap;margin-right:8px">Load XLS file</label>
           <input type="file" id="queueFileInput" accept=".xls,.xlsx" class="rpt-file-input">
         </div>
       </details>
@@ -558,7 +559,7 @@
       <div class="rpt-report-card">
         <div class="rpt-section-header">
           <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;">
-            <div class="rpt-section-icon">📋</div>
+            <div class="rpt-section-icon pixel-glyph" data-icon="clipboard" aria-hidden="true"></div>
             <div style="flex:1;min-width:0;">
               <div class="rpt-section-title">Pending IP Fill Report</div>
               <div class="rpt-section-sub">RT_COMMON_257 · aa-report.bdms.co.th</div>
@@ -579,13 +580,13 @@
             </div>
           </div>
           <div class="rpt-btn-row">
-            <button class="rpt-btn rpt-btn-primary" id="rpt-btn-fetch">📥 Fetch from Server</button>
+            <button class="rpt-btn rpt-btn-primary" id="rpt-btn-fetch">Fetch from Server</button>
           </div>
           <details class="rpt-manual-details">
             <summary>Manual ▾</summary>
             <div class="rpt-btn-row" style="margin-top:6px">
-              <button class="rpt-btn rpt-btn-primary" id="rpt-btn-genurl">🔗 Generate URL</button>
-              <button class="rpt-btn rpt-btn-teal" id="rpt-btn-dlxls" style="display:none">⬇ Open / Download XLS</button>
+              <button class="rpt-btn rpt-btn-primary" id="rpt-btn-genurl">Generate URL</button>
+              <button class="rpt-btn rpt-btn-teal" id="rpt-btn-dlxls" style="display:none">Open / Download XLS</button>
             </div>
             <div id="rpt-url-wrap" style="display:none">
               <div class="rpt-url-label">Generated report URL — click to open:</div>
@@ -593,14 +594,14 @@
             </div>
             <div class="rpt-divider"></div>
             <div class="rpt-file-row">
-              <label class="rpt-label" style="white-space:nowrap;margin-right:8px">📂 Load XLS file</label>
+              <label class="rpt-label" style="white-space:nowrap;margin-right:8px">Load XLS file</label>
               <input type="file" id="rpt-file-input" accept=".xls,.xlsx" class="rpt-file-input">
             </div>
           </details>
           <div id="rpt-status" class="rpt-status"></div>
           <div class="rpt-btn-row" id="rpt-pdf-btns" style="display:none">
-            <button class="rpt-btn rpt-btn-orange" id="rpt-btn-pdf1">📄 PDF Summary</button>
-            <button class="rpt-btn rpt-btn-purple" id="rpt-btn-pdf2">📄 PDF Detail</button>
+            <button class="rpt-btn rpt-btn-orange" id="rpt-btn-pdf1">PDF Summary</button>
+            <button class="rpt-btn rpt-btn-purple" id="rpt-btn-pdf2">PDF Detail</button>
           </div>
           <div id="rpt-preview" style="display:none">
             <div class="rpt-preview-header">
@@ -616,7 +617,7 @@
       <div class="rpt-report-card">
         <div class="rpt-section-header">
           <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;">
-            <div class="rpt-section-icon">📦</div>
+            <div class="rpt-section-icon pixel-glyph" data-icon="box" aria-hidden="true"></div>
             <div style="flex:1;min-width:0;">
               <div class="rpt-section-title">Stock Picking List Report</div>
               <div class="rpt-section-sub">RT_COMMON_917 · aa-report.bdms.co.th</div>
@@ -637,13 +638,13 @@
             </div>
           </div>
           <div class="rpt-btn-row">
-            <button class="rpt-btn rpt-btn-primary" id="stk917-btn-fetch">📥 Fetch from Server</button>
+            <button class="rpt-btn rpt-btn-primary" id="stk917-btn-fetch">Fetch from Server</button>
           </div>
           <details class="rpt-manual-details">
             <summary>Manual ▾</summary>
             <div class="rpt-btn-row" style="margin-top:6px">
-              <button class="rpt-btn rpt-btn-primary" id="stk917-btn-genurl">🔗 Generate URL</button>
-              <button class="rpt-btn rpt-btn-teal" id="stk917-btn-dlxls" style="display:none">⬇ Open / Download XLS</button>
+              <button class="rpt-btn rpt-btn-primary" id="stk917-btn-genurl">Generate URL</button>
+              <button class="rpt-btn rpt-btn-teal" id="stk917-btn-dlxls" style="display:none">Open / Download XLS</button>
             </div>
             <div id="stk917-url-wrap" style="display:none">
               <div class="rpt-url-label">Generated report URL — click to open:</div>
@@ -651,13 +652,13 @@
             </div>
             <div class="rpt-divider"></div>
             <div class="rpt-file-row">
-              <label class="rpt-label" style="white-space:nowrap;margin-right:8px">📂 Load XLS file</label>
+              <label class="rpt-label" style="white-space:nowrap;margin-right:8px">Load XLS file</label>
               <input type="file" id="stk917-file-input" accept=".xls,.xlsx" class="rpt-file-input">
             </div>
           </details>
           <div id="stk917-status" class="rpt-status"></div>
           <div class="rpt-btn-row" id="stk917-pdf-btns" style="display:none">
-            <button class="rpt-btn rpt-btn-orange" id="stk917-btn-pdf">📄 Sticker PDF</button>
+            <button class="rpt-btn rpt-btn-orange" id="stk917-btn-pdf">Sticker PDF</button>
           </div>
           <div id="stk917-preview" style="display:none">
             <div class="rpt-preview-header">
@@ -673,7 +674,7 @@
       <div class="rpt-report-card">
         <div class="rpt-section-header">
           <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;">
-            <div class="rpt-section-icon">🧾</div>
+            <div class="rpt-section-icon pixel-glyph" data-icon="clipboard" aria-hidden="true"></div>
             <div style="flex:1;min-width:0;">
               <div class="rpt-section-title">EXP Report</div>
               <div class="rpt-section-sub">RT_COMMON_174 · Stock expired checking</div>
@@ -699,13 +700,13 @@
           </div>
           <div class="rpt-note" style="margin:8px 0 10px;color:#4a6284;font-size:12px;">EXP grouping/filtering is now controlled on the print page (StoreBin / Category).</div>
           <div class="rpt-btn-row">
-            <button class="rpt-btn rpt-btn-primary" id="exp174-btn-fetch">📥 Fetch from Server</button>
+            <button class="rpt-btn rpt-btn-primary" id="exp174-btn-fetch">Fetch from Server</button>
           </div>
           <details class="rpt-manual-details">
             <summary>Manual ▾</summary>
             <div class="rpt-btn-row" style="margin-top:6px">
-              <button class="rpt-btn rpt-btn-primary" id="exp174-btn-genurl">🔗 Generate URL</button>
-              <button class="rpt-btn rpt-btn-teal" id="exp174-btn-dlxls" style="display:none">⬇ Open / Download XLS</button>
+              <button class="rpt-btn rpt-btn-primary" id="exp174-btn-genurl">Generate URL</button>
+              <button class="rpt-btn rpt-btn-teal" id="exp174-btn-dlxls" style="display:none">Open / Download XLS</button>
             </div>
             <div id="exp174-url-wrap" style="display:none">
               <div class="rpt-url-label">Generated report URL — click to open:</div>
@@ -713,13 +714,13 @@
             </div>
             <div class="rpt-divider"></div>
             <div class="rpt-file-row">
-              <label class="rpt-label" style="white-space:nowrap;margin-right:8px">📂 Load EXP XLS file</label>
+              <label class="rpt-label" style="white-space:nowrap;margin-right:8px">Load EXP XLS file</label>
               <input type="file" id="exp174-file-input" accept=".xls,.xlsx" class="rpt-file-input">
             </div>
           </details>
           <div id="exp174-status" class="rpt-status"></div>
           <div class="rpt-btn-row" id="exp174-pdf-btns" style="display:none">
-            <button class="rpt-btn rpt-btn-orange" id="exp174-btn-pdf">📄 PDF A4 Checklist</button>
+            <button class="rpt-btn rpt-btn-orange" id="exp174-btn-pdf">PDF A4 Checklist</button>
           </div>
           <div id="exp174-preview" style="display:none">
             <div class="rpt-preview-header">
@@ -735,7 +736,7 @@
       <div class="rpt-report-card">
         <div class="rpt-section-header">
           <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;">
-            <div class="rpt-section-icon">⚠️</div>
+            <div class="rpt-section-icon pixel-glyph" data-icon="warning" aria-hidden="true"></div>
             <div style="flex:1;min-width:0;">
               <div class="rpt-section-title">ADR Report</div>
               <div class="rpt-section-sub">RT_COMMON_256 · Patient allergy / ADR list</div>
@@ -756,13 +757,13 @@
           </div>
           <div class="rpt-note" style="margin:8px 0 10px;color:#4a6284;font-size:12px;">Default range: first day of current month → today.</div>
           <div class="rpt-btn-row">
-            <button class="rpt-btn rpt-btn-primary" id="adr256-btn-fetch">📥 Fetch from Server</button>
+            <button class="rpt-btn rpt-btn-primary" id="adr256-btn-fetch">Fetch from Server</button>
           </div>
           <details class="rpt-manual-details">
             <summary>Manual ▾</summary>
             <div class="rpt-btn-row" style="margin-top:6px">
-              <button class="rpt-btn rpt-btn-primary" id="adr256-btn-genurl">🔗 Generate URL</button>
-              <button class="rpt-btn rpt-btn-teal" id="adr256-btn-dlxls" style="display:none">⬇ Open / Download XLS</button>
+              <button class="rpt-btn rpt-btn-primary" id="adr256-btn-genurl">Generate URL</button>
+              <button class="rpt-btn rpt-btn-teal" id="adr256-btn-dlxls" style="display:none">Open / Download XLS</button>
             </div>
             <div id="adr256-url-wrap" style="display:none">
               <div class="rpt-url-label">Generated report URL — click to open:</div>
@@ -770,13 +771,13 @@
             </div>
             <div class="rpt-divider"></div>
             <div class="rpt-file-row">
-              <label class="rpt-label" style="white-space:nowrap;margin-right:8px">📂 Load ADR XLS file</label>
+              <label class="rpt-label" style="white-space:nowrap;margin-right:8px">Load ADR XLS file</label>
               <input type="file" id="adr256-file-input" accept=".xls,.xlsx" class="rpt-file-input">
             </div>
           </details>
           <div id="adr256-status" class="rpt-status"></div>
           <div class="rpt-btn-row" id="adr256-pdf-btns" style="display:none">
-            <button class="rpt-btn rpt-btn-orange" id="adr256-btn-pdf">📄 Open Print Report</button>
+            <button class="rpt-btn rpt-btn-orange" id="adr256-btn-pdf">Open Print Report</button>
           </div>
           <div id="adr256-preview" style="display:none">
             <div class="rpt-preview-header">
@@ -850,7 +851,7 @@
   <!-- ── Schedule auth modal ── -->
   <div id="scheduleAuthModal" class="auth-modal" hidden>
     <div class="auth-modal-box">
-      <div class="auth-modal-title">📅 Shift Schedule</div>
+      <div class="auth-modal-title"><span class="auth-title-icon pixel-glyph" data-icon="calendar" aria-hidden="true"></span>Shift Schedule</div>
       <div class="auth-modal-sub">กรุณาเข้าสู่ระบบเพื่อใช้งาน (Editor / Admin)</div>
       <div class="auth-modal-error" id="scheduleAuthError" hidden></div>
       <label class="auth-label">Username
@@ -869,7 +870,7 @@
   <!-- ── Pending Drug Code auth modal ── -->
   <div id="pendingCodeAuthModal" class="auth-modal" hidden>
     <div class="auth-modal-box">
-      <div class="auth-modal-title">🏷️ Pending Drug Code</div>
+      <div class="auth-modal-title"><span class="auth-title-icon pixel-glyph" data-icon="tag" aria-hidden="true"></span>Pending Drug Code</div>
       <div class="auth-modal-sub">กรุณาเข้าสู่ระบบเพื่อใช้งาน (Editor / Admin)</div>
       <div class="auth-modal-error" id="pcAuthError" hidden></div>
       <label class="auth-label">Username

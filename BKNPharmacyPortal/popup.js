@@ -2912,7 +2912,7 @@ function escHtmlFormulary(v) {
 function populateFormulaContainer(container, formulas) {
   container.innerHTML = formulas.map(f => `
     <div class="formula-card" data-id="${escHtmlFormulary(f.id)}">
-      <span class="formula-card-icon">🧪</span>
+      <span class="formula-card-icon pixel-glyph" data-icon="iv" aria-hidden="true"></span>
       <span class="formula-card-name">${escHtmlFormulary(f.name || f.id)}</span>
       <span class="formula-card-shelf">${escHtmlFormulary(f.shelfLifeText || (f.shelfLifeDays ? f.shelfLifeDays + ' วัน' : ''))}</span>
     </div>
@@ -3257,7 +3257,7 @@ async function loadKsFaqPreview() {
   }
   el.innerHTML = faqs.slice(0, 3).map(f => `
     <div class="ks-preview-item" data-ks-open="faqs">
-      <span class="ks-preview-icon">💬</span>
+      <span class="ks-preview-icon pixel-glyph" data-icon="message" aria-hidden="true"></span>
       <div class="ks-preview-text">
         <div class="ks-preview-title">${escKs(f.question)}</div>
       </div>
@@ -3283,7 +3283,7 @@ async function loadKsItemsPreview() {
   const sorted = [...items].sort((a, b) => new Date(b.addedDate) - new Date(a.addedDate));
   el.innerHTML = sorted.slice(0, 3).map(i => `
     <div class="ks-preview-item" data-ks-open="items">
-      <span class="ks-preview-icon">💊</span>
+      <span class="ks-preview-icon pixel-glyph" data-icon="pill" aria-hidden="true"></span>
       <div class="ks-preview-text">
         <div class="ks-preview-title">${escKs(i.name)}</div>
         ${i.generic ? `<div class="ks-preview-sub">${escKs(i.generic)}</div>` : ''}
@@ -3310,7 +3310,7 @@ async function loadKsVdosPreview() {
   const sorted = [...vdos].sort((a, b) => new Date(b.addedDate) - new Date(a.addedDate));
   el.innerHTML = sorted.slice(0, 3).map(v => `
     <div class="ks-preview-item" data-ks-open="vdos">
-      <span class="ks-preview-icon">🎬</span>
+      <span class="ks-preview-icon pixel-glyph" data-icon="video" aria-hidden="true"></span>
       <div class="ks-preview-text">
         <div class="ks-preview-title">${escKs(v.title)}</div>
         ${v.duration ? `<div class="ks-preview-sub">${escKs(v.duration)}</div>` : ''}
