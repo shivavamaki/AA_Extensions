@@ -37,7 +37,53 @@
   --shadow-md: 0 3px #0d1420;
   --pixel-mint: #44efbe;
   --pixel-primary: #124b99;
+  --pixel-header: #151c29;
+  --pixel-tab-bar: #111926;
+  --pixel-section: #131e30;
+  --pixel-input: #121e30;
+  --pixel-hover-text: var(--white);
+  --pixel-shadow: #0d1420;
   accent-color: var(--pixel-mint);
+}
+
+.pixel-popup[data-theme="light"] {
+  color-scheme: light;
+  --off-white: #f3f7fc;
+  --surface: #fff;
+  --surface2: #e6eef8;
+  --border: #7892af;
+  --border-soft: #b8c9dc;
+  --text-main: #172c46;
+  --text-mid: #304a66;
+  --text-soft: #49617c;
+  --blue-dark: #23476c;
+  --blue-mid: #d8e7f8;
+  --blue-soft: #416b98;
+  --blue: #215e9e;
+  --blue-dim: #194c84;
+  --blue-pale: #dbeafb;
+  --blue-pastel: #eaf2fc;
+  --orange: #964500;
+  --orange-dim: #773600;
+  --orange-pale: #fff0dc;
+  --orange-pastel: #fff5e9;
+  --green: #146344;
+  --green-pale: #ddf4e8;
+  --red: #9b2b42;
+  --red-pale: #fbe8ee;
+  --amber: #825000;
+  --amber-pale: #fff2d9;
+  --purple: #624095;
+  --purple-pale: #f0e8fc;
+  --pixel-mint: #008263;
+  --pixel-header: #eaf2fc;
+  --pixel-tab-bar: #dce8f5;
+  --pixel-section: #eef4fb;
+  --pixel-input: #fff;
+  --pixel-hover-text: var(--text-main);
+  --pixel-shadow: #c4d3e5;
+  --shadow-sm: 0 2px var(--pixel-shadow);
+  --shadow-md: 0 3px var(--pixel-shadow);
 }
 
 .pixel-popup .app-header {
@@ -45,11 +91,27 @@
   padding: 10px 16px;
   border-bottom: 1px solid var(--border);
   background:
-    linear-gradient(90deg, #151c29 42%, transparent 78%),
+    linear-gradient(90deg, var(--pixel-header) 42%, transparent 78%),
     url("images/popup-pharmacy-header.png") right center / 225px auto no-repeat,
-    #151c29;
+    var(--pixel-header);
   box-shadow: none;
 }
+
+.pixel-popup .theme-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--text-main);
+  font: 16px/1 "Segoe UI Symbol", sans-serif;
+  cursor: pointer;
+}
+
+.pixel-popup .theme-toggle:hover { background: var(--surface2); }
 
 .pixel-popup .header-brand { gap: 12px; min-width: 0; }
 .pixel-popup .header-icon { width: 42px; height: 42px; box-shadow: none; }
@@ -66,7 +128,7 @@
 .pixel-popup .tab-bar {
   gap: 4px;
   padding: 4px 8px 6px;
-  background: #111926;
+  background: var(--pixel-tab-bar);
   border-bottom: 1px solid var(--border-soft);
 }
 
@@ -81,7 +143,7 @@
   color: var(--text-mid);
 }
 
-.pixel-popup .tab-btn:hover { background: var(--surface2); color: var(--white); }
+.pixel-popup .tab-btn:hover { background: var(--surface2); color: var(--pixel-hover-text); }
 .pixel-popup .tab-btn.active {
   color: var(--white);
   background: var(--pixel-primary);
@@ -94,7 +156,7 @@
 .pixel-popup .tab-panel::-webkit-scrollbar-thumb { border-radius: 0; }
 
 .pixel-popup :is(.ws-section, .ks-section) {
-  background: #131e30;
+  background: var(--pixel-section);
   border: 1px solid var(--border-soft);
   border-radius: 2px;
   margin-bottom: 10px;
@@ -189,12 +251,12 @@
 .pixel-popup :is(.local-tool-btn:hover, .ks-open-btn:hover, .btn-refresh:hover, .queue-delivery-link:hover) {
   background: var(--blue-mid);
   border-color: var(--blue);
-  color: var(--white);
+  color: var(--pixel-hover-text);
   transform: none;
 }
 
 .pixel-popup :is(.rpt-date-input, .auth-input, .header-search input) {
-  background: #121e30;
+  background: var(--pixel-input);
   color: var(--text-main);
   border: 1px solid var(--border);
   border-radius: 1px;
@@ -227,7 +289,7 @@
   background: var(--surface);
   border: 2px solid var(--border);
   border-radius: 2px;
-  box-shadow: 4px 4px #0d1420;
+  box-shadow: 4px 4px var(--pixel-shadow);
 }
 .pixel-popup .auth-modal-title {
   display: flex;
@@ -242,6 +304,14 @@
 .pixel-popup .auth-modal-error { color: var(--red); background: var(--red-pale); border-radius: 1px; }
 .pixel-popup .auth-btn-primary:hover:not(:disabled) { background: #185bb5; }
 .pixel-popup .auth-btn-cancel:hover { background: var(--blue-mid); }
+
+.pixel-popup[data-theme="light"] .header-title {
+  color: var(--text-main);
+  text-shadow: 2px 2px var(--pixel-shadow);
+}
+
+.pixel-popup[data-theme="light"] #tab-automate .btn-primary:hover { background: #185bb5; }
+.pixel-popup[data-theme="light"] #tab-automate .btn-danger:hover { background: #f5d2dd; }
 
 .pixel-popup :is(button, a, input, select, summary):focus-visible {
   outline: 2px solid var(--pixel-mint);

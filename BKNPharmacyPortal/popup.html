@@ -92,9 +92,13 @@
   <link rel="stylesheet" href="src/features/automate/popup.css">
   <link rel="stylesheet" href="popup-pixel.css">
 </head>
-<body class="pixel-popup">
+<body class="pixel-popup" data-theme="dark">
 
   <header class="app-header">
+    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Dark mode" aria-pressed="true"
+      title="Dark mode · Switch to light mode">
+      <span aria-hidden="true">☾</span>
+    </button>
     <div class="header-brand">
       <div class="header-icon"><img src="images/maprang-icon-48.png" alt="" class="header-logo-img" width="48" height="48"></div>
       <div class="header-text">

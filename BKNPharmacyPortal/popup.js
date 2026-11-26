@@ -123,6 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 15:00 auto-report job), skip all UI init — we only want the parser/fetch
   // functions it defines. The offscreen page sets this flag on <html>.
   if (document.documentElement.dataset.bknOffscreen === '1') return;
+  initPopupTheme();
   initTabs();
   initIpdQueue();
   initIvSticker();
@@ -166,6 +167,30 @@ document.addEventListener('DOMContentLoaded', () => {
     chrome.tabs.create({ url: `${await _opdServerBase()}/opd-dashboard` });
   });
 });
+
+function initPopupTheme() {
+  const button = document.getElementById('themeToggle');
+  if (!button) return;
+
+  const applyTheme = (theme) => {
+    const isDark = theme !== 'light';
+    document.body.dataset.theme = isDark ? 'dark' : 'light';
+    button.setAttribute('aria-pressed', String(isDark));
+    button.title = isDark ? 'Dark mode · Switch to light mode' : 'Light mode · Switch to dark mode';
+    button.firstElementChild.textContent = isDark ? '☾' : '☀';
+  };
+
+  button.disabled = true;
+  chrome.storage.local.get('popupTheme', ({ popupTheme }) => {
+    if (!chrome.runtime.lastError) applyTheme(popupTheme);
+    button.disabled = false;
+  });
+  button.addEventListener('click', () => {
+    const theme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(theme);
+    chrome.storage.local.set({ popupTheme: theme });
+  });
+}
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Tab Navigation
