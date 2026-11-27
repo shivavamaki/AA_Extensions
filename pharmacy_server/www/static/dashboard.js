@@ -87,8 +87,8 @@
   const STAGE_IDS = STAGES.map(stage => stage.id);
 
   // ── Sprite sheet layout ────────────────────────────────────────
-  const SHEET_WIDTH = 1122;
-  const SHEET_HEIGHT = 1402;
+  const SHEET_WIDTH = 1080;
+  const SHEET_HEIGHT = 944;
 
   const spriteRect = (x, y, width, height) => [
     x / SHEET_WIDTH,
@@ -101,27 +101,27 @@
     debug: false,
 
     frames: {
-      idle:  spriteRect(22, 123, 114, 134),
-      run:   spriteRect(141, 123, 115, 134),
-      jump:  spriteRect(260, 123, 114, 134),
-      happy: spriteRect(378, 123, 115, 134),
-      wave:  spriteRect(497, 123, 114, 134),
+      idle:  spriteRect(22, 810, 114, 134),
+      run:   spriteRect(141, 810, 115, 134),
+      jump:  spriteRect(260, 810, 114, 134),
+      happy: spriteRect(378, 810, 115, 134),
+      wave:  spriteRect(497, 810, 114, 134),
     },
 
     bg: {
-      school:     spriteRect(18, 348, 535, 159),
-      playground: spriteRect(18, 564, 535, 145),
-      zootopia:   spriteRect(18, 772, 535, 136),
-      minecraft:  spriteRect(18, 973, 535, 116),
-      space:      spriteRect(18, 1153, 535, 130),
+      school:     spriteRect(0, 0, 540, 270),
+      playground: spriteRect(540, 0, 540, 270),
+      zootopia:   spriteRect(0, 270, 540, 270),
+      minecraft:  spriteRect(540, 270, 540, 270),
+      space:      spriteRect(0, 540, 540, 270),
     },
 
     ground: {
-      school: 0.90,
-      playground: 0.87,
-      zootopia: 0.90,
-      minecraft: 0.77,
-      space: 0.84,
+      school: 0.84,
+      playground: 0.81,
+      zootopia: 0.80,
+      minecraft: 0.79,
+      space: 0.79,
     },
   };
 
@@ -193,116 +193,6 @@
     return `${bytes} B`;
   }
 
-  // ── Transparent background fixer for Maprang frames ────────────
-  function makeTransparentSpriteSheet(source) {
-    const imageWidth = getSourceWidth(source);
-    const imageHeight = getSourceHeight(source);
-
-    const canvas = document.createElement('canvas');
-    canvas.width = imageWidth;
-    canvas.height = imageHeight;
-
-    const context = canvas.getContext('2d', { willReadFrequently: true });
-    context.drawImage(source, 0, 0);
-
-    Object.values(SHEET.frames).forEach(region => {
-      const [left, top, width, height] = [
-        Math.round(region[0] * imageWidth),
-        Math.round(region[1] * imageHeight),
-        Math.round(region[2] * imageWidth),
-        Math.round(region[3] * imageHeight),
-      ];
-
-      const imageData = context.getImageData(left, top, width, height);
-      const data = imageData.data;
-      const visited = new Uint8Array(width * height);
-      const queue = [];
-
-      const indexFor = (x, y) => (y * width + x) * 4;
-      const visitIndex = (x, y) => y * width + x;
-
-      const isCheckerColor = (r, g, b, a) => {
-        if (a === 0) return false;
-
-        const max = Math.max(r, g, b);
-        const min = Math.min(r, g, b);
-        const avg = (r + g + b) / 3;
-        const lowSaturation = (max - min) <= 18;
-
-        if (!lowSaturation) return false;
-
-        // Typical checkerboard bands
-        const lightBand = avg >= 210 && avg <= 250;
-        const darkBand = avg >= 165 && avg <= 210;
-
-        return lightBand || darkBand;
-      };
-
-      const enqueueIfBackground = (x, y) => {
-        if (x < 0 || x >= width || y < 0 || y >= height) return;
-
-        const vIndex = visitIndex(x, y);
-        if (visited[vIndex]) return;
-
-        const p = indexFor(x, y);
-        const r = data[p];
-        const g = data[p + 1];
-        const b = data[p + 2];
-        const a = data[p + 3];
-
-        if (!isCheckerColor(r, g, b, a)) return;
-
-        visited[vIndex] = 1;
-        queue.push([x, y]);
-      };
-
-      // Seed from border only, so character whites stay intact
-      for (let x = 0; x < width; x++) {
-        enqueueIfBackground(x, 0);
-        enqueueIfBackground(x, height - 1);
-      }
-      for (let y = 0; y < height; y++) {
-        enqueueIfBackground(0, y);
-        enqueueIfBackground(width - 1, y);
-      }
-
-      while (queue.length) {
-        const [x, y] = queue.pop();
-        const p = indexFor(x, y);
-
-        data[p + 3] = 0;
-
-        const neighbors = [
-          [x - 1, y],
-          [x + 1, y],
-          [x, y - 1],
-          [x, y + 1],
-        ];
-
-        for (const [nx, ny] of neighbors) {
-          if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
-
-          const vIndex = visitIndex(nx, ny);
-          if (visited[vIndex]) continue;
-
-          const np = indexFor(nx, ny);
-          const r = data[np];
-          const g = data[np + 1];
-          const b = data[np + 2];
-          const a = data[np + 3];
-
-          if (isCheckerColor(r, g, b, a)) {
-            visited[vIndex] = 1;
-            queue.push([nx, ny]);
-          }
-        }
-      }
-
-      context.putImageData(imageData, left, top);
-    });
-
-    return canvas;
-  }
 
   // ── State ──────────────────────────────────────────────────────
   const state = {
@@ -505,7 +395,10 @@
   function renderStatus(data) {
     const ok = Boolean(data.ok);
     const recent = data.recent || [];
-    setText('lastUpdated', 'Updated ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit'}));
+    const bangkokTime = new Date().toLocaleTimeString('en-GB', {
+      timeZone: 'Asia/Bangkok', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit',
+    });
+    setText('lastUpdated', `Updated ${bangkokTime} Bangkok time`);
 
     setText('serverUrl', data.url || location.origin);
     setText('uptime', fmtUp(data.uptimeSec));
@@ -747,11 +640,9 @@
       }
 
       this._loadSpriteSheet([
-        '/static/maprang-assets.png',
-        './static/maprang-assets.png',
-        'static/maprang-assets.png',
-        './maprang-assets.png',
-        'maprang-assets.png',
+        '/static/maprang-game-atlas.png',
+        './static/maprang-game-atlas.png',
+        './maprang-game-atlas.png',
       ]);
 
       this._loop();
@@ -761,7 +652,7 @@
       if (index >= paths.length) {
         this.ready = false;
         this.loadError = true;
-        console.error('[Dashboard] Could not load maprang-assets.png');
+        console.error('[Dashboard] Could not load maprang-game-atlas.png');
         return;
       }
 
@@ -769,18 +660,15 @@
 
       image.onload = () => {
         const path = paths[index];
-        const source = makeTransparentSpriteSheet(image);
-        console.info('[Dashboard] Loaded asset and auto-removed checkerboard:', path);
-
-        this.img = source;
+        this.img = image;
         this.ready = true;
         this.loadError = false;
         this.loadedPath = path;
 
-        calcSheetPixels(source);
+        calcSheetPixels(image);
 
-        const actualWidth = getSourceWidth(source);
-        const actualHeight = getSourceHeight(source);
+        const actualWidth = getSourceWidth(image);
+        const actualHeight = getSourceHeight(image);
 
         if (actualWidth !== SHEET_WIDTH || actualHeight !== SHEET_HEIGHT) {
           console.warn(
@@ -832,8 +720,8 @@
       }
 
       if (this.ready && this.img && sheetPixels) {
-        this._drawBackground(this.ctx, cssWidth, cssHeight);
-        this._drawMaprang(this.ctx, cssWidth, cssHeight, now);
+        const groundY = this._drawBackground(this.ctx, cssWidth, cssHeight);
+        this._drawMaprang(this.ctx, cssWidth, cssHeight, now, groundY);
 
         if (SHEET.debug) {
           this._drawDebug(this.ctx, cssWidth, cssHeight);
@@ -864,7 +752,7 @@
       context.fillStyle = '#ffffff';
       context.font = '9px "Courier New", monospace';
       context.fillText(
-        'Try /static/maprang-assets.png',
+        'Try /static/maprang-game-atlas.png',
         width / 2,
         height / 2 + 10
       );
@@ -872,47 +760,23 @@
 
     _drawBackground(context, width, height) {
       const source = sheetPixels.bg[this.stageId];
-      if (!source) return;
+      if (!source) return height * 0.82;
 
       const [sx, sy, sw, sh] = source;
 
-      const scale = width / sw;
+      const scale = Math.max(width / sw, height / sh);
+      const destWidth = sw * scale;
       const destHeight = sh * scale;
-      const destY = (height - destHeight) / 2;
+      const destX = (width - destWidth) / 2;
+      const ground = destHeight * (SHEET.ground[this.stageId] ?? 0.82);
+      const destY = Math.min(0, Math.max(height - destHeight, height * 0.84 - ground));
 
       context.imageSmoothingEnabled = false;
-      context.drawImage(this.img, sx, sy, sw, sh, 0, destY, width, destHeight);
-
-      if (destY > 0) {
-        context.drawImage(this.img, sx, sy, sw, 1, 0, 0, width, destY);
-        context.drawImage(
-          this.img,
-          sx,
-          sy + sh - 1,
-          sw,
-          1,
-          0,
-          destY + destHeight,
-          width,
-          height - destY - destHeight
-        );
-      }
+      context.drawImage(this.img, sx, sy, sw, sh, destX, destY, destWidth, destHeight);
+      return destY + ground;
     }
 
-    _groundY(width, height) {
-      const source = sheetPixels.bg[this.stageId];
-      if (!source) return height * 0.82;
-
-      const [, , sw, sh] = source;
-      const scale = width / sw;
-      const destHeight = sh * scale;
-      const destY = (height - destHeight) / 2;
-      const groundFraction = SHEET.ground[this.stageId] ?? 0.82;
-
-      return destY + destHeight * groundFraction;
-    }
-
-    _drawMaprang(context, width, height, now) {
+    _drawMaprang(context, width, height, now, groundY) {
       const speed = motionPreference.matches ? 0 : 0.0025 + state.pulse * 0.0003;
       this.charX += speed * this.charDir;
 
@@ -936,7 +800,6 @@
 
       const spriteHeight = height * 0.40;
       const spriteWidth = spriteHeight * (sw / sh);
-      const groundY = this._groundY(width, height);
 
       let extraY = 0;
       if (state.mood === 'jump') {
@@ -1083,8 +946,13 @@
       return;
     }
 
-    window._scene = new SpriteScene(stageElement);
-    setStage('school');
+    const game = stageElement.closest('details');
+    game.addEventListener('toggle', () => {
+      if (game.open && !window._scene) {
+        window._scene = new SpriteScene(stageElement);
+        setStage('school');
+      }
+    });
     poll();
   }
 

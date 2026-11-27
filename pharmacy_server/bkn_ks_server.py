@@ -3936,6 +3936,62 @@ _STATS_LOCK   = threading.Lock()
 _req_count    = 0
 _recent_reqs  = []   # (time_str, method, path, status, size, elapsed_ms, epoch)
 _SERVER_START = None
+_WORKSTATION_WINDOW = 60
+_WORKSTATION_LIMIT = 512
+_WORKSTATION_ACTIVITY = {}
+_WORKSTATIONS = {
+    '10.134.110.81': ('IPD Pharmacy', 'Server', 'server'),
+    '10.134.110.96': ('IPD Pharmacy', 'Dispenser', 'dispenser'),
+    '10.134.110.85': ('IPD Pharmacy', 'Phar.Tech2', 'tech2'),
+    '10.134.110.168': ('IPD Pharmacy', 'HM2', 'hm2'),
+    '10.134.110.63': ('IPD Pharmacy', 'HM1', 'hm1'),
+    '10.134.110.181': ('IPD Pharmacy', 'Pharmacist 1', 'ipd-pharmacist'),
+    '10.134.110.165': ('IPD Pharmacy', 'IV', 'iv'),
+    '10.134.110.182': ('IPD Pharmacy', 'Phar.Tech1', 'tech1'),
+    '10.134.110.66': ('Floor 2 Pharmacy', 'Pharmacist1', 'floor2-pharmacist1'),
+    '10.134.110.175': ('Floor 2 Pharmacy', 'Phar.Tech', 'floor2-tech'),
+    '10.134.110.52': ('Floor 2 Pharmacy', 'Pharmacist2', 'floor2-pharmacist2'),
+    '10.134.101.76': ('OPD Pharmacy', '10.134.101.76', 'opd1'),
+    '10.134.101.82': ('OPD Pharmacy', '10.134.101.82', 'opd2'),
+}
+_WORKSTATION_NON_ACTIVITY = {
+    '/api/health', '/api/server-status', '/api/workstation-activity',
+    '/api/fetch-summary', '/api/arcus-stats', '/api/arcus-status',
+}
+
+
+def _record_workstation(ip, method, path, status):
+    if (method in ('OPTIONS', 'HEAD') or not path.startswith('/api/')
+            or path.rstrip('/') in _WORKSTATION_NON_ACTIVITY
+            or not (200 <= int(status) < 400)):
+        return
+    address = ipaddress.ip_address(ip)
+    address = getattr(address, 'ipv4_mapped', None) or address
+    if address.is_loopback or not _ip_is_trusted(str(address)):
+        return
+    ip = str(address)
+    with _STATS_LOCK:
+        previous = _WORKSTATION_ACTIVITY.pop(ip, None)
+        _WORKSTATION_ACTIVITY[ip] = (time.time(), (previous[1] if previous else 0) + 1)
+        if len(_WORKSTATION_ACTIVITY) > _WORKSTATION_LIMIT:
+            oldest_unmapped = next(key for key in _WORKSTATION_ACTIVITY if key not in _WORKSTATIONS)
+            del _WORKSTATION_ACTIVITY[oldest_unmapped]
+
+
+def _workstation_snapshot():
+    with _STATS_LOCK:
+        now = time.time()
+        activity = _WORKSTATION_ACTIVITY.copy()
+    stations = []
+    for ip in dict.fromkeys((*_WORKSTATIONS, *activity)):
+        area, label, desk = _WORKSTATIONS.get(ip, ('OPD Pharmacy', ip, None))
+        last_seen, count = activity.get(ip, (None, 0))
+        status = 'unseen'
+        if last_seen is not None:
+            status = 'working' if now - last_seen <= _WORKSTATION_WINDOW else 'idle'
+        stations.append(dict(ip=ip, area=area, label=label, desk=desk, status=status,
+                             lastSeen=last_seen, requestCount=count))
+    return dict(updatedAt=now, stations=stations)
 
 
 def _count_files_safe(path, pattern='*'):
@@ -4168,6 +4224,7 @@ class Handler(BaseHTTPRequestHandler):
             elapsed = (time.time() - getattr(self, '_req_started', time.time())) * 1000
             _record_request(self.command, urllib.parse.urlsplit(self.path).path, status, size, elapsed)
             api_path = urllib.parse.urlsplit(self.path).path
+            _record_workstation(self.client_address[0], self.command, api_path, status)
             if api_path.startswith('/api/') and self.command != 'OPTIONS':
                 _FETCH_SUMMARY.record('pharmacy', self.command, api_path, 200 <= int(status) < 400, elapsed)
         except Exception:
@@ -4253,15 +4310,16 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(403, {'error': 'Insufficient role'}); return False
         return True
 
-    def send_json(self, code, obj):
+    def send_json(self, code, obj, *, local_only=False):
         body = json.dumps(obj, ensure_ascii=False).encode('utf-8')
         self.send_response(code)
         self.send_header('Content-Type',   'application/json; charset=utf-8')
-        if urllib.parse.urlsplit(self.path).path.startswith(('/api/report-sessions', '/api/medication-preparations',
+        if local_only or urllib.parse.urlsplit(self.path).path.startswith(('/api/report-sessions', '/api/medication-preparations',
                 '/api/mobile-preparation/auto', '/api/opd-medication-check')):
             self.send_header('Cache-Control', 'no-store')
         self.send_header('Content-Length', str(len(body)))
-        self._cors()
+        if not local_only:
+            self._cors()
         self.end_headers()
         self.wfile.write(body)
 
@@ -4827,6 +4885,25 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(403, {'error': 'Forbidden'}); return
             self._serve_file(KS_FILES_DIR / fname, None); return
 
+        # Keep workstation activity and artwork on the trusted pharmacy network.
+        if clean in ('/api/workstation-activity', '/dashboard/pharmacy-floor.png'):
+            host = self.headers.get('Host', '').lower()
+            dashboard_hosts = {
+                f'{name}:{self.server.server_port}'
+                for name in ('127.0.0.1', 'localhost', self._ip)
+            }
+            origin = self.headers.get('Origin')
+            if (not _ip_is_trusted(self.client_address[0])
+                    or host not in dashboard_hosts
+                    or (origin and origin != f'http://{host}')
+                    or self.headers.get('Sec-Fetch-Site') not in (None, 'none', 'same-origin')):
+                self.send_json(403, {'error': 'Open the dashboard on the pharmacy network'}, local_only=True)
+            elif clean == '/api/workstation-activity':
+                self.send_json(200, _workstation_snapshot(), local_only=True)
+            else:
+                self._serve_file(WWW_DIR.parent / 'pharmacy-floor.png', 'image/png', local_only=True)
+            return
+
         # ── API ────────────────────────────────────────────────
         if clean in ('/api/health', '/api/server-status'):
             self.send_json(200, {**dashboard_status(), 'serverVersion': SERVER_VERSION, 'extensionVersion': _ext_manifest_version()})
@@ -5059,7 +5136,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(403, {'error': 'Forbidden'}); return
         self._serve_file(target, content_type)
 
-    def _serve_file(self, path, content_type):
+    def _serve_file(self, path, content_type, *, local_only=False):
         p = Path(path)
         if not p.exists() or not p.is_file():
             self.send_json(404, {'error': 'File not found'}); return
@@ -5072,7 +5149,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header('Content-Type', ct)
         self.send_header('Content-Length', str(p.stat().st_size))
-        self._cors()
+        if local_only:
+            self.send_header('Cache-Control', 'private, max-age=3600')
+            self.send_header('Cross-Origin-Resource-Policy', 'same-origin')
+        else:
+            self._cors()
         self.end_headers()
         with p.open('rb') as f:
             shutil.copyfileobj(f, self.wfile)

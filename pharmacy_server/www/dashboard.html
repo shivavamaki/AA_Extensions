@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>BKN Pharmacy — Server dashboard</title>
+  <title>BKN Pharmacy — Pharmacy Activities</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236854c5'/%3E%3Cpath d='M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z' fill='white'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/dashboard.css"/>
+  <link rel="stylesheet" href="/static/workstation-floor.css"/>
 </head>
 <body>
   <a class="skip-link" href="#monitoring">Skip to monitoring</a>
   <main class="dashboard-shell">
 
     <header class="titlebar">
-      <div><p class="hospital-name">BKN Hospital Pharmacy</p><h1>Pharmacy server</h1><p class="page-description">A clear view of your services, activity and everyday tools.</p></div>
+      <div><p class="hospital-name">BKN Hospital Pharmacy</p><h1>Pharmacy Activities</h1><p class="page-description">A clear view of your services, activity and everyday tools.</p></div>
       <div class="connection"><div id="onlineBadge" class="badge">Connecting</div><span id="lastUpdated" role="status">Waiting for the first update</span></div>
     </header>
 
@@ -28,35 +29,30 @@
       <div class="top-item grow"><span class="metric-label">Latest request</span><span id="lastRequest">—</span></div>
     </section>
 
-    <section class="main-grid" id="monitoring" aria-label="Server monitoring" tabindex="-1">
-
-      <div class="game-card pixel-panel">
-        <div class="game-intro"><div><h2 class="game-title">Maprang Plays!</h2><p>A little company while your server works.</p></div><div class="score-wrap">★ <span id="score">0</span><span class="score-label">points</span></div></div>
-        <div class="stage-tabs" aria-label="Choose a scene">
-          <button class="stage-tab active" data-stage="school">
-            <span class="tab-num">1</span><span class="tab-name">SCHOOL</span>
-          </button>
-          <button class="stage-tab" data-stage="playground">
-            <span class="tab-num">2</span><span class="tab-name">PLAYGROUND</span>
-          </button>
-          <button class="stage-tab" data-stage="zootopia">
-            <span class="tab-num">3</span><span class="tab-name">ZOOTOPIA</span>
-          </button>
-          <button class="stage-tab" data-stage="minecraft">
-            <span class="tab-num">4</span><span class="tab-name">MINECRAFT</span>
-          </button>
-          <button class="stage-tab" data-stage="space">
-            <span class="tab-num">5</span><span class="tab-name">SPACE</span>
-          </button>
+    <section class="workstation-floor pixel-panel" aria-labelledby="workstation-title">
+      <div class="workstation-heading">
+        <div>
+          <h2 id="workstation-title">Pharmacy floor</h2>
+          <p id="workstation-feed" role="status">Connecting to workstation activity…</p>
         </div>
-        <div class="auto-rotate-track"><div class="auto-rotate-fill" id="autoRotateFill"></div></div>
-        <div class="game-head">
-          <span id="stageTitle">LEVEL 1 — SCHOOL DASH</span>
-          <span id="stageGoal">Collect books, lunch, stars</span>
-        </div>
-        <div id="pixiStage" class="pixi-stage"></div>
-        <div class="game-footer" id="gameFooter"></div>
+        <p id="workstation-counts" hidden></p>
       </div>
+      <div id="workstation-scene" class="workstation-scene" hidden>
+        <img id="workstation-art" width="1672" height="941" alt="" />
+        <div id="workstation-pins" class="workstation-pins" aria-label="Workstations on the pharmacy floor">
+          <span class="workstation-art-title" aria-hidden="true">Pharmacy Activities</span>
+          <div id="workstation-characters" class="workstation-characters" role="group" aria-label="Pharmacy characters"></div>
+        </div>
+      </div>
+      <div id="workstation-details" class="workstation-details" aria-live="polite" hidden></div>
+      <details id="workstation-directory" class="workstation-directory" hidden>
+        <summary>Workstation list</summary>
+        <label>Find a workstation <input id="workstation-search" type="search" placeholder="Name, area or IP address"></label>
+        <div id="workstation-list"></div>
+      </details>
+    </section>
+
+    <section class="main-grid" id="monitoring" aria-label="Server monitoring" tabindex="-1">
 
       <aside class="side-grid" aria-label="Service health and statistics">
         <section class="pixel-panel small-panel">
@@ -132,9 +128,41 @@
 
     </section>
 
+    <details class="dashboard-game">
+      <summary>Maprang Plays!</summary>
+      <div class="game-card pixel-panel">
+        <div class="game-intro"><div><h2 class="game-title">Maprang Plays!</h2><p>A little company while your server works.</p></div><div class="score-wrap">★ <span id="score">0</span><span class="score-label">points</span></div></div>
+        <div class="stage-tabs" aria-label="Choose a scene">
+          <button class="stage-tab active" data-stage="school">
+            <span class="tab-num">1</span><span class="tab-name">SCHOOL</span>
+          </button>
+          <button class="stage-tab" data-stage="playground">
+            <span class="tab-num">2</span><span class="tab-name">PLAYGROUND</span>
+          </button>
+          <button class="stage-tab" data-stage="zootopia">
+            <span class="tab-num">3</span><span class="tab-name">ZOOTOPIA</span>
+          </button>
+          <button class="stage-tab" data-stage="minecraft">
+            <span class="tab-num">4</span><span class="tab-name">MINECRAFT</span>
+          </button>
+          <button class="stage-tab" data-stage="space">
+            <span class="tab-num">5</span><span class="tab-name">SPACE</span>
+          </button>
+        </div>
+        <div class="auto-rotate-track"><div class="auto-rotate-fill" id="autoRotateFill"></div></div>
+        <div class="game-head">
+          <span id="stageTitle">LEVEL 1 — SCHOOL DASH</span>
+          <span id="stageGoal">Collect books, lunch, stars</span>
+        </div>
+        <div id="pixiStage" class="pixi-stage"></div>
+        <div class="game-footer" id="gameFooter"></div>
+      </div>
+    </details>
+
     <footer class="footer"><span>BKN Pharmacy <span class="footer-separator">/</span> Maprang keeps you company.</span><span>Refreshes every 4 seconds <span class="footer-separator">/</span> <kbd>D</kbd> Scene debug</span></footer>
   </main>
 
   <script src="/static/dashboard.js"></script>
+  <script src="/static/workstation-floor.js"></script>
 </body>
 </html>
