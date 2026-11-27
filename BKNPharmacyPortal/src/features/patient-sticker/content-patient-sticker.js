@@ -369,6 +369,59 @@
     });
   }
 
+  async function enrichAllergyCard(hn, allergies) {
+    const page = await window.MedicationJourney?.extractAngularContextFromPage?.();
+    const captured = page?._raw?.arcusHdrs;
+    const panel = page?._raw?.dispensePanel;
+    const context = panel || page?.patientCtx;
+    if (!hn || _norm(panel ? panel.hn : context?.patientId) !== hn ||
+        !context?.patientuid || !context.patientvisituid ||
+        !captured?.["incus-token"] || !captured.departmentuid) return;
+
+    const headers = { "Content-Type": "application/json;charset=UTF-8" };
+    for (const key of ["incus-token", "appname", "utcoffset", "hasanonymouspermission",
+      "departmentuid", "orguid", "parentorguid", "roleuid", "useruid"]) {
+      if (captured[key] != null) headers[key] = captured[key];
+    }
+    const response = await fetch("/emr/drugalergy/getallergies", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        departmentuid: captured.departmentuid,
+        patientuid: context.patientuid,
+        patientvisituid: context.patientvisituid,
+        isdrugallergydoc: true,
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return;
+    const { allergy } = await response.json();
+    if (!Array.isArray(allergy)) return;
+
+    const records = allergy
+      .filter(group => group?.isactive !== false && group?.patientuid === context.patientuid &&
+        (!group.patientmrn || _norm(group.patientmrn) === hn))
+      .flatMap(group => Array.isArray(group.drugallergies) ? group.drugallergies : [])
+      .filter(entry => entry && entry.isactive !== false);
+    const compareText = value => _norm(value).toLowerCase();
+
+    for (const row of allergies) {
+      const drug = compareText(row.drug);
+      const matches = records.filter(entry =>
+        [entry.allergenname, entry.allergenuid?.name, entry.tradename, entry.druggroupname, entry.freetext]
+          .some(label => typeof label === "string" && compareText(label) === drug));
+      const exact = matches.filter(entry =>
+        compareText(entry.eventtypeuid?.valuedescription) === compareText(row.type) &&
+        compareText(entry.symptoms) === compareText(row.symptom));
+      const candidates = exact.length ? exact : matches;
+      if (candidates.length !== 1) continue;
+      const [entry] = candidates;
+      row.confirmation = _norm(entry.confirmationuid?.valuedescription);
+      row.pharmacist = _norm(entry.createdby?.name);
+      row.onsetDate = entry.onsetdate;
+    }
+  }
+
   async function openAllergyCard() {
     const patient = await parseFromEmrBannerReady();
     if (!patient) { alert("Patient data not ready. Please try again after the page finishes loading."); return; }
@@ -408,6 +461,14 @@
         });
       });
     }
+    if (allergies.length) {
+      try {
+        await enrichAllergyCard(_norm(patient.hn), allergies);
+      } catch (_) {
+        // Keep the banner rows printable when ArcusAir enrichment is unavailable.
+      }
+    }
+    if (parseFromEmrBanner()?.hn !== patient.hn) return;
     _sendMessage({ type: MSG.OPEN_ALLERGY_CARD, hn: patient.hn || "-", fullName: patient.fullName || "-", allergies });
   }
 

@@ -11,6 +11,12 @@
 
 const { escapeHtml } = window.CoreDom;
 const { MSG }        = window.CoreMessages;
+const onsetDateFormat = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Bangkok",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
 
 function _normText(text) {
   return String(text || "")
@@ -55,14 +61,25 @@ function _rowHtml(a) {
   const type = escapeHtml(_normText(a.type));
   const detailParts = _buildDetailParts(a);
   const detail = detailParts.length ? escapeHtml(detailParts.join(", ")) : "";
+  const confirmation = escapeHtml(_normText(a.confirmation));
+  const pharmacist = escapeHtml(_normText(a.pharmacist));
+  const onset = typeof a.onsetDate === "string" ? Date.parse(a.onsetDate) : NaN;
+  const date = Number.isFinite(onset) ? onsetDateFormat.format(onset) : "";
 
   return `<div class="c-allergy-row">
     <div class="c-drug-line">
-      <span class="c-warn">⚠</span>
-      <span class="c-drug">${drug}</span>
-      ${type ? `<span class="c-type">(${type})</span>` : ""}
+      <div class="c-drug-label">
+        <span class="c-warn">⚠</span>
+        <span class="c-drug">${drug}</span>
+        ${type ? `<span class="c-type">(${type})</span>` : ""}
+      </div>
+      ${date ? `<span class="c-onset-date">${date}</span>` : ""}
     </div>
-    ${detail ? `<div class="c-detail">${detail}</div>` : ""}
+    ${detail || confirmation ? `<div class="c-detail">
+      <span>${detail}</span>
+      ${confirmation ? `<span class="c-confirmation">${confirmation}</span>` : ""}
+    </div>` : ""}
+    ${pharmacist ? `<div class="c-pharmacist">${pharmacist}</div>` : ""}
   </div>`;
 }
 
@@ -184,6 +201,12 @@ document.addEventListener("DOMContentLoaded", () => {
   chrome.runtime.onMessage.addListener((msg) => {
     if (msg.type !== MSG.OPEN_ALLERGY_CARD) return;
     renderCard(msg);
+  });
+
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "session" && changes.payload_allergyCard?.newValue) {
+      renderCard(changes.payload_allergyCard.newValue);
+    }
   });
 
   chrome.storage.session.get("payload_allergyCard", (result) => {
