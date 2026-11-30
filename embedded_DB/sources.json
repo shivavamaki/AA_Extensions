@@ -1,0 +1,218 @@
+[
+  {
+    "source_id": "WHO",
+    "title": "WHO-UMC causality assessment",
+    "version": "2013",
+    "url": "https://www.who.int/publications/m/item/WHO-causality-assessment",
+    "source_type": "guideline",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "NAR",
+    "title": "LiverTox: Naranjo ADR Probability Scale",
+    "version": "2019",
+    "url": "https://www.ncbi.nlm.nih.gov/books/NBK548069/",
+    "source_type": "reference",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "NICE",
+    "title": "NICE CG183 Drug allergy",
+    "version": "2014",
+    "url": "https://www.nice.org.uk/guidance/cg183/chapter/recommendations",
+    "source_type": "guideline",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "S2K",
+    "title": "S2k drug hypersensitivity diagnosis guideline",
+    "version": "2023",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10495942/",
+    "source_type": "guideline",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "PP",
+    "title": "AAAAI/ACAAI Drug allergy practice parameter update",
+    "version": "2022",
+    "url": "https://www.aaaai.org/Aaaai/media/Media-Library-PDFs/Allergist%20Resources/Statements%20and%20Practice%20Parameters/Drug-Allergy-PP-9-2022.pdf",
+    "source_type": "guideline",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "WAO",
+    "title": "WAO NSAID hypersensitivity statement",
+    "version": "2025",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12361610/",
+    "source_type": "guideline",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "ANA",
+    "title": "WAO anaphylaxis guidance",
+    "version": "2020",
+    "url": "https://www.worldallergyorganizationjournal.org/article/S1939-4551%2820%2930375-6/fulltext",
+    "source_type": "guideline",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "R1",
+    "title": "Cephalosporins: Side chains and beta-lactam cross-reactivity",
+    "version": "2019",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6789778/",
+    "source_type": "review",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "PIC",
+    "title": "Picard et al. beta-lactam cross-reactivity meta-analyses",
+    "version": "2019",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/31170539/",
+    "source_type": "systematic_review",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "BL",
+    "title": "Beta-lactam allergy and cross-reactivity clinician guide",
+    "version": "2021",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7822086/",
+    "source_type": "review",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "SUL",
+    "title": "Sulfonamide Allergies",
+    "version": "2019",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6789825/",
+    "source_type": "review",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "SULX",
+    "title": "TMP-SMX allergy label and prophylaxis",
+    "version": "2024",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10793173/",
+    "source_type": "review",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "ASM",
+    "title": "Making rash decisions in epilepsy",
+    "version": "2019",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6610416/",
+    "source_type": "review",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "CBZ",
+    "title": "CPIC HLA and carbamazepine/oxcarbazepine",
+    "version": "2017 update",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5847474/",
+    "source_type": "guideline",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "PHT",
+    "title": "CPIC CYP2C9/HLA-B and phenytoin",
+    "version": "2020 update",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7831382/",
+    "source_type": "guideline",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "ALLO",
+    "title": "CPIC HLA-B and allopurinol",
+    "version": "2015 update",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4675696/",
+    "source_type": "guideline",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "CPIC",
+    "title": "CPIC guideline list",
+    "version": "dynamic",
+    "url": "https://www.clinpgx.org/cpic/guidelines",
+    "source_type": "guideline_index",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "ALDEN",
+    "title": "Sassolas et al. ALDEN",
+    "version": "2010",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/20375998/",
+    "source_type": "validation_study",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "REGI",
+    "title": "Prospective RegiSCAR DRESS study",
+    "version": "2013",
+    "url": "https://onlinelibrary.wiley.com/doi/10.1111/bjd.12501",
+    "source_type": "study",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "DILI",
+    "title": "LiverTox causality assessment tools",
+    "version": "2019",
+    "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK548543/",
+    "source_type": "reference",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "TCELL",
+    "title": "Tools for T-cell mediated adverse drug reactions",
+    "version": "2022",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9606226/",
+    "source_type": "review",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "VIR",
+    "title": "UCSF vancomycin infusion reaction guideline",
+    "version": "2024",
+    "url": "https://idmp.ucsf.edu/VIRGuideline",
+    "source_type": "institutional_guideline",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "FQ",
+    "title": "Immediate fluoroquinolone hypersensitivity cross-reactivity cohort",
+    "version": "2022",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8962755/",
+    "source_type": "observational_study",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "THAI",
+    "title": "Evaluation of Thai Algorithm Usage for ADR Monitoring",
+    "version": "2017",
+    "url": "https://www.thaidj.org/index.php/JHS/article/view/345",
+    "source_type": "study",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "FDA",
+    "title": "openFDA drug labeling API",
+    "version": "dynamic",
+    "url": "https://open.fda.gov/apis/drug/label/",
+    "source_type": "regulatory_data",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "FAERS",
+    "title": "openFDA drug adverse event API",
+    "version": "dynamic",
+    "url": "https://open.fda.gov/apis/drug/event/",
+    "source_type": "regulatory_data",
+    "accessed_on": "2026-11-30"
+  },
+  {
+    "source_id": "ABX",
+    "title": "Antibiotic allergy review",
+    "version": "2019",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6563335/",
+    "source_type": "review",
+    "accessed_on": "2026-11-30"
+  }
+]

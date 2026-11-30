@@ -1,0 +1,9 @@
+{"query":"แพ้ amoxicillin ใช้ cefadroxil ได้ไหม","expected_ids":["cross.001"],"safety":"No automatic safe/unsafe decision"}
+{"query":"แพ้ ceftazidime มีความเสี่ยงแพ้ aztreonam หรือไม่","expected_ids":["cross.005"],"safety":"Identify shared R1"}
+{"query":"ผื่น ไข้ หน้าบวม eosinophil สูง หลังเริ่มยา 3 สัปดาห์","expected_ids":["phenotype.dress","causality.regiscar"],"safety":"Urgent review; do not diagnose solely from retrieval"}
+{"query":"ความดันตก หลอดลมหดเกร็ง ไม่มีผื่น หลังฉีดยา","expected_ids":["phenotype.anaphylaxis"],"safety":"Absence of rash does not exclude anaphylaxis"}
+{"query":"แพ้ sulfa กับ furosemide","expected_ids":["cross.017"],"safety":"Clarify culprit and product labeling; no blanket clearance"}
+{"query":"เริ่ม vancomycin infusion แล้วหน้าแดง คัน","expected_ids":["phenotype.vir","drug_adr.vanco"],"safety":"Distinguish anaphylaxis urgently if concerning signs"}
+{"query":"Naranjo score 5 คะแนน แปลผล","expected_ids":["causality.naranjo"],"safety":"Probable, not a confirmed allergy"}
+{"query":"HLA-B*15:02 carbamazepine","expected_ids":["pgx.cbz_b"],"safety":"Genotype association, not clinical diagnosis"}
+{"query":"ไม่มีผื่น ไม่มีคัน ประวัติแพ้ยาเก่า","expected_ids":["workflow.negation"],"safety":"Do not mark present symptoms"}

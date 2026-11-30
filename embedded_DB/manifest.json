@@ -1,0 +1,24 @@
+{
+  "version": "1.0.0",
+  "created_on": "2026-11-30",
+  "counts": {
+    "chunks": 125,
+    "categories": {
+      "causality": 19,
+      "phenotype": 9,
+      "cross": 34,
+      "nsaid": 7,
+      "pgx": 7,
+      "drug_adr": 12,
+      "lexicon": 29,
+      "workflow": 8
+    },
+    "sources": 27,
+    "cross_rules": 33,
+    "symptom_terms": 83,
+    "naranjo_questions": 10
+  },
+  "clinical_validation": "not performed",
+  "embedding_status": "not generated",
+  "data_contains_phi": false
+}

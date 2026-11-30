@@ -1,0 +1,5 @@
+/adr_knowledge.sqlite*
+/adr_vectors*.jsonl
+/adr_vectors*.json
+/label_chunks.jsonl
+__pycache__/

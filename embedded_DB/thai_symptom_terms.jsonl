@@ -1,0 +1,83 @@
+{"term":"คัน","concept":"pruritus","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"คันตามตัว","concept":"pruritus","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"คันทั่วตัว","concept":"pruritus","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"itching","concept":"pruritus","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ลมพิษ","concept":"urticaria","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ผื่นนูนคัน","concept":"urticaria","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"hives","concept":"urticaria","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ผื่น","concept":"rash_unspecified","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ผื่นแดง","concept":"rash_unspecified","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"rash","concept":"rash_unspecified","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ปากบวม","concept":"angioedema","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ตาบวม","concept":"angioedema","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ริมฝีปากบวม","concept":"angioedema","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ลิ้นบวม","concept":"angioedema","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"angioedema","concept":"angioedema","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"หายใจลำบาก","concept":"dyspnea","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"หายใจไม่อิ่ม","concept":"dyspnea","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"หอบ","concept":"dyspnea","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"dyspnea","concept":"dyspnea","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"เสียงวี้ด","concept":"wheeze","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"wheezing","concept":"wheeze","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"wheeze","concept":"wheeze","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"เสียงหายใจดัง stridor","concept":"stridor","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"stridor","concept":"stridor","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ความดันตก","concept":"hypotension","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"BP drop","concept":"hypotension","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"hypotension","concept":"hypotension","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ออกซิเจนต่ำ","concept":"hypoxemia","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"SpO2 ต่ำ","concept":"hypoxemia","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"hypoxemia","concept":"hypoxemia","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"เป็นลม","concept":"syncope","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"หมดสติ","concept":"syncope","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"syncope","concept":"syncope","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"หน้าแดง","concept":"flushing","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ตัวแดง","concept":"flushing","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"flushing","concept":"flushing","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"เจ็บผิวหนัง","concept":"skin_pain","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"แสบผิวหนัง","concept":"skin_pain","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"skin pain","concept":"skin_pain","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ตุ่มน้ำ","concept":"blister","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ตุ่มพอง","concept":"blister","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"blister","concept":"blister","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ผิวหนังลอก","concept":"skin_detachment","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ผิวหลุดลอก","concept":"skin_detachment","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"skin detachment","concept":"skin_detachment","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"แผลเยื่อบุ","concept":"mucosal_lesion","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"แผลในปาก","concept":"mucosal_lesion","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"mucosal erosion","concept":"mucosal_lesion","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ตุ่มหนอง","concept":"pustule","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"pustule","concept":"pustule","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ไข้","concept":"fever","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ตัวร้อน","concept":"fever","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"fever","concept":"fever","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"หน้าบวม","concept":"facial_edema","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"facial edema","concept":"facial_edema","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"eosinophil สูง","concept":"eosinophilia","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"Eos สูง","concept":"eosinophilia","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"eosinophilia","concept":"eosinophilia","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"neutrophil สูง","concept":"neutrophilia","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"neutrophilia","concept":"neutrophilia","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ต่อมน้ำเหลืองโต","concept":"lymphadenopathy","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"lymphadenopathy","concept":"lymphadenopathy","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"LFT สูง","concept":"liver_test_abnormality","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"AST สูง","concept":"liver_test_abnormality","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ALT สูง","concept":"liver_test_abnormality","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"transaminitis","concept":"liver_test_abnormality","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"Cr สูง","concept":"creatinine_increase","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"creatinine เพิ่ม","concept":"creatinine_increase","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"creatinine rise","concept":"creatinine_increase","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"จุดเลือดออก","concept":"petechiae","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"petechiae","concept":"petechiae","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"เกล็ดเลือดต่ำ","concept":"thrombocytopenia","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"platelet ต่ำ","concept":"thrombocytopenia","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"thrombocytopenia","concept":"thrombocytopenia","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ใจสั่น","concept":"palpitation","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"palpitation","concept":"palpitation","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"คลื่นไส้","concept":"nausea","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"nausea","concept":"nausea","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"อาเจียน","concept":"vomiting","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"vomiting","concept":"vomiting","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ท้องเสีย","concept":"diarrhea","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"ถ่ายเหลว","concept":"diarrhea","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
+{"term":"diarrhea","concept":"diarrhea","match_type":"candidate_only","review_status":"pending_pharmacist_validation"}
