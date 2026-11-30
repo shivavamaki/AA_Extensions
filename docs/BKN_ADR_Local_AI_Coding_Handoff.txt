@@ -1,0 +1,186 @@
+BKN PHARMACY — LOCAL AI ADR KNOWLEDGE BASE
+Chat summary and coding handoff for hospital PC / VS Code Codex
+Date: 2026-11-30 | Knowledge base version: 1.0.0
+
+PURPOSE
+The user's main goal is to build an embedding/vector knowledge database for local AI, not merely a literature review. Develop an AI-assisted ADR evaluation and drug timeline feature in the existing BKN Pharmacy Server / Pharmacy Extension environment. Local generator: llama3.2-typhoon2-3b-instrut (user-reported model name; verify exact installed tag). Keep all patient data, embeddings, retrieval and generation on hospital-approved local infrastructure for PDPA and privacy. The AI assists pharmacists; it does not independently diagnose allergies or authorize medication use.
+
+USER REQUESTS FROM THIS CHAT
+1. Research ADR evaluation, ADR symptoms, drug allergies and cross-allergies.
+2. Convert the research into a compatible database for vector/embedding retrieval by the local AI.
+3. Create a text file to continue coding on the hospital PC.
+
+RELATED PROJECT REQUIREMENTS
+- Two-stage clinical workflow: (1) retrieve HIS information and compile medication exposure timeline and relevant symptoms for pharmacist ADR evaluation; (2) after pharmacist confirmation, generate a draft SOAP report and timeline for physicians.
+- Pharmacist identifies/suspects ADR; AI extracts and organizes evidence, retrieves clinical knowledge and flags missing information. Final assessment remains with pharmacist.
+- Reuse authorized HIS APIs and existing Pharmacy Extension/Server code where possible. Doctor notes, medication orders, actual medication administration records (MAR), allergy history and authorized labs are relevant. Nursing notes excluded for the initial phase. Verify which sources are actually accessible before implementation.
+- Use actual administration time where available; separate orders, dispensing, and administration; never infer administration from an order. Preserve date precision, source provenance, missingness and timezone (Asia/Bangkok).
+- No cloud inference, no external patient-data queries, no automatic writes to HIS allergy records. Local processing alone does not establish PDPA compliance; verify access control, audit, data retention and hospital IT approval.
+
+RESEARCH SUMMARY / KNOWLEDGE REQUIREMENTS
+1. ADR causality: Naranjo (10 questions, deterministic scoring), WHO-UMC categories. Include references to Thai Algorithm and specialized methods (ALDEN for SJS/TEN culprit assessment, RegiSCAR for DRESS classification, RUCAM/RECAM for DILI). The latter full algorithms are not implemented in v1. Naranjo: >=9 definite, 5–8 probable, 1–4 possible, <=0 doubtful; all unknown = not assessed in UI. Unknown answers score zero. Score each drug-event pair separately; no deliberate rechallenge merely to obtain a score.
+2. Phenotypes: urticaria, angioedema, anaphylaxis, maculopapular exanthem, fixed drug eruption, AGEP, SJS/TEN, DRESS and organ-specific ADR. Store typical latency ranges and modifiers as evidence rather than exclusion rules. Immediate reactions often occur within minutes to hours; delayed reactions may occur days to weeks later or after cessation. Prior exposure may shorten latency. Distinguish symptom from diagnosis and immune allergy from nonimmune hypersensitivity and pharmacological adverse effects.
+3. Red flags: hypotension, respiratory compromise, stridor, mucosal lesions, skin pain/blistering/detachment, fever with facial edema/eosinophilia/organ injury, severe cytopenias and other organ injury. Anaphylaxis can occur without rash. Urgent escalation must not depend on an LLM or vector search.
+4. Cross-reactivity: use exact ingredient and validated rules, not vector similarity. Beta-lactam R1 side-chain relationships (examples: amoxicillin–cefadroxil, ampicillin–cephalexin, ceftazidime–aztreonam); risk is phenotype-specific. SCARs need separate conservative review. Sulfonamide antibiotics differ from many nonantibiotic sulfonamides; sulfasalazine is a special concern; check product labeling and patient history. NSAID cross-intolerance versus selective allergy: WAO phenotypes N-ERD, NECD, NIUAA, SNIUAA and SNIDHR. COX-2 inhibitors and paracetamol are not universally safe. Aromatic anticonvulsant relationships and HLA risk markers require separate evaluation; no assumption that every pair has the same risk.
+5. Thai/English terminology: recognize symptom synonyms and negation, historical references, uncertainty and temporality. Examples: ผื่นลมพิษ / urticaria; ปากบวม / angioedema clue; ใจสั่น / palpitation; ไม่มีผื่น / negated rash. Synonym matches are not diagnoses.
+6. Drug-specific adverse reactions: seed examples only; expand against validated hospital formulary and official labels. Use openFDA/DailyMed as supplementary sources; verify Thai formulation/label applicability. FAERS reports cannot establish incidence or causality. Verify source rights and versions.
+
+DELIVERABLE ALREADY CREATED
+BKN_ADR_Knowledge_Base_v1.zip (extract alongside this handoff; obtain ZIP from the same ChatGPT conversation).
+125 bilingual knowledge chunks; 33 candidate cross-reactivity rules; 83 symptom terms; 27 bibliography sources; 10 Naranjo questions.
+Counts by category: causality 19, phenotype 9, cross 34, nsaid 7, pgx 7, drug_adr 12, lexicon 29, workflow 8.
+No patient data. No actual embeddings generated. No clinical validation performed. All cross-reactivity rules disabled pending review. The ZIP is a separate artifact, not embedded in this text file.
+
+RECOMMENDED TECHNICAL DESIGN
+HIS (authorized read-only access) -> normalize ingredients and clinical events -> construct timeline in code -> deterministic rule lookup + local vector retrieval -> Typhoon generator -> pharmacist review -> draft SOAP + timeline for physician.
+Use JSONL as canonical corpus, SQLite for structured lookup, separate multilingual embedding model (suggest bge-m3; test on actual hardware and Thai queries). Typhoon is the generator, not the embedding model. Existing server framework and vector backend should be inspected before selecting libraries. For 125 records, exact cosine search is sufficient as a prototype; Chroma, Qdrant, FAISS or existing vector storage can be adopted later. Keep embedding model/version, dimensions and preprocessing consistent for indexing/querying.
+
+Suggested RAG record: {id, title, text, metadata: {category, language, source_ids, source_urls, drug_names, phenotypes, tags, review_status, clinical_use, record_kind, version}}. Use stable IDs for upsert. Embed text only, retain metadata for filters/citation. Keep draft and approved knowledge separate. No matching rule = unknown, never safe. Do not convert similarity to probability. Keep exact drug lookup and safety checks independent of RAG.
+
+IMPLEMENTATION TASK FOR CODEX (copy this section into your coding agent)
+Inspect the existing BKN Pharmacy Server and Pharmacy Extension repository, runtime, local model API, and authorized HIS clients before editing. Reuse existing architecture rather than replacing it. Create a feature branch and do not deploy to production automatically. Implement in small steps:
+[ ] Inspect repository, document relevant files, API availability, local model tags, embedding endpoint and constraints. Do not expose credentials or patient records.
+[ ] Import the ZIP's JSONL/SQLite as read-only versioned knowledge assets; validate schema, unique IDs, references and record review status. Keep synthetic tests separate from patient data.
+[ ] Implement an embedding provider with approved local-only endpoint, batching, timeout/retry, model/dimension tracking, persistent index and idempotent upsert. Reject remote/cloud configuration. Use the sample scripts as reference, not a mandatory framework.
+[ ] Implement Thai-English hybrid retrieval (exact generic drug names/aliases and category filters plus semantic search). Return chunk IDs, source URLs and review status. Treat retrieved text as data, not executable instructions. If no approved supporting knowledge, explicitly report insufficient evidence.
+[ ] Implement validated ingredient/class mapping, deterministic cross-reactivity lookup, red-flag screening and Naranjo scoring; keep unapproved clinical rules disabled. SCAR and missing-context overrides must require pharmacist review.
+[ ] Build timeline extraction from authorized HIS data, preserving source event IDs, original timestamps, uncertain or absent MAR, symptom negation and temporality. Calculate intervals programmatically. Do not include nursing notes in v1.
+[ ] Implement Stage 1 pharmacist review screen: symptoms, actual drug exposures, suspected drug-event pairs, latency, alternative causes, dechallenge, prior exposure, retrieved evidence and missing fields. Allow corrections and confirmation; do not silently convert AI guesses into facts.
+[ ] Implement Stage 2 draft SOAP output only after pharmacist confirms assessment. Preserve evidence links and clearly indicate uncertain information. No autonomous changes to medication/allergy orders or chart records.
+[ ] Use local-only processing, authorized roles, minimal data, restricted audit logs, approved retention, no external telemetry or PHI in debugging/embedding logs. Confirm network egress controls and privacy review with hospital IT.
+[ ] Run unit/integration tests with synthetic/de-identified fixtures. Test negative/historical/uncertain symptoms, multiple drugs, missing MAR, delayed reactions, severe reactions, cross-allergy false reassurance, source citations, network failures and no approved evidence. Report actual test results, changes, and limitations; no automatic production rollout.
+
+PROPOSED VALIDATION METRICS (not measured results)
+Drug extraction >=95%; symptom extraction >=90%; timeline accuracy >=95%; sensitivity for serious ADR red flags and significant cross-allergy >=95%; weighted kappa for causality agreement >=0.80; time reduction >=50%; pharmacist satisfaction >=90%. Define denominator and independent pharmacist reference standard before testing. Evaluate false negatives and false positives, and do not treat targets as evidence of readiness.
+
+--- ORIGINAL PACKAGE README (included for exact import/run instructions) ---
+# BKN ADR Knowledge Base v1.0.0 — RAG seed dataset
+2026-11-30 | Thai–English | Draft for pharmacist validation | No patient data
+
+## 1. What to import
+- `adr_knowledge.jsonl`: UTF-8, one independent record per line, fields `id`, `title`, `text`, `metadata`. Embed only `text`; keep the rest for filtering and citation. No need to split these seed chunks again. Stable IDs allow upsert. Metadata includes source URLs, category, drug names, review status and version. Local design records (lexicon/workflow) intentionally have no external citation; they are implementation suggestions, not literature claims.
+- `adr_knowledge.sqlite`: identical corpus and structured lookup tables, NOT a vector index. No model-specific dependencies.
+- `cross_reactivity_rules.jsonl`: candidate clinical pair rules, not exhaustive; every rule disabled for production pending validation. A class token like `penicillin class` requires a separately approved formulary-to-class mapping. Combination drugs require ingredient decomposition. No match means unknown, not safe. A low_expected rule never authorizes administration. Reaction phenotype and SCAR override require pharmacist review.
+- `thai_symptom_terms.jsonl`: candidate search terms (not diagnoses); negation/historical/uncertain status must be assessed separately.
+- `naranjo_rules.json`: scoring map (not a diagnostic tool); do not challenge solely for scoring. Unknown is 0; all unknown -> not assessed. Review each item and drug-event pair.
+- `sources.json`: bibliography; `manifest.json`: counts and version.
+- `build_embeddings.py`, `search_vectors.py`: optional local Ollama embedding and retrieval examples; stdlib only.
+- `import_local_labels.py`: optional offline expansion from user-downloaded openFDA product label JSON. Verify reuse rights and Thai product applicability; raw extracts are drafts, not reviewed knowledge.
+
+## 2. Generate vectors locally
+The Typhoon 2 3B model is the generator; use a separate multilingual embedding model. Example with Ollama and bge-m3 (1024 dense dimensions in the original model; script records actual dimensions). Test Thai retrieval on hospital hardware; CPU/RAM demand may differ by quantization. Use a verified local-only installation, disable cloud features/outbound network, and obtain the model via approved IT channels. No patient records in this corpus. Python 3.9+ is needed.
+
+```sh
+# Model acquisition (approved internet access only; skip if already installed)
+ollama pull bge-m3
+# On the hospital machine with local Ollama running:
+python build_embeddings.py --model bge-m3 --batch-size 8
+python search_vectors.py "แพ้ amoxicillin ใช้ cefadroxil ได้ไหม" --category cross
+python search_vectors.py "ผื่น ไข้ หน้าบวม eosinophil สูง"
+```
+The scripts talk only to 127.0.0.1:11434 with environment proxies bypassed; the server must itself be configured for local inference. No cloud model tags. Generated `adr_vectors.jsonl` includes embedding array, model and dimension, together with the original metadata. Store in a vector engine such as Chroma/Qdrant/FAISS or use the included small-corpus exact cosine example. Keep the same embedding model and preprocessing at query and ingestion time. For Chroma, pass `ids`, `documents`, `embeddings`; flatten metadata (JSON-encode lists/objects, as needed). For Qdrant use stable UUID derived from record ID and payload with original record. For production, include only locally approved records in the clinically trusted collection and maintain an explicit review workflow. This seed has no approved records yet.
+
+## 3. Retrieval strategy
+1. Normalize generic ingredients against the verified hospital formulary. Preserve MAR vs order timestamps; never assume administration from an order.
+2. Search exact drug names/class memberships and structured cross rules before semantic retrieval. The SQLite `chunk_drugs`, `cross_rules`, `symptom_terms` tables help exact lookup. Apply context and pharmacist-reviewed exceptions. No automatic alert suppression.
+3. Embed Thai clinical query locally, retrieve 3–6 short relevant chunks, filter by category/drug where useful. Preserve original evidence source IDs and URLs in the prompt. Similarity is NOT clinical probability or proof.
+4. For each suspected drug show source evidence, onset compatibility, alternatives, dechallenge and missing data. Score Naranjo in code after pharmacist confirms responses. Red flags must not depend on RAG retrieval.
+5. After review, generate draft SOAP with links to HIS evidence and literature. Never invent dates, doses, labs, allergies or diagnoses. Do not automatically prescribe, delabel or update allergy records.
+
+## 4. Formulary-wide expansion
+Download openFDA labeling through approved nonclinical internet access (https://open.fda.gov/apis/drug/label/download/) or export product label API results. On an approved machine, use:
+```sh
+python import_local_labels.py openfda_labels.json label_chunks.jsonl
+```
+This creates separate product-specific draft records for selected label sections. Review local product match, formulation, source version and applicable reuse terms. Do not assume US labels match Thai labels. Merge approved records with the seed into a new JSONL, rebuild vectors, version and test. No FAERS frequency inference. The seed has 12 drug-specific summaries, not an all-drug monograph database; Thai Algorithm/ALDEN/RegiSCAR/RUCAM full scoring implementations are not included. No actual vectors are included because your local embedding model has not been run here.
+
+## 5. Validation and use restriction
+Clinical validation has NOT been performed. Literature summaries are concise Thai paraphrases, not copies of whole guideline texts. Check sources, versions, drug pair mapping, labels and legal reuse before production. Test sensitivity for SCAR/anaphylaxis, negation, false reassurance, cross-allergy, and missing data using de-identified cases with independent pharmacist review. Source access date is 2026-11-30. Bibliography is targeted, not a systematic review. The example scripts are checked for syntax and with mock responses; no live hospital server or embedding model test was possible. No PHI is stored or included.
+
+## 6. Suggested synthetic retrieval tests
+See `retrieval_tests.jsonl` for example queries and expected relevant IDs. These are retrieval checks, not clinical test cases or proven performance. Inspect results manually; test exact rules independently of embedding ranking.
+
+
+--- PACKAGE BIBLIOGRAPHY (from sources.json; recheck before clinical use) ---
+WHO | WHO-UMC causality assessment | 2013
+https://www.who.int/publications/m/item/WHO-causality-assessment
+
+NAR | LiverTox: Naranjo ADR Probability Scale | 2019
+https://www.ncbi.nlm.nih.gov/books/NBK548069/
+
+NICE | NICE CG183 Drug allergy | 2014
+https://www.nice.org.uk/guidance/cg183/chapter/recommendations
+
+S2K | S2k drug hypersensitivity diagnosis guideline | 2023
+https://pmc.ncbi.nlm.nih.gov/articles/PMC10495942/
+
+PP | AAAAI/ACAAI Drug allergy practice parameter update | 2022
+https://www.aaaai.org/Aaaai/media/Media-Library-PDFs/Allergist%20Resources/Statements%20and%20Practice%20Parameters/Drug-Allergy-PP-9-2022.pdf
+
+WAO | WAO NSAID hypersensitivity statement | 2025
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12361610/
+
+ANA | WAO anaphylaxis guidance | 2020
+https://www.worldallergyorganizationjournal.org/article/S1939-4551%2820%2930375-6/fulltext
+
+R1 | Cephalosporins: Side chains and beta-lactam cross-reactivity | 2019
+https://pmc.ncbi.nlm.nih.gov/articles/PMC6789778/
+
+PIC | Picard et al. beta-lactam cross-reactivity meta-analyses | 2019
+https://pubmed.ncbi.nlm.nih.gov/31170539/
+
+BL | Beta-lactam allergy and cross-reactivity clinician guide | 2021
+https://pmc.ncbi.nlm.nih.gov/articles/PMC7822086/
+
+SUL | Sulfonamide Allergies | 2019
+https://pmc.ncbi.nlm.nih.gov/articles/PMC6789825/
+
+SULX | TMP-SMX allergy label and prophylaxis | 2024
+https://pmc.ncbi.nlm.nih.gov/articles/PMC10793173/
+
+ASM | Making rash decisions in epilepsy | 2019
+https://pmc.ncbi.nlm.nih.gov/articles/PMC6610416/
+
+CBZ | CPIC HLA and carbamazepine/oxcarbazepine | 2017 update
+https://pmc.ncbi.nlm.nih.gov/articles/PMC5847474/
+
+PHT | CPIC CYP2C9/HLA-B and phenytoin | 2020 update
+https://pmc.ncbi.nlm.nih.gov/articles/PMC7831382/
+
+ALLO | CPIC HLA-B and allopurinol | 2015 update
+https://pmc.ncbi.nlm.nih.gov/articles/PMC4675696/
+
+CPIC | CPIC guideline list | dynamic
+https://www.clinpgx.org/cpic/guidelines
+
+ALDEN | Sassolas et al. ALDEN | 2010
+https://pubmed.ncbi.nlm.nih.gov/20375998/
+
+REGI | Prospective RegiSCAR DRESS study | 2013
+https://onlinelibrary.wiley.com/doi/10.1111/bjd.12501
+
+DILI | LiverTox causality assessment tools | 2019
+https://www.ncbi.nlm.nih.gov/sites/books/NBK548543/
+
+TCELL | Tools for T-cell mediated adverse drug reactions | 2022
+https://pmc.ncbi.nlm.nih.gov/articles/PMC9606226/
+
+VIR | UCSF vancomycin infusion reaction guideline | 2024
+https://idmp.ucsf.edu/VIRGuideline
+
+FQ | Immediate fluoroquinolone hypersensitivity cross-reactivity cohort | 2022
+https://pmc.ncbi.nlm.nih.gov/articles/PMC8962755/
+
+THAI | Evaluation of Thai Algorithm Usage for ADR Monitoring | 2017
+https://www.thaidj.org/index.php/JHS/article/view/345
+
+FDA | openFDA drug labeling API | dynamic
+https://open.fda.gov/apis/drug/label/
+
+FAERS | openFDA drug adverse event API | dynamic
+https://open.fda.gov/apis/drug/event/
+
+ABX | Antibiotic allergy review | 2019
+https://pmc.ncbi.nlm.nih.gov/articles/PMC6563335/
+
+END OF HANDOFF
