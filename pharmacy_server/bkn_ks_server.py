@@ -11,6 +11,7 @@ Usage:
 API:
   GET    /ping                              — health check (returns server URL)
   GET    /api/server-status                 — dashboard status (incl. ArcusAir monitor under .arcus)
+  POST   /api/local-ai/chat                 — chat with the model on the pharmacy server PC
   GET    /api/arcus-stats                   — ArcusAir upstream call stats (counts, latency, error rate)
   GET    /api/kpi                           — all daily KPI docs (newest first)
   GET    /api/kpi/YYYY-MM-DD               — one day's KPI doc (null if missing)
@@ -131,6 +132,8 @@ import ssl
 import iv_worklist
 import iv_atb_scan
 import api_fetch_summary
+import local_ai_chat
+import adr_local_ai
 import tempfile
 import time
 import urllib.error
@@ -2904,7 +2907,7 @@ def save_schedule(name, data):
 #   patientuid, updatedAt,
 #   context: { hn, patientName, bed, dept, doctor, ... },
 #   adrTimeline: { customEvents, customMedications, adrEvents },
-#   medicationCache: { "<patientvisituid>": { fetchedAt, orders, adminTimes } }
+#   medicationCache: { "<patientvisituid>": { fetchedAt, orders, emarEvidence, emarState } }
 # }
 _PUID_RE = re.compile(r'^[a-zA-Z0-9_-]{1,64}$')
 
@@ -4346,6 +4349,11 @@ class Handler(BaseHTTPRequestHandler):
         raw   = urllib.parse.urlsplit(self.path).path
         parts = raw.strip('/').split('/')
 
+        if raw == '/api/local-ai/chat':
+            return 'local-ai-chat', None, None
+        if raw == '/api/adr-ai/demo/extract':
+            return 'adr-ai-demo', None, None
+
         # /api/kpi
         if parts == ['api', 'kpi']:
             return 'kpi-all', None, None
@@ -5604,6 +5612,34 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.send_json(404, {'error': 'Not found'})
 
+    def _handle_local_ai_request(self, complete):
+        def reply(status, value):
+            self.send_json(status, value, local_only=True)
+
+        if not self._is_trusted_extension():
+            reply(403, {'error': 'Open BKN Pharmacy Portal on a trusted network.'})
+            return
+        if self.headers.get_content_type() != 'application/json':
+            reply(415, {'error': 'Send chat messages as JSON.'})
+            return
+        try:
+            length = int(self.headers.get('Content-Length', '0'))
+        except ValueError:
+            length = 0
+        if length <= 0 or length > local_ai_chat.MAX_REQUEST_BYTES:
+            reply(413 if length > 0 else 400, {'error': 'Invalid chat request size.'})
+            return
+        self.connection.settimeout(10)
+        try:
+            body = json.loads(self.rfile.read(length))
+        except TimeoutError:
+            reply(408, {'error': 'The chat request took too long to upload.'})
+            return
+        except (ValueError, RecursionError):
+            reply(400, {'error': 'Invalid chat request.'})
+            return
+        reply(*complete(body))
+
     # POST — login / logout / create user / append med error
     @_iv_queue_read_errors
     def do_POST(self):
@@ -5611,6 +5647,12 @@ class Handler(BaseHTTPRequestHandler):
         if self._handle_medication_preparation(): return
         if self._handle_report_session(): return
         rtype, key, _ = self.parse_route()
+        if rtype == 'local-ai-chat':
+            self._handle_local_ai_request(local_ai_chat.complete)
+            return
+        if rtype == 'adr-ai-demo':
+            self._handle_local_ai_request(adr_local_ai.extract)
+            return
         try:
             body = self._read_json_body()
         except Exception as e:

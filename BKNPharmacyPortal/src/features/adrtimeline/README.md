@@ -42,3 +42,11 @@ See [`../../shared/README.md`](../../shared/README.md) for `BKNData`.
 - Uses the shared `.bkn-tool-group` factory from patient-sticker. Falls back to a compatible self-built group if it runs before patient-sticker (unlikely in normal load order).
 - `MJ_FETCH_XLS` uses an aborting timeout + single-response guard — don't add paths that can call `sendResponse` twice.
 - Window guard: `Symbol.for("__ARCUS_MEDJ2__")` on `window`.
+
+## ADR Local AI pilot
+
+The pilot is synthetic only. Set `BKN_ADR_AI_DEMO=1` in an isolated pharmacy server process to enable **ADR Local AI pilot** under the timeline. It uses the Typhoon 2 llama.cpp endpoint on `127.0.0.1:9931` and shares the same single-generation slot as Chat. The model classifies predefined Thai evidence candidates for the sample note. Verify those classifications against the quoted source, select the findings to confirm, then record the assessment and plan. Editing the review clears the draft. The editable SOAP and timeline can be downloaded as a text file.
+
+The pilot has no live HIS, nursing note, or ADR knowledge database access. Before live integration, verify case authorization, actual source schemas and historical coverage, and locate and validate the local ADR knowledge database. The pilot's schema and extraction have no clinical validation.
+
+The existing eMAR view plots only recognized flat records with an explicit given status, actual timestamp and an unambiguous order-item ID and name match. Crosstab slots, date-only rows and legacy name-only records do not produce ticks. The current report retains its active-order filter pending verification of stopped-order coverage.

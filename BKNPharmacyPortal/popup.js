@@ -153,6 +153,13 @@ document.addEventListener('DOMContentLoaded', () => {
     chrome.tabs.create({ url: chrome.runtime.getURL('src/features/pattern-editor/page-pattern-editor.html') });
   });
 
+  document.getElementById('btnLocalChat')?.addEventListener('click', async () => {
+    const url = chrome.runtime.getURL('src/features/local-chat/page-local-chat.html');
+    const [tab] = await chrome.tabs.query({ url, currentWindow: true });
+    if (tab) await chrome.tabs.update(tab.id, { active: true });
+    else await chrome.tabs.create({ url });
+  });
+
   const _opdServerBase = () => new Promise((res) => {
     try {
       chrome.storage.local.get(['bknks.serverUrl'], (r) => {
@@ -196,7 +203,7 @@ function initPopupTheme() {
 // Tab Navigation
 // ──────────────────────────────────────────────────────────────────────────────
 function initTabs() {
-  const btns = document.querySelectorAll('.tab-btn');
+  const btns = document.querySelectorAll('.tab-btn[data-tab]');
   const panels = document.querySelectorAll('.tab-panel');
 
   chrome.storage.local.get(['activeTab'], ({ activeTab }) => {

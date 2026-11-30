@@ -105,6 +105,7 @@ The root monitoring dashboard includes an **API fetch summary** with two groups:
 | `GET` | `/api/medication-db` | BKN medication database keyed by item code |
 | `POST` | `/api/medication-db/recheck` | Recompute each entry's `has_image` flag against `data/med-images/` |
 | `GET`/`PUT` | `/api/pattern-overrides` | Pharmacist-curated EN→TH phrase overrides (see [`pattern-editor`](../BKNPharmacyPortal/src/features/pattern-editor/README.md)) |
+| `POST` | `/api/local-ai/chat` | Local Typhoon 2 chat for trusted extension clients |
 | `GET`/`PUT` | `/api/chemo-drugs` | Chemo label drug DB (chemo-sticker) |
 | `POST` | `/api/rx-note/{code}` | Persist a client-translated note back into `medication-db.json` |
 
@@ -326,6 +327,12 @@ All files under `www/` are served as static content from the root path, includin
 | `/index` | `index.html` — legacy static index |
 
 ---
+
+## Local AI chat
+
+Run the llama app with Typhoon 2 (`tensorblock/llama3.2-typhoon2-3b-instruct-GGUF:Q2_K`) on the pharmacy server PC. Its API listens on `127.0.0.1:9931`. Restart the pharmacy server after deploying the Python changes, then use **Chat** in BKN Pharmacy Portal 3.66.0 or later.
+
+The extension sends the prompt and up to three previous exchanges to the configured pharmacy server. The server calls the model over loopback and handles one generation at a time. Chat keeps the transcript in the open tab and does not write it to pharmacy data files.
 
 ## Extension updates (3.61.0 onward)
 

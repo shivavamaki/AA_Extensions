@@ -204,7 +204,8 @@
       journey.source.usedHtmlFallback    = usedHtmlFb;
       journey.source.usedMock            = usedMock;
 
-      /* Step 7.5: Fetch eMAR crosstab for oral administration times */
+      /* Step 7.5: Fetch eMAR and keep supported actual administrations. */
+      journey.source.emarState = "unavailable";
       if (hasPartialCtx) {
         try {
           _showStatus("⏳ กำลังดึงข้อมูลการบริหารยา (eMAR)...", "info");
@@ -212,13 +213,12 @@
           const emarBuf = await NS.fetchMedicationReviewXls(emarUrl);
           if (emarBuf) {
             const emarSheets = NS.parseBiff8ToSheets(emarBuf);
-            const adminTimes = NS.parseEmarCrosstabAdminTimes(emarSheets);
-            if (adminTimes.length > 0) {
-              journey.adminTimes           = adminTimes;
-              journey.source.emarCrosstabUrl = emarUrl;
-            }
+            const evidence = NS.parseEmarEvidence(emarSheets);
+            journey.emarEvidence = evidence.records;
+            journey.source.emarState = evidence.state;
+            journey.source.emarCrosstabUrl = emarUrl;
           }
-        } catch (_) { /* silent fallback — admin ticks simply won't appear */ }
+        } catch (_) { /* Keep unavailable in the source state. */ }
       }
 
       /* Step 7.6: Share patient context across features via BKNData */
@@ -246,7 +246,7 @@
         if (window.BKNData && context.patientuid && context.patientvisituid && orders.length) {
           window.BKNData.saveMedCache(context.patientuid, context.patientvisituid, {
             fetchedAt: new Date().toISOString(),
-            orders, adminTimes: journey.adminTimes || [],
+            orders, emarEvidence: journey.emarEvidence || [], emarState: journey.source.emarState,
           }).catch(() => {});
         }
       } catch (_) {}
