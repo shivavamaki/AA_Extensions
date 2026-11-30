@@ -10,9 +10,42 @@
 </head>
 <body>
 <div id="mj-root"><div style="padding:40px;text-align:center;color:#90a4ae;font-family:system-ui,sans-serif">กำลังโหลด ADR Timeline...</div></div>
+<details class="mj-ai-demo">
+  <summary>ADR Local AI pilot</summary>
+  <p>This workspace uses a built-in synthetic case. The open patient’s data stays outside the pilot.</p>
+  <button type="button" id="adr-demo-run" class="mj-btn">Extract synthetic findings</button>
+  <p id="adr-demo-status" role="status"></p>
+  <section id="adr-demo-review" hidden>
+    <h2>Review source evidence</h2>
+    <ul id="adr-demo-sources"></ul>
+    <form id="adr-demo-form">
+      <fieldset>
+        <legend>Confirm or correct findings</legend>
+        <div id="adr-demo-findings"></div>
+        <label>Additional verified finding or onset clarification
+          <textarea name="correction" rows="2" maxlength="1500"></textarea>
+        </label>
+        <label>Pharmacist assessment, suspected medication and alternatives
+          <textarea name="assessment" rows="3" maxlength="1500" required></textarea>
+        </label>
+        <label>Confirmed plan
+          <textarea name="plan" rows="2" maxlength="1500"></textarea>
+        </label>
+      </fieldset>
+      <button type="submit" class="mj-btn">Confirm review and draft SOAP</button>
+    </form>
+    <div id="adr-demo-draft" hidden>
+      <label>Editable SOAP and timeline draft
+        <textarea id="adr-demo-note" rows="14"></textarea>
+      </label>
+      <button type="button" id="adr-demo-export" class="mj-btn">Approve and download synthetic draft</button>
+    </div>
+  </section>
+</details>
 <script src="../../core/messages.js"></script>
 <script src="../../core/storage.js"></script>
 <script src="../../shared/shared-data-client.js"></script>
 <script src="page-adrtimeline.js"></script>
+<script src="page-adr-ai-demo.js"></script>
 </body>
 </html>

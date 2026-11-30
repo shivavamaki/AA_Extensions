@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat | BKN Pharmacy</title>
+  <link rel="stylesheet" href="page-local-chat.css">
+  <script defer src="../../shared/shared-data-client.js"></script>
+  <script defer src="page-local-chat.js"></script>
+</head>
+<body data-theme="dark">
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <img src="../../../images/maprang-icon-48.png" width="40" height="40" alt="">
+      <div class="identity">
+        <h1>Chat</h1>
+        <p>BKN Pharmacy · Typhoon 2</p>
+      </div>
+      <button type="button" class="secondary" id="new-chat" disabled>New chat</button>
+    </div>
+  </header>
+
+  <main class="frame workspace">
+    <section class="conversation" aria-label="Conversation" tabindex="0">
+      <div class="welcome" id="welcome">
+        <h2>How can I help?</h2>
+        <p>Ask in Thai or English, or start with one of these prompts.</p>
+        <div class="suggestions">
+          <button type="button" class="secondary" lang="th" data-prompt>ช่วยร่างข้อความเตือนให้ทีมตรวจนับสต็อกประจำสัปดาห์</button>
+          <button type="button" class="secondary" data-prompt>Draft an agenda for a pharmacy team meeting.</button>
+        </div>
+      </div>
+      <ol class="transcript" id="transcript" role="log" aria-label="Chat messages"></ol>
+    </section>
+
+    <form class="composer" id="composer">
+      <p class="status" id="status" role="status"></p>
+      <label for="prompt">Message</label>
+      <div class="entry">
+        <textarea id="prompt" rows="3" maxlength="2000" required aria-describedby="privacy"
+          placeholder="Type a message…"></textarea>
+        <button class="send" id="send" type="submit">Send</button>
+      </div>
+      <p class="privacy" id="privacy">Keep patient details out of chat. Verify AI replies before using them.</p>
+    </form>
+  </main>
+</body>
+</html>

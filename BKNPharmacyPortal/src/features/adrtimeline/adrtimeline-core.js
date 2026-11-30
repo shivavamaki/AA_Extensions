@@ -502,6 +502,7 @@
         drugName:          (r.drugName || r.drug || "").trim(),
         orderDate:         r.orderDate || "",
         orderNumber:       r.orderNumber || r.orderNo || "",
+        orderItemId:       r.orderItemId || "",
         status:            status,
         dosage:            r.dosage || r.dose || "",
         route:             route,

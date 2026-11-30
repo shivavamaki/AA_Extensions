@@ -136,8 +136,8 @@ function diffDaysFrac(start, dtStr) {
   const base = parseDate(dtStr);
   if (!base) return null;
   const days = diffDays(start, base);
-  const m = String(dtStr).match(/T(\d{2}):(\d{2})/);
-  if (m) return days + (parseInt(m[1]) * 60 + parseInt(m[2])) / 1440;
+  const m = String(dtStr).match(/T(\d{2}):(\d{2})(?::(\d{2}))?/);
+  if (m) return days + (Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3] || 0)) / 86400;
   return days;
 }
 
@@ -208,26 +208,28 @@ function getMedColor(med) {
   return "#388e3c";
 }
 
-/* ── Build admin-times lookup from journey.adminTimes ───────────────────── */
-function buildAdminTimesMap(journeyData) {
-  const map = {};
-  if (!Array.isArray(journeyData.adminTimes)) return map;
-  for (const at of journeyData.adminTimes) {
-    map[(at.drugName || "").toLowerCase().trim()] = at.adminDatetimes || [];
+/* Plot only records with an unambiguous order-item match. */
+function buildAdminTimesMap(journeyData, meds) {
+  const byId = new Map();
+  for (const med of meds) {
+    if (!med.orderItemId || med._isCustom) continue;
+    byId.set(med.orderItemId, byId.has(med.orderItemId) ? null : med);
   }
-  return map;
-}
-
-function findAdminTimes(med, atMap) {
-  const name = (med.drugName || "").toLowerCase().trim();
-  if (atMap[name]) return atMap[name];
-  /* Fuzzy: match on first meaningful word */
-  const firstWord = name.replace(/\d.*$/, "").trim().split(/\s+/)[0];
-  if (firstWord.length < 3) return [];
-  for (const [k, v] of Object.entries(atMap)) {
-    if (k.startsWith(firstWord) || firstWord.startsWith(k.split(/\s+/)[0])) return v;
+  const times = new Map();
+  let unmatched = false;
+  const name = value => String(value || "").trim().toLowerCase();
+  for (const record of journeyData.emarEvidence || []) {
+    const med = byId.get(record.orderItemId);
+    const instant = new Date(record.at);
+    if (!med || name(record.drugName) !== name(med.drugName) || !Number.isFinite(+instant)) {
+      unmatched = true;
+      continue;
+    }
+    const bangkok = new Date(+instant + 7 * 3600000).toISOString().slice(0, record.precision === "second" ? 19 : 16);
+    if (!times.has(med)) times.set(med, new Set());
+    times.get(med).add(bangkok);
   }
-  return [];
+  return { times, unmatched };
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -322,12 +324,12 @@ function buildGanttRow(med, range, vlineHtml, atMap, rowEvents) {
   }
 
   let ticksHtml = "";
-  if (med._isOral && atMap) {
-    const times = findAdminTimes(med, atMap);
+  if (atMap.has(med)) {
+    const times = atMap.get(med);
     for (const dtStr of times) {
       const frac = diffDaysFrac(start, dtStr);
       if (frac === null || frac < 0 || frac > totalDays) continue;
-      ticksHtml += `<div class="mj-admin-tick" style="left:${pct(frac,totalDays)}%"></div>`;
+      ticksHtml += `<div class="mj-admin-tick" style="left:${pct(frac,totalDays)}%" title="Reported actual administration, Bangkok time: ${esc(dtStr)}"></div>`;
     }
   }
 
@@ -506,7 +508,16 @@ function buildAddMedPanel() {
 function buildGanttChart(journeyData) {
   const ctx  = journeyData.patientContext || {};
   const meds = getAllMeds(journeyData);
-  if (!meds.length) return `<div class="mj-empty-gantt">ไม่มีข้อมูลยา</div>`;
+  const { times: atMap, unmatched } = buildAdminTimesMap(journeyData, meds);
+  const emarState = unmatched ? "partial" : journeyData.source?.emarState || "unavailable";
+  const emarLabels = {
+    loaded: "Verified administration times available for matched records.",
+    empty: "The recognized report contained no explicit actual administrations.",
+    partial: "Some eMAR rows or medication matches could not be verified.",
+    unavailable: "Verified administration evidence is unavailable.",
+  };
+  const emarStatus = `<p class="mj-emar-status">eMAR · ${esc(emarState)}. ${esc(emarLabels[emarState])} The report uses an active-order filter. Missing markers do not rule out administration.</p>`;
+  if (!meds.length) return `${emarStatus}<div class="mj-empty-gantt">ไม่มีข้อมูลยา</div>`;
 
   const range = calcRange(meds, ctx);
   _currentRange = range; /* store for dynamic ADR vline updates */
@@ -524,7 +535,6 @@ function buildGanttChart(journeyData) {
     return `<div class="mj-vline" data-adrid="${esc(ev.id)}" style="left:${lp}%;display:${show}"></div>`;
   }).join("");
 
-  const atMap     = buildAdminTimesMap(journeyData);
   const dateHdr   = buildDateHeader(range);
 
   /* General events row (no drugKey) — also hosts the ADR event bars + labels. */
@@ -559,7 +569,7 @@ function buildGanttChart(journeyData) {
     <div class="mj-bars-col"></div>
   </div>`;
 
-  return `${rangeBar}<div class="mj-gantt-scroll">
+  return `${emarStatus}${rangeBar}<div class="mj-gantt-scroll">
   <div class="mj-gantt">
     <div class="mj-gantt-hdr-row">
       <div class="mj-drug-col mj-drug-col-hdr">Medication / Order evidence</div>
@@ -1294,7 +1304,13 @@ function readEditSection(bodyId) {
     let base = {};
     try { base = JSON.parse(row.dataset.orig || "{}"); } catch (_) {}
     row.querySelectorAll("[data-prop]").forEach(el => {
-      base[el.dataset.prop] = el.value.trim();
+      const field = el.dataset.prop;
+      const value = el.value.trim();
+      if (value !== String(base[field] || "").trim() &&
+          ["drugName", "dosage", "route", "frequency", "startDateTime", "endDateTime"].includes(field)) {
+        delete base.orderItemId;
+      }
+      base[field] = value;
     });
     return base;
   }).filter(o => (o.drugName || "").trim());

@@ -845,3 +845,10 @@ body {
   }
   .mj-gantt-row { break-after: auto; }
 }
+.mj-ai-demo { margin: 1rem; padding: .75rem 1rem; background: #fff; color: #253648; border: 1px solid #b0bec5; }
+.mj-ai-demo summary { cursor: pointer; font-weight: 700; }
+.mj-ai-demo label { display: block; margin: .6rem 0; }
+.mj-ai-demo textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; }
+.mj-ai-demo h2 { font-size: 1.05rem; }
+.mj-emar-status { margin: .75rem 0; color: #374b5e; font-size: .85rem; }
+@media print { .mj-ai-demo { display: none; } }
