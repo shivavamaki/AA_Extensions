@@ -283,6 +283,7 @@
     overlay.setAttribute('role', 'region'); overlay.setAttribute('aria-label','ตรวจสอบรายการยา');
     overlay.innerHTML = '<header><strong>ตรวจสอบยา / ประวัติการใช้ยา</strong><button type="button">ปิด</button></header>';
     const frame = document.createElement('iframe'); frame.title = 'OPD medication review';
+    frame.allow = 'microphone';
     const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join('');
     frame.src = sheetUrl + '#opdEmbed=' + nonce;
     overlay.append(frame); document.body.append(overlay);

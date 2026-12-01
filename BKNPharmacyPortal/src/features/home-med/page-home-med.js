@@ -1675,6 +1675,9 @@ function bindPharmMic() {
     rec.interimResults = true;
     rec.continuous = true;
     baseText = ta.value;
+    let recognitionFailed = false;
+    let receivedTranscript = false;
+    clearTimeout(ta._st);
     rec.onstart = () => {
       listening = true; btn.classList.add("rec");
       if (status) status.textContent = "🎙️ กำลังฟัง… (กด 🎤 อีกครั้งเพื่อหยุด)";
@@ -1687,6 +1690,7 @@ function bindPharmMic() {
       }
       if (finalTxt) {
         baseText = (baseText ? baseText.replace(/\s*$/, "") + " " : "") + finalTxt.trim();
+        receivedTranscript = true;
       }
       // Show committed text + live interim; commit baseText to the model.
       ta.value = baseText + (interim ? (baseText ? " " : "") + interim : "");
@@ -1694,6 +1698,7 @@ function bindPharmMic() {
       _persist();
     };
     rec.onerror = (e) => {
+      recognitionFailed = true;
       if (status) status.textContent = e.error === "not-allowed"
         ? "❌ ไม่ได้อนุญาตให้ใช้ไมโครโฟน"
         : `❌ เสียงผิดพลาด: ${e.error || ""}`;
@@ -1701,9 +1706,15 @@ function bindPharmMic() {
     rec.onend = () => {
       listening = false; btn.classList.remove("rec");
       ta.value = baseText; _pharmNote = baseText; _persist();
-      if (status) { status.textContent = "บันทึกเสียงแล้ว ✓"; clearTimeout(ta._st); ta._st = setTimeout(() => (status.textContent = ""), 1500); }
+      if (status && !recognitionFailed) {
+        status.textContent = receivedTranscript ? "บันทึกข้อความแล้ว ✓" : "ไม่พบข้อความจากเสียง";
+        clearTimeout(ta._st);
+        ta._st = setTimeout(() => (status.textContent = ""), 1500);
+      }
     };
-    try { rec.start(); } catch (_) { /* already started */ }
+    try { rec.start(); } catch (_) {
+      if (status) status.textContent = "❌ ไม่สามารถเริ่มพิมพ์ด้วยเสียงได้";
+    }
   });
 }
 
