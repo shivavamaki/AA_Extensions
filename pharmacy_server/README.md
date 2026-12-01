@@ -40,6 +40,12 @@ The server prints its URL on startup. The extension connects to it automatically
 
 ## API Reference
 
+### Windows emergency recovery
+
+Copy **start-recovery.bat**, **emergency-recovery.ps1**, **recovery-actions.ps1**, **emergency-recovery.ico**, and **www/static/workstation-characters/maprang.png** to a local folder, preserving the sprite's folder path. Open the local **start-recovery.bat** for the Maprang desktop alert. Keeping this copy local lets it open when the share is down and works with Windows PowerShell's RemoteSigned policy.
+
+On the primary server PC, open the popup as the Windows user who runs the pharmacy server and click **Fix**. It turns on the saved Windows manual proxy for that user, keeping the saved address and exceptions. It checks the production files, then starts the pharmacy server if port 8765 is free or restarts the verified Python server if it is already running. Restarting ends the current process and can interrupt active requests. The launched server uses the production server folder and enables the existing ADR demo startup flag. Activity shows the proxy result, startup progress, and the verified server PID.
+
 ### Health
 
 The root monitoring dashboard includes an **API fetch summary** with two groups: server-side ArcusAir fetches and incoming pharmacy API requests. Totals, success/failure counts, weighted average latency, endpoint breakdowns, and ArcusAir retries are kept in memory since server startup. Incoming counts include browser/extension traffic and dashboard polling, exclude static assets and OPTIONS, and do not identify individual people. Direct browser-to-ArcusAir calls are outside this server's visibility. Endpoint keys omit queries and group record identifiers; cardinality is bounded. Restart the Python server after installing this update; existing historical calls cannot be reconstructed.
