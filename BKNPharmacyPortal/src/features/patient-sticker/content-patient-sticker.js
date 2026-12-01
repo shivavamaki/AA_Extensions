@@ -369,16 +369,77 @@
     });
   }
 
-  async function enrichAllergyCard(hn, allergies) {
-    const page = await window.MedicationJourney?.extractAngularContextFromPage?.();
-    const captured = page?._raw?.arcusHdrs;
-    const panel = page?._raw?.dispensePanel;
-    const context = panel || page?.patientCtx;
-    if (!hn || _norm(panel ? panel.hn : context?.patientId) !== hn ||
-        !context?.patientuid || !context.patientvisituid ||
-        !captured?.["incus-token"] || !captured.departmentuid) return;
+  function applyAllergyDetails(allergies, records) {
+    const compare = value => typeof value === "string" ? _norm(value).toLowerCase() : "";
+    for (const row of allergies) {
+      const drug = compare(row.drug);
+      const matches = records.filter(record => record.labels.some(label => compare(label) === drug));
+      const exact = matches.filter(record =>
+        compare(record.type) === compare(row.type) && compare(record.symptom) === compare(row.symptom));
+      const candidates = exact.length ? exact : matches;
+      if (candidates.length !== 1) continue;
+      const [record] = candidates;
+      row.confirmation ||= record.confirmation;
+      row.pharmacist ||= record.pharmacist;
+      row.onsetDate ||= record.onsetDate;
+    }
+  }
 
-    const headers = { "Content-Type": "application/json;charset=UTF-8" };
+  function readDisplayedAllergyDetails() {
+    const records = [];
+    for (const table of document.querySelectorAll("table")) {
+      if (!table.getClientRects().length) continue;
+      const [header, ...rows] = table.rows;
+      if (!header) continue;
+      const headings = Array.from(header.cells, cell => _norm(cell.textContent));
+      if (headings.join("|") !== "Allergen|Details|View and Modify") continue;
+      for (const row of rows) {
+        if (!row.getClientRects().length || row.cells.length !== 3) continue;
+        const [allergen, details, modify] = row.cells;
+        const statusText = modify.innerText || modify.textContent || "";
+        if (/\bStatus\s*:\s*[^\r\n]*\b(?:Inactive|Closed)\b/i.test(statusText)) continue;
+        const detailText = details.innerText || details.textContent || "";
+        const match = detailText.match(/\bOnset Date\s*:\s*(\d{2})[-/](\d{2})[-/](\d{4})\b/i);
+        const onsetDate = match ? `${match[3]}-${match[2]}-${match[1]}T00:00:00+07:00` : "";
+        const pharmacist = detailText.match(/\bRecorded By\s*:\s*([^\r\n]+?)(?=\s+on\s+\d{2}[-/]\d{2}[-/]\d{4}|[\r\n]|$)/i)?.[1];
+        const confirmation = statusText.match(/\bConfirmation\s*:\s*([^\r\n]+)/i)?.[1];
+        records.push({
+          labels: [_norm(allergen.innerText || allergen.textContent)],
+          type: _norm(statusText.match(/\bEvent Type\s*:\s*([^\r\n]+)/i)?.[1]),
+          symptom: _norm(detailText.split(/\bOnset Date\s*:/i)[0]),
+          pharmacist: _norm(pharmacist),
+          confirmation: _norm(confirmation),
+          onsetDate,
+        });
+      }
+    }
+    return records;
+  }
+
+  async function enrichAllergyCard(hn, allergies) {
+    const result = await chrome.runtime.sendMessage({ type: "MJ_EXTRACT_ANGULAR_CTX" });
+    const page = result?.ok ? result.data : null;
+    const captured = page?._raw?.arcusHdrs;
+    if (!captured?.["incus-token"] || !hn || hn === "-") return;
+    const route = page.stateParams || {};
+    const contexts = [
+      page._raw?.dispensePanel,
+      {
+        hn: route.hn || route.patientmrn || route.patientId,
+        patientuid: route.patientuid || route.patientUid,
+        patientvisituid: route.patientvisituid || route.patientVisitUid || route.visituid,
+      },
+      page.patientCtx,
+    ].filter(context => /^[a-f0-9]{24}$/i.test(context?.patientuid) &&
+      /^[a-f0-9]{24}$/i.test(context.patientvisituid));
+    const contextHn = context => _norm(context.hn || context.patientId);
+    const verified = contexts.find(context => contextHn(context) === hn);
+    const context = verified || contexts.find(context => !contextHn(context) ||
+      /^[a-f0-9]{24}$/i.test(contextHn(context)));
+    const departmentuid = captured.departmentuid || page.userCtx?.logindepartmentuid;
+    if (!context || !departmentuid || parseFromEmrBanner()?.hn !== hn) return;
+
+    const headers = { "Content-Type": "application/json;charset=UTF-8", appname: "ARCUSAIR", utcoffset: "420", departmentuid };
     for (const key of ["incus-token", "appname", "utcoffset", "hasanonymouspermission",
       "departmentuid", "orguid", "parentorguid", "roleuid", "useruid"]) {
       if (captured[key] != null) headers[key] = captured[key];
@@ -387,7 +448,7 @@
       method: "POST",
       headers,
       body: JSON.stringify({
-        departmentuid: captured.departmentuid,
+        departmentuid,
         patientuid: context.patientuid,
         patientvisituid: context.patientvisituid,
         isdrugallergydoc: true,
@@ -395,31 +456,34 @@
       signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) return;
-    const { allergy } = await response.json();
-    if (!Array.isArray(allergy)) return;
-
-    const records = allergy
-      .filter(group => group?.isactive !== false && group?.patientuid === context.patientuid &&
-        (!group.patientmrn || _norm(group.patientmrn) === hn))
-      .flatMap(group => Array.isArray(group.drugallergies) ? group.drugallergies : [])
-      .filter(entry => entry && entry.isactive !== false);
-    const compareText = value => _norm(value).toLowerCase();
-
-    for (const row of allergies) {
-      const drug = compareText(row.drug);
-      const matches = records.filter(entry =>
-        [entry.allergenname, entry.allergenuid?.name, entry.tradename, entry.druggroupname, entry.freetext]
-          .some(label => typeof label === "string" && compareText(label) === drug));
-      const exact = matches.filter(entry =>
-        compareText(entry.eventtypeuid?.valuedescription) === compareText(row.type) &&
-        compareText(entry.symptoms) === compareText(row.symptom));
-      const candidates = exact.length ? exact : matches;
-      if (candidates.length !== 1) continue;
-      const [entry] = candidates;
-      row.confirmation = _norm(entry.confirmationuid?.valuedescription);
-      row.pharmacist = _norm(entry.createdby?.name);
-      row.onsetDate = entry.onsetdate;
-    }
+    const data = await response.json();
+    const allergy = data?.allergy || data?.allergies;
+    const first = value => Array.isArray(value) ? value[0] : value;
+    const groupHn = group => _norm(group?.patientmrn || first(group?.patientuid)?.mrn);
+    const groupUid = group => first(group?.patientuid)?._id || first(group?.patientuid);
+    const groups = (Array.isArray(allergy) ? allergy : [allergy])
+      .filter(group => groupUid(group) === context.patientuid);
+    // Some visits expose only internal IDs. Require the response to bind those IDs
+    // to the banner HN before using any record that omits the HN.
+    if (!verified && !groups.some(group => groupHn(group) === hn)) return;
+    const records = groups
+      .filter(group => group.isactive !== false && (!groupHn(group) || groupHn(group) === hn))
+      .flatMap(group => ["drugallergies", "foodallergies", "otherallergies"]
+        .flatMap(key => Array.isArray(group[key]) ? group[key] : []))
+      .filter(entry => entry && entry.isactive !== false && !entry.closuredate)
+      .map(entry => ({
+        labels: [
+          entry.allergenname, entry.tradename, entry.druggroupname, entry.freetext,
+          ...["resultitemuid", "allergenuid", "tradenameuid", "druggroupuid", "foodallergenuid"]
+            .map(key => first(entry[key])?.name),
+        ],
+        type: first(entry.eventtypeuid)?.valuedescription,
+        symptom: entry.symptoms,
+        confirmation: _norm(first(entry.confirmationuid)?.valuedescription),
+        pharmacist: _norm(first(entry.createdby)?.name),
+        onsetDate: entry.onsetdate,
+      }));
+    applyAllergyDetails(allergies, records);
   }
 
   async function openAllergyCard() {
@@ -461,7 +525,9 @@
         });
       });
     }
-    if (allergies.length) {
+    if (parseFromEmrBanner()?.hn !== patient.hn) return;
+    applyAllergyDetails(allergies, readDisplayedAllergyDetails());
+    if (allergies.some(row => !row.pharmacist || !row.onsetDate || (row.type && !row.confirmation))) {
       try {
         await enrichAllergyCard(_norm(patient.hn), allergies);
       } catch (_) {
