@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "BKN IPD Home Medication Sheet",
+  "version": "1.0.2",
+  "description": "Editable A4 IPD discharge medication sheet for Arcus AIR.",
+  "permissions": [
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://arcusair-uat.bdms.co.th/*",
+    "https://arcusair.bdms.co.th/*",
+    "https://arcusair-code7.bdms.co.th/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Open BKN IPD Home Medication Sheet"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://arcusair-uat.bdms.co.th/*",
+        "https://arcusair.bdms.co.th/*",
+        "https://arcusair-code7.bdms.co.th/*"
+      ],
+      "js": [
+        "launcher.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

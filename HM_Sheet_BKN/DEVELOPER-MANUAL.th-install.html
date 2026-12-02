@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คู่มือนักพัฒนา BKN IPD Home Medication Sheet</title>
+<style>
+  :root { color-scheme: light; color: #192c3d; background: #f2f6f8; }
+  body { margin: 0; font: 1rem/1.6 system-ui, sans-serif; }
+  main { max-width: 70rem; margin: 0 auto; padding: clamp(1rem, 5vw, 4rem); background: white; }
+  h1, h2, h3 { line-height: 1.25; color: #10344c; }
+  h1 { margin-top: 0; font-size: clamp(1.8rem, 4vw, 2.7rem); }
+  h2 { margin-top: 2rem; border-bottom: 1px solid #c9d9e4; padding-bottom: .35rem; }
+  code { font-size: .9em; color: #134a66; background: #edf4f7; padding: .1em .24em; overflow-wrap: anywhere; }
+  table { width: 100%; table-layout: auto; border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; padding: .55rem .65rem; border: 1px solid #c9d9e4; overflow-wrap: anywhere; }
+  th { background: #e8f2f7; }
+  li + li { margin-top: .35rem; }
+  @media (max-width: 40rem) { table { display: block; overflow-x: auto; } }
+  @media print {
+    :root { background: white; }
+    main { max-width: none; margin: 0; padding: 0; }
+    h2, h3 { break-after: avoid; }
+    tr { break-inside: avoid; }
+  }
+  img { display: block; max-width: 100%; height: auto; border: 1px solid #c9d9e4; }
+</style>
+</head>
+<body>
+<main>
+<h1 id="bkn-ipd-home-medication-sheet">คู่มือนักพัฒนา BKN IPD Home Medication Sheet</h1>
+<p>ส่วนขยาย Chrome / Edge แบบ standalone รุ่น 1.0.2 สำหรับใบแนะนำการใช้ยากลับบ้านผู้ป่วยใน</p>
+<h2 id="chrome-edge">ติดตั้งใน Chrome หรือ Edge</h2>
+<ol>
+<li>คลิกขวาที่ไฟล์ ZIP ที่ได้รับ เลือก <strong>Extract All…</strong> (แตกไฟล์ทั้งหมด) แล้วเปิดโฟลเดอร์ที่แตกไฟล์ไว้ หากมีโฟลเดอร์ <code>HM_Sheet_BKN</code> ซ้อนอยู่ ให้เปิดเข้าไปจนเห็น <code>manifest.json</code>, <code>src</code> และ <code>data</code></li>
+<li>พิมพ์ <code>chrome://extensions</code> ใน Chrome หรือ <code>edge://extensions</code> ใน Edge แล้วเปิด <strong>Developer mode</strong> (โหมดนักพัฒนา)</li>
+<li>กด <strong>Load unpacked</strong> แล้วเลือกโฟลเดอร์ที่แตกไฟล์และมี <code>manifest.json</code> อยู่โดยตรง จากนั้นกด <strong>Select Folder</strong> (เลือกโฟลเดอร์)</li>
+<li>ตรวจว่า <strong>BKN IPD Home Medication Sheet</strong> แสดงอยู่และเปิดใช้งาน จากนั้นลงชื่อเข้าใช้หรือรีเฟรชแท็บ Arcus AIR เปิด encounter ผู้ป่วยในที่มี <strong>Discharge Medication</strong> แล้วกด <strong>Home Medication Sheet (BKN)</strong> หรือไอคอนส่วนขยาย</li>
+<li>เมื่อได้รับ ZIP รุ่นใหม่ ให้แตกไฟล์ก่อน แล้วอัปเดตไฟล์ในโฟลเดอร์ที่โหลดไว้ จากนั้นกด <strong>Reload</strong> บนการ์ดส่วนขยาย รีเฟรชแท็บ Arcus AIR แล้วเปิดใบยาใหม่ หากแตกไว้คนละโฟลเดอร์ ให้ใช้ <strong>Load unpacked</strong> กับโฟลเดอร์ใหม่</li>
+</ol>
+<p>รองรับ Arcus AIR ทั้ง Production (<code>arcusair.bdms.co.th</code>), UAT (<code>arcusair-uat.bdms.co.th</code>) และ Code7 (<code>arcusair-code7.bdms.co.th</code>)</p>
+<h2 id="section">ข้อมูลไหลอย่างไร</h2>
+<ol>
+<li><code>launcher.js</code> แสดงปุ่มเมื่อพบ <strong>DISCHARGE MEDICATION</strong> ใน Arcus AIR</li>
+<li><code>background.js</code> อ่าน <code>patientuid</code> และ <code>patientvisituid</code> จาก Angular <code>vm.selecteddispense</code> หรือ <code>$state.params</code> จากนั้นผูกแท็บใบยากับแท็บ Arcus AIR ต้นทางผ่าน <code>chrome.storage.session</code></li>
+<li>หน้า <code>chrome-extension://…/page-home-med.html</code> ส่งข้อความให้ service worker เรียก Angular <code>$http</code> ในแท็บต้นทางด้วย session ที่ล็อกอินอยู่ ทุกครั้งที่ดึงข้อมูล ระบบตรวจว่าผู้ป่วยและ visit ยังตรงกับตอนเปิดใบยา</li>
+<li><code>src/shared/standalone-data.js</code> แปลงผล API และรวมข้อมูลยาที่มากับส่วนขยาย ส่วน <code>page-home-med.js</code> สร้างตารางที่แก้ไขได้ และ <code>page-home-med-a4.js</code> จัดหน้า A4 สำหรับพิมพ์</li>
+</ol>
+<p>หน้าใบยาเป็น URL ของส่วนขยาย ส่วนข้อมูลผู้ป่วยมาจาก Arcus AIR API โดยตรง ไม่ผ่าน Jasper หรือ pharmacy backend และไม่มีการเขียนข้อมูลกลับ Arcus AIR</p>
+<h2 id="api">API ที่ใช้</h2>
+<table>
+<thead>
+<tr>
+<th>ข้อมูล</th>
+<th>POST endpoint</th>
+<th>เงื่อนไข</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ยากลับบ้าน</td>
+<td><code>/ordermanagement/patientorder/getallorderitem</code></td>
+<td>ส่ง patient UID และ visit UID กรองด้วย <code>ordertype: DISCHARGEMEDICATION</code> อ่าน <code>orderitems[]</code> ครั้งละ 200 รายการ</td>
+</tr>
+<tr>
+<td>ประวัติแพ้ยา</td>
+<td><code>/emr/drugalergy/getallergies</code></td>
+<td>ส่ง patient UID, visit UID, <code>departmentuid</code> และ <code>isdrugallergydoc: true</code></td>
+</tr>
+<tr>
+<td>ทบทวนรายการยา</td>
+<td><code>/ordermanagement/medreconcile/getdetail</code></td>
+<td>เรียกเมื่อหน้าต้นทางมี <code>medreconcileuid</code> อ่าน <code>medreconcile.medicationitems[]</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-1">แต่ละส่วนของใบยาประกอบจากอะไร</h2>
+<table>
+<thead>
+<tr>
+<th>ส่วนบนใบยา</th>
+<th>แหล่งข้อมูลและวิธีประกอบ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ชื่อผู้ป่วย HN AN ห้อง และแพทย์</td>
+<td>ชื่อและ HN จาก <code>patientuid</code> ของคำสั่งแรก ช่อง AN ใช้ <code>ordernumber</code> หรือเลข visit จากตอนเปิดใบยา ห้องใช้ <code>beduid.name</code> แพทย์รวบรวมจากรายการยาโดยตัดชื่อซ้ำ</td>
+</tr>
+<tr>
+<td>การวินิจฉัยและการแพ้ยา</td>
+<td>การวินิจฉัยอ่านจากแถบผู้ป่วยใน Arcus AIR ส่วนการแพ้ยาใช้รายการที่ยังมีผลจาก API แสดงว่าไม่พบข้อมูลเมื่อ API ล้มเหลวหรือไม่มีประวัติที่ยืนยันได้</td>
+</tr>
+<tr>
+<td>ชื่อยา รหัส และรูป</td>
+<td>ใช้ <code>orderitemname</code> และ <code>chargecode</code> โดยมีข้อมูลใน <code>orderitemuid</code> เป็นตัวสำรอง ใช้รหัสหาไฟล์จาก <code>data/photos.json</code> ถ้าไม่มีรูปจะแสดงภาพแทน</td>
+</tr>
+<tr>
+<td>วิธีใช้ จำนวน และหมายเหตุ</td>
+<td>รวมคำสั่งใช้ยา ขนาด หน่วย และความถี่ แล้วแปลแบบออฟไลน์ จำนวนมาจาก <code>quantity</code> กับ <code>quantityUOM</code> หมายเหตุรวม <code>administrationinstruction</code> กับข้อความแนะนำจากแค็ตตาล็อกตามรหัสยา</td>
+</tr>
+<tr>
+<td>ตารางตามมื้อและการทบทวนยา</td>
+<td>ตารางตามมื้อจัดกลุ่มจากวิธีใช้ของรายการปัจจุบันผ่าน <code>meal-slots.js</code> รายการทบทวนยาอยู่ในแถบข้าง ผู้ใช้เลือกเพิ่มรายการที่อนุญาตลงใบยาได้ ส่วน HM Process checklist ไม่มีข้อมูลจากระบบกลางในรุ่นนี้</td>
+</tr>
+</tbody>
+</table>
+<p>ตัวแปลงคัดรายการยา โดยใช้รหัสขึ้นต้น <code>51</code> หรือหมวด <code>MEDICINE</code> ตัดรายการยกเลิกและรายการรหัสเดียวกันที่มีรายละเอียดซ้ำ แต่เก็บไว้คนละบรรทัดเมื่อขนาดหรือวิธีใช้ต่างกัน</p>
+<p>แค็ตตาล็อกและรูปคัดจาก 100 รหัสที่พบในจำนวน visit สูงสุดในบันทึกการเปิดใบยาวันที่ 2 ธันวาคม 2026 มีข้อมูลแค็ตตาล็อกและรูปอย่างละ 96 รายการ ยาที่อยู่นอกชุดนี้ยังแสดงได้จากผล API ส่วนการแปลใช้ <code>translate-core.js</code>, <code>medical-glossary.js</code>, <code>frequencymaster.json</code> และ <code>pattern-overrides.json</code> ที่มากับส่วนขยาย</p>
+<h2 id="translation-core">Translation Core ทำงานอย่างไร</h2>
+<p><code>page-home-med.js</code> ส่งเฉพาะข้อความวิธีใช้ยาให้ <code>HMTranslate</code> ผ่าน DOM ชั่วคราว แล้วนำผลกลับมาแสดงในแถว ชื่อยา ข้อมูลผู้ป่วย และค่าต้นฉบับในโมเดลจึงไม่ถูกแปลทับ หากผู้ใช้แก้ช่องวิธีใช้เอง ระบบคงข้อความนั้นไว้เป็นบรรทัดหลักภาษาไทย</p>
+<ol>
+<li><strong>ค้นหาข้อความสำเร็จรูปก่อน</strong> สำหรับลาว ญี่ปุ่น และจีนตัวย่อ ระบบลองจับข้อความทั้งประโยคก่อนปรับรูปแบบ เพื่อคงรายละเอียดอย่างระยะเวลาและคำเตือนในวงเล็บ ช่องภาษาที่สองจะลองใช้คำแปลในแค็ตตาล็อกก่อน โดยจับคู่จากข้อความอังกฤษหลังปรับตัวพิมพ์และช่องว่าง และข้ามคำแปลที่ระบุว่าขาดหรือต้องทบทวน</li>
+<li><strong>ปรับข้อความและใช้กฎเฉพาะ</strong> <code>translate-core.js</code> ปรับรูปแบบข้อความใบสั่งยา แล้วใช้กฎ <code>mode: &quot;replace&quot;</code> จาก <code>pattern-overrides.json</code> ก่อนส่งให้ <code>matchMedicalPattern()</code> ใน <code>medical-glossary.js</code> จับโครงสร้างวิธีใช้ เช่น กริยา ขนาด หน่วย และความถี่ หากแปลเป็นไทยและพบชื่อหรือรหัสความถี่ใน <code>frequencymaster.json</code> ระบบส่งข้อความความถี่ไทยผ่าน <code>data-freq-th</code> ให้กฎใช้แทนความถี่ที่กฎสร้างเอง</li>
+<li><strong>ใช้คำศัพท์เมื่อจับรูปประโยคไม่ได้</strong> ระบบแทนคำที่รู้จักด้วย <code>MEDICAL_GLOSSARY</code> และคงส่วนที่แปลไม่ได้ไว้ในผลหลัก การแปลทั้งหมดทำในเบราว์เซอร์โดยไม่เรียกบริการแปลออนไลน์</li>
+<li><strong>แสดงภาษาที่สองและหน่วยแยกกัน</strong> ระบบแปลหมายเหตุทีละบรรทัด หากพบข้อความที่ไม่มีคำแปลออฟไลน์ จะแจ้งให้ตรวจข้อความภาษาไทย ช่องจำนวนใช้ <code>matchQtyNoLabel()</code> แยกจากกฎวิธีใช้และเพิ่มเฉพาะหน่วยภาษาที่สองเมื่อมีคำแปล โดยคงตัวเลขเดิม</li>
+</ol>
+<p>ตัวอย่างทดสอบ <code>Take 1 Tablet Once Daily After Breakfast</code> แสดงเป็น <code>รับประทาน 1 เม็ด วันละ 1 ครั้ง หลังอาหารเช้า</code> หากผลต่างจากที่คาด ให้ตรวจข้อความที่ประกอบจาก Arcus AIR ก่อน แล้วดูค่าความถี่จาก master, กฎ override และ <code>matchMedicalPattern()</code> ตามลำดับ สำหรับคำแปลภาษาที่สองที่หายไป ให้ตรวจข้อความต้นฉบับและสถานะคำแปลในแค็ตตาล็อกด้วย</p>
+<h2 id="section-2">การแก้ไขและตรวจสอบ</h2>
+<ul>
+<li>การแก้ไขเก็บแยกตามผู้ป่วยและ visit ตลอด browser session เมื่อเปิดใบยาใหม่ รายการที่เคยแก้จะถูกใช้หลังจากดึงข้อมูลสำเร็จ กด <strong>Revert</strong> เพื่อดึงรายการล่าสุดและล้างฉบับแก้ไขเมื่อดึงสำเร็จ</li>
+<li><strong>Print</strong> และ <strong>Save PDF</strong> เปิดหน้าต่างพิมพ์ของเบราว์เซอร์ ทั้งสองใช้หน้า A4 เดียวกัน</li>
+<li>หลังแก้โค้ด ให้ Reload ส่วนขยายและรีเฟรชแท็บ Arcus AIR ตรวจคำขอใน <strong>Network</strong> ของแท็บ Arcus AIR และตรวจข้อผิดพลาดใน Console ของหน้าใบยาหรือ service worker หากพบข้อผิดพลาดว่า visit เปลี่ยน ให้เปิดใบยาใหม่จาก encounter ที่ต้องการ</li>
+</ul>
+<h2 id="section-3">ภาพประกอบหน้าใบยา</h2>
+<p><img src="docs/home-med-sheet-preview.png" alt="ตัวอย่างหน้า A4 ของ BKN IPD Home Medication Sheet โดยใช้ข้อมูลสมมติ" /></p>
+<p>ด้านซ้ายเป็นปุ่มพิมพ์ บันทึก PDF และ Revert ตรงกลางเป็นใบยา A4 พร้อมข้อมูลผู้ป่วย วิธีใช้ยา และรูปยา ด้านขวาเป็นรายการทบทวนยา ภาพนี้ใช้ข้อมูลสมมติ</p>
+
+</main>
+</body>
+</html>
