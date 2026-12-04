@@ -2,9 +2,10 @@
 (() => {
   const guard = Symbol.for('BKN_OPD_REVIEW');
   if (document[guard]) return;
-  let sheetUrl;
+  let sheetUrl, noteUrl;
   try {
     sheetUrl = chrome.runtime.getURL('src/features/home-med/OPD-Sheet.html');
+    noteUrl = chrome.runtime.getURL('src/features/home-med/opd-note.html');
   } catch (_) {
     return;
   }
@@ -54,7 +55,45 @@
     if (!active) return;
     clearTimeout(active.retry);
     active.medicationChecks?.forEach(({checkbox}) => checkbox?.remove());
+    active.panel.querySelectorAll('.bkn-opd-tag, .bkn-opd-pointed').forEach(el => {
+      if (el.classList.contains('bkn-opd-tag')) el.remove();
+      else el.classList.remove('bkn-opd-pointed');
+    });
+    active.historyToggle?.remove();
+    active.arrow?.remove();
     active.inline?.remove(); active.overlay?.remove(); active = null;
+  }
+  function orderMedicineCells(state) {
+    return medicationRows(state.panel).flatMap(({row, code, name}) => {
+      const cell = row.querySelector('td[id^="showMonographname"]');
+      return cell ? [{cell, key:(code || name?.toLowerCase() || '').replace(/\s+/g, ' ').trim()}] : [];
+    });
+  }
+  function updateMedicationTags(state) {
+    if (!state.tags) return;
+    const cells = orderMedicineCells(state);
+    for (const {cell, key} of cells) {
+      const tags = state.tags.get(key);
+      const labels = [];
+      if (tags?.rm) labels.push('RM');
+      // A drug code alone cannot distinguish different regimens on the same order.
+      if (tags?.adjusted && cells.filter(item => item.key === key).length === 1) labels.push('🟡 ปรับขนาดยา');
+      const existing = [...cell.querySelectorAll(':scope > .bkn-opd-tag')];
+      if (existing.length === labels.length && existing.every((el, i) => el.dataset.label === labels[i])) continue;
+      existing.forEach(el => el.remove());
+      for (const label of labels) {
+        const badge = document.createElement('span');
+        badge.className = 'bkn-opd-tag';
+        badge.dataset.label = label;
+        badge.setAttribute('role', 'img');
+        badge.setAttribute('aria-label', label === 'RM' ? 'RM: พบในประวัติการใช้ยา' : 'ปรับขนาดยา');
+        cell.append(badge);
+      }
+    }
+    const currentCells = new Set(cells.map(({cell}) => cell));
+    state.panel.querySelectorAll('.bkn-opd-tag').forEach(el => {
+      if (!currentCells.has(el.parentElement)) el.remove();
+    });
   }
   function medicationRows(panel) {
     const statusColumn = [...panel.querySelectorAll('#ordertable thead th')]
@@ -231,12 +270,70 @@
       }
     }
   }
-  function setOpen(state, open) {
+  function sendView(state) {
+    if (!state.ready) return;
+    state.frame.contentWindow.postMessage({
+      type:'BKN_OPD_VIEW', nonce:state.nonce, history:state.view === 'history',
+    }, new URL(state.frame.src).origin);
+  }
+  function mountPharmacistNote(state) {
+    if (!state.ready || !state.noteFrame.contentWindow) return;
+    const index = Array.from(window.frames).indexOf(state.noteFrame.contentWindow);
+    if (index < 0) return;
+    state.frame.contentWindow.postMessage({
+      type:'BKN_OPD_MOUNT_NOTE', nonce:state.nonce, index,
+    }, new URL(state.frame.src).origin);
+  }
+  function positionHistory(state) {
+    const gap = Math.floor(state.panel.getBoundingClientRect().left) - 24;
+    const width = Math.max(0, Math.min(540, gap));
+    if (state.overlay.style.getPropertyValue('--bkn-history-width') !== width + 'px') {
+      state.overlay.style.setProperty('--bkn-history-width', width + 'px');
+    }
+    state.overlay.classList.toggle('bkn-history-compact', gap < 320);
+  }
+  function pointToMedication(state, key, y) {
+    state.pointed?.classList.remove('bkn-opd-pointed');
+    state.pointed = null;
+    state.arrow.hidden = true;
+    if (state.view !== 'history' || !key || !Number.isFinite(y)) return;
+    const cell = orderMedicineCells(state).find(item => item.key === key)?.cell;
+    if (!cell) return;
+    const frame = state.frame.getBoundingClientRect();
+    const rect = cell.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > innerHeight || y < 0 || y > frame.height) return;
+    const fromLeft = frame.right <= rect.left;
+    const x = fromLeft ? frame.right : frame.left;
+    const startY = frame.top + y;
+    const dx = (fromLeft ? rect.left - 5 : rect.right + 5) - x;
+    const dy = rect.top + rect.height / 2 - startY;
+    state.pointed = cell;
+    cell.classList.add('bkn-opd-pointed');
+    if (!fromLeft && frame.left < rect.right) return;
+    Object.assign(state.arrow.style, {
+      left:x + 'px', top:startY + 'px', width:Math.hypot(dx, dy) + 'px',
+      transform:'rotate(' + Math.atan2(dy, dx) + 'rad)',
+    });
+    state.arrow.hidden = false;
+  }
+  function setOpen(state, open, view = state.view || 'review', focus = true) {
     if (!isCurrent(state)) { clear(); queue(); return; }
+    state.view = open ? view : null;
+    pointToMedication(state);
+    positionHistory(state);
     state.overlay.hidden = !open;
-    state.toggle.setAttribute('aria-expanded', String(open));
+    state.overlay.classList.toggle('bkn-history-float', state.view === 'history');
+    state.toggle.setAttribute('aria-expanded', String(state.view === 'review'));
+    state.historyToggle.setAttribute('aria-expanded', String(state.view === 'history'));
+    if (state.view === 'history') state.overlay.querySelector('header').prepend(state.historyToggle);
+    else state.toggle.before(state.historyToggle);
+    state.overlay.querySelector('header strong').textContent =
+      state.view === 'history' ? (state.hn ? 'HN ' + state.hn : '') :
+        'ตรวจสอบยา / ประวัติการใช้ยา' + (state.hn ? ' — HN ' + state.hn : '');
+    sendView(state);
+    if (!focus) return;
     if (open) state.close.focus();
-    else state.toggle.focus();
+    else (view === 'history' ? state.historyToggle : state.toggle).focus();
   }
   function placeReview(inline, body, anchor) {
     if (anchor) {
@@ -267,8 +364,19 @@
       #bkn-opd-clinical button,#bkn-opd-overlay button{cursor:pointer;padding:6px 10px;border:1px solid #9bcbb3;border-radius:5px;background:white;color:#164734;font:inherit}
       #bkn-opd-clinical .bkn-columns{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:12px}#bkn-opd-clinical article{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;padding:8px;background:white;border-left:3px solid #67b88e}#bkn-opd-clinical time{font-size:11px;color:#526e62;display:block}
       #bkn-opd-overlay{position:fixed;inset:72px 12px 12px 12px;z-index:10050;display:flex;flex-direction:column;background:#fff;border:1px solid #8bbca4;border-radius:9px;box-shadow:0 12px 40px #102b3440}#bkn-opd-overlay[hidden]{display:none}#bkn-opd-overlay header{padding:8px 12px;display:flex;align-items:center;gap:12px;background:#e8f7ee;color:#164734;font:14px Tahoma,sans-serif}#bkn-opd-overlay header strong{flex:1}#bkn-opd-overlay iframe{flex:1;width:100%;border:0;min-height:0}
+      #bkn-opd-clinical .bkn-head button{white-space:nowrap}
+      #bkn-opd-clinical .bkn-review-actions{display:inline-flex;gap:8px}
+      #bkn-opd-clinical .bkn-note-frame{display:block;width:100%;height:58px;border:0;margin:8px 0 4px}
+      #bkn-opd-overlay.bkn-history-float{inset:112px auto 12px 12px;width:var(--bkn-history-width);overflow:hidden}
+      #bkn-opd-overlay.bkn-history-float.bkn-history-compact{inset:auto 12px 12px auto;width:min(440px,calc(100vw - 24px));height:45vh}
+      #ordertable .bkn-opd-tag{display:inline-block;vertical-align:baseline;margin-inline-start:4px;padding:0 4px;border-radius:4px;background:#fff4cf;color:#604000;font:600 11px/1.5 Tahoma,sans-serif;white-space:nowrap;text-decoration:none}
+      #ordertable .bkn-opd-tag::before{content:attr(data-label)}
+      #ordertable .bkn-opd-tag[data-label="RM"]{background:#194bd4;color:#fff}
+      #ordertable td.bkn-opd-pointed{outline:2px solid #12618f;outline-offset:-2px}
+      #bkn-opd-arrow{position:fixed;height:2px;background:#12618f;z-index:10051;pointer-events:none;transform-origin:left center}
+      #bkn-opd-arrow::after{content:'';position:absolute;right:0;top:50%;width:8px;height:8px;border:solid #12618f;border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
       @media(max-width:800px){#bkn-opd-clinical .bkn-columns{grid-template-columns:1fr}}
-      @media print{#bkn-opd-clinical,#bkn-opd-overlay,#ordertable .bkn-med-check{display:none!important}}
+      @media print{#bkn-opd-clinical,#bkn-opd-overlay,#bkn-opd-history-toggle,#bkn-opd-arrow,#ordertable .bkn-med-check{display:none!important}}
       #bkn-opd-clinical .bkn-labs{container-type:inline-size;margin-top:12px;border-top:1px solid #bed5df;padding-top:10px;color:#173e55}
       #bkn-opd-clinical .bkn-labs h3{font:600 14px Tahoma,sans-serif;margin:0 0 8px}#bkn-opd-clinical .bkn-lab-panels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
       #bkn-opd-clinical .bkn-lab-panel{min-width:0;background:#fff;border:1px solid #cbdfe9;border-radius:5px;max-height:380px;overflow:auto}#bkn-opd-clinical .bkn-lab-panel header{background:#eef6fa;padding:7px 9px;position:sticky;top:0;display:flex;justify-content:space-between;gap:8px}#bkn-opd-clinical .bkn-labs table{width:100%;table-layout:fixed;border-collapse:collapse;font:12px/1.5 Tahoma,sans-serif}#bkn-opd-clinical .bkn-labs th,#bkn-opd-clinical .bkn-labs td{padding:5px 8px;text-align:left;border-bottom:1px solid #edf2f5;overflow-wrap:anywhere}#bkn-opd-clinical .bkn-labs th{color:#587381;font-weight:400}#bkn-opd-clinical .bkn-lab-H{color:#a02728;background:#fff1f0}#bkn-opd-clinical .bkn-lab-L{color:#225a9b;background:#eff6ff}#bkn-opd-clinical .bkn-lab-value{font-weight:600;white-space:pre-wrap}
@@ -286,14 +394,41 @@
     frame.allow = 'microphone';
     const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join('');
     frame.src = sheetUrl + '#opdEmbed=' + nonce;
-    overlay.append(frame); document.body.append(overlay);
+    const noteFrame = document.createElement('iframe');
+    noteFrame.className = 'bkn-note-frame';
+    noteFrame.title = 'บันทึกเภสัชกร';
+    noteFrame.allow = 'microphone';
+    noteFrame.src = noteUrl + '#opdNote=' + nonce;
+    const historyToggle = document.createElement('button');
+    historyToggle.id = 'bkn-opd-history-toggle';
+    historyToggle.type = 'button';
+    historyToggle.textContent = 'ประวัติการใช้ยา →';
+    historyToggle.setAttribute('aria-expanded', 'true');
+    historyToggle.setAttribute('aria-controls', overlay.id);
+    const arrow = document.createElement('span');
+    arrow.id = 'bkn-opd-arrow';
+    arrow.hidden = true;
+    arrow.setAttribute('aria-hidden', 'true');
+    overlay.append(frame); document.body.append(overlay, arrow);
+    const toggle = inline.querySelector('.bkn-head button');
+    const reviewActions = document.createElement('span');
+    reviewActions.className = 'bkn-review-actions';
+    toggle.before(reviewActions);
+    reviewActions.append(toggle);
     const state = active = {panel, signature, inline, overlay, frame, nonce, context:null, ready:false, attempts:0,
-      toggle:inline.querySelector('button'), close:overlay.querySelector('button'),
+      historyToggle, arrow, noteFrame,
+      toggle, close:overlay.querySelector('button'),
       logButton:inline.querySelector('.bkn-log-button')};
-    state.toggle.addEventListener('click', () => setOpen(state, overlay.hidden));
+    noteFrame.addEventListener('load', () => {
+      if (isCurrent(state)) mountPharmacistNote(state);
+    });
+    inline.querySelector('.bkn-data').before(noteFrame);
+    state.toggle.addEventListener('click', () => setOpen(state, state.view !== 'review', 'review'));
+    historyToggle.addEventListener('click', () => setOpen(state, state.view !== 'history', 'history'));
     state.close.addEventListener('click', () => setOpen(state, false));
     inline.querySelector('.bkn-retry').addEventListener('click', () => { clear(); queue(); });
     state.logButton.addEventListener('click', () => { void openMedicationLog(state); });
+    setOpen(state, true, 'history', false);
     void loadContext(state);
   }
   async function loadContext(state) {
@@ -316,7 +451,10 @@
       state.arcusHeaders = hdr;
       state.logButton.disabled = false;
       void loadMedicationChecks(state);
-      state.overlay.querySelector('header strong').textContent = 'ตรวจสอบยา / ประวัติการใช้ยา' + (selected.hn ? ' — HN ' + selected.hn : '');
+      state.hn = selected.hn;
+      state.overlay.querySelector('header strong').textContent =
+        state.view === 'history' ? (state.hn ? 'HN ' + state.hn : '') :
+          'ตรวจสอบยา / ประวัติการใช้ยา' + (state.hn ? ' — HN ' + state.hn : '');
       deliver(state);
       void loadLabs(state, hdr);
     } catch (_) {
@@ -419,13 +557,28 @@
   }
   window.addEventListener('message', event => {
     const state = active;
-    if (!state || event.source !== state.frame.contentWindow || event.origin !== new URL(state.frame.src).origin || event.data?.nonce !== state.nonce) return;
+    if (!state?.frame || event.source !== state.frame.contentWindow || event.origin !== new URL(state.frame.src).origin || event.data?.nonce !== state.nonce) return;
     if (!isCurrent(state)) { clear(); queue(); return; }
     if (event.data.type === 'BKN_OPD_STATUS' && typeof event.data.text === 'string' && event.data.text.includes('❌')) state.inline.querySelector('.bkn-data').textContent = event.data.text;
-    if (event.data.type === 'BKN_OPD_READY') { state.ready = true; deliver(state); }
+    if (event.data.type === 'BKN_OPD_READY') {
+      state.ready = true;
+      sendView(state);
+      mountPharmacistNote(state);
+      deliver(state);
+    }
     if (event.data.type === 'BKN_OPD_SUMMARY' && state.context) renderSummary(state, event.data.data);
+    if (event.data.type === 'BKN_OPD_TAGS' && state.context && Array.isArray(event.data.tags)) {
+      state.tags = new Map();
+      for (const {key, rm, adjusted} of event.data.tags) {
+        const prev = state.tags.get(key);
+        state.tags.set(key, {rm:rm === true, adjusted:adjusted === true && (prev?.adjusted ?? true)});
+      }
+      updateMedicationTags(state);
+    }
+    if (event.data.type === 'BKN_OPD_POINT') pointToMedication(state, event.data.key, event.data.y);
+    if (event.data.type === 'BKN_OPD_CLOSE' && state.view) setOpen(state, false);
   }, {signal:listeners.signal});
-  document.addEventListener('keydown', event => { if (event.key === 'Escape' && active && !active.overlay.hidden) setOpen(active,false); }, {signal:listeners.signal});
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && active?.view) setOpen(active,false); }, {signal:listeners.signal});
   function sync() {
     scheduled = null;
     if (!hasExtensionContext() || !pharmacistRoleEnabled()) { clear(); return; }
@@ -449,6 +602,8 @@
       // Move the existing summary without restarting its review session.
       placeReview(active.inline, body, anchor);
       updateMedicationChecks(active, heading);
+      updateMedicationTags(active);
+      if (active.view === 'history') positionHistory(active);
       return;
     }
     create(panel, body, anchor, signature);
@@ -458,6 +613,10 @@
   const observer = new MutationObserver(queue);
   observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style']});
   window.addEventListener('hashchange',queue,{signal:listeners.signal});
+  window.addEventListener('resize',queue,{signal:listeners.signal});
+  window.addEventListener('scroll',() => {
+    if (active?.pointed) pointToMedication(active);
+  },{capture:true,signal:listeners.signal});
   window.addEventListener('popstate',queue,{signal:listeners.signal});
   queue();
 })();

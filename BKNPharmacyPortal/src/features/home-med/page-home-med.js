@@ -1490,6 +1490,7 @@ function _bindAddBox(addRow) {
 /* ───────────────────────────── Persistence ────────────────────────────── */
 let _persistTimer = null;
 let _pharmNote = "";        // pharmacist note (review mode), persisted per-visit
+let _pharmNoteInput = null;
 function _persist() {
   if (!window.BKNData || !window.BKNData.saveMedCache) return;
   const c = _context || {};
@@ -1613,7 +1614,7 @@ function bindSendDispense() {
 /** Pharmacist-note textarea (OPD review mode): loads the saved note, saves on
  * input (debounced via _persist), shows a tiny saved-status. */
 function bindPharmNote() {
-  const ta = document.getElementById("pharmNote");
+  const ta = _pharmNoteInput = document.getElementById("pharmNote");
   const status = document.getElementById("pharmNoteStatus");
   if (!ta) return;
   ta.value = _pharmNote || "";
@@ -1659,8 +1660,7 @@ function bindPharmMic() {
   const ta = document.getElementById("pharmNote");
   const status = document.getElementById("pharmNoteStatus");
   if (!btn || !ta) return;
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) {   // not supported (non-Chromium browser)
+  if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
     btn.disabled = true;
     btn.title = "เบราว์เซอร์นี้ไม่รองรับการพิมพ์ด้วยเสียง (ใช้ Chrome)";
     return;
@@ -1670,6 +1670,8 @@ function bindPharmMic() {
 
   btn.addEventListener("click", () => {
     if (listening) { stop(); return; }
+    const view = ta.ownerDocument.defaultView;
+    const SR = view.SpeechRecognition || view.webkitSpeechRecognition;
     rec = new SR();
     rec.lang = "th-TH";           // Thai; Chrome still transcribes English words too
     rec.interimResults = true;
@@ -1876,8 +1878,7 @@ async function fetchAndRender() {
       appointmentText: data.appointmentText,
     });
     // Sync the pharmacist-note textarea with the value loaded from the cache.
-    const _ta = document.getElementById("pharmNote");
-    if (_ta && _ta.value !== _pharmNote) _ta.value = _pharmNote || "";
+    if (_pharmNoteInput && _pharmNoteInput.value !== _pharmNote) _pharmNoteInput.value = _pharmNote || "";
   } else {
     const checklistHn = (data.patient && data.patient.hn) || (_context && (_context.hn || _context.patientId)) || "";
     if (checklistHn) void fetchAndRenderChecklist(checklistHn).catch(console.error);
@@ -2003,6 +2004,12 @@ function _renderHistView() {
       if (!seen.has(k)) { seen.add(k); visitCount[k] = (visitCount[k] || 0) + 1; }
     });
   });
+
+  window.HMEmbed?.medicationTags(_meds.map(m => ({
+    key: _histDrugKey(m),
+    rm: (visitCount[_histDrugKey(m)] || 0) >= 1,
+    adjusted: m.continuity === "adjusted",
+  })));
 
   // Current-order box.
   if (curBox && curMeds) {
@@ -2185,6 +2192,8 @@ function _bindHistInteraction() {
   });
   // Click to pin/unpin — any row (current or history).
   panel.querySelectorAll(".hist-med[data-drugkey]").forEach((el) => {
+    el.addEventListener("mouseenter", () => window.HMEmbed?.pointToMedication(el));
+    el.addEventListener("mouseleave", () => window.HMEmbed?.pointToMedication(null));
     el.addEventListener("click", () => {
       _histPinned = (_histPinned === el.dataset.drugkey) ? "" : el.dataset.drugkey;
       _histSetActive(_histPinned);
