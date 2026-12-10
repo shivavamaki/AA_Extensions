@@ -142,6 +142,29 @@
 .bkn-vaccine-dates time[lang="th"] { color: var(--vaccine-gold); font-weight: 600; }
 .bkn-vaccine-dates time[lang="en"] { color: var(--vaccine-text); }
 
+.bkn-vaccine-age-reference { margin-top: 9px; }
+.bkn-vaccine-age-reference strong { color: var(--vaccine-cyan); font-size: 12px; }
+.bkn-vaccine-age-reference:focus-visible { outline: 2px solid var(--vaccine-cyan); outline-offset: 3px; }
+
+.bkn-vaccine-ages {
+  display: grid;
+  gap: 3px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bkn-vaccine-ages li {
+  display: grid;
+  gap: 1px;
+  padding: 5px 8px;
+  border-left: 2px solid var(--vaccine-cyan);
+  background: var(--vaccine-recess);
+}
+
+.bkn-vaccine-ages [lang="th"] { font-weight: 600; }
+.bkn-vaccine-ages [lang="en"] { color: var(--vaccine-muted); font-size: 12px; }
+
 .bkn-vaccine-reference {
   margin-top: 9px;
   padding: 6px 8px 7px;
@@ -153,5 +176,5 @@
 .bkn-vaccine-reference strong { color: var(--vaccine-gold); font-size: 12px; }
 .bkn-vaccine-reference p { margin: 3px 0 0; }
 .bkn-vaccine-reference p[lang="en"] { color: var(--vaccine-muted); font-size: 12px; }
-.bkn-vaccine-reference a { color: var(--vaccine-cyan); font-size: 11px; text-decoration: underline; }
-.bkn-vaccine-reference a:focus-visible { outline: 2px solid var(--vaccine-cyan); outline-offset: 2px; }
+#bkn-vaccine-schedule a { color: var(--vaccine-cyan); font-size: 11px; text-decoration: underline; }
+#bkn-vaccine-schedule a:focus-visible { outline: 2px solid var(--vaccine-cyan); outline-offset: 2px; }

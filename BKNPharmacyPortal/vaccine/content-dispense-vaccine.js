@@ -30,21 +30,29 @@
       <span lang="th">วิธีให้วัคซีน <span lang="en">/ Route</span></span>
       <strong></strong>
     </div>
-    <div class="bkn-vaccine-controls">
-      <label>
-        <span class="bkn-vaccine-label">
-          <span lang="th">วันแรก <span lang="en">/ Day 0</span></span>
-          <span class="bkn-vaccine-today" lang="th">วันนี้ <span lang="en">/ Today</span></span>
-        </span>
-        <input type="date">
-      </label>
-      <label class="bkn-vaccine-course">
-        <span lang="th">สูตรวัคซีน <span lang="en">/ Reference schedule</span></span>
-        <select></select>
-      </label>
+    <div class="bkn-vaccine-calendar">
+      <div class="bkn-vaccine-controls">
+        <label>
+          <span class="bkn-vaccine-label">
+            <span lang="th">วันแรก <span lang="en">/ Day 0</span></span>
+            <span class="bkn-vaccine-today" lang="th">วันนี้ <span lang="en">/ Today</span></span>
+          </span>
+          <input type="date">
+        </label>
+        <label class="bkn-vaccine-course">
+          <span lang="th">สูตรวัคซีน <span lang="en">/ Reference schedule</span></span>
+          <select></select>
+        </label>
+      </div>
+      <p class="bkn-vaccine-date-heading" lang="th">วันนัดอ้างอิง <span lang="en">/ Reference dates</span></p>
+      <ol class="bkn-vaccine-dates" aria-label="วันนัดอ้างอิง / Reference dates" aria-live="polite"></ol>
     </div>
-    <p class="bkn-vaccine-date-heading" lang="th">วันนัดอ้างอิง <span lang="en">/ Reference dates</span></p>
-    <ol class="bkn-vaccine-dates" aria-label="วันนัดอ้างอิง / Reference dates" aria-live="polite"></ol>
+    <section class="bkn-vaccine-age-reference" aria-labelledby="bkn-vaccine-age-title" tabindex="-1" hidden>
+      <div class="bkn-vaccine-label">
+        <strong id="bkn-vaccine-age-title" lang="th">อายุอ้างอิง <span lang="en">/ Recommended ages</span></strong>
+      </div>
+      <ul class="bkn-vaccine-ages" aria-label="ช่วงอายุที่แนะนำให้มารับวัคซีน / Recommended vaccination ages"></ul>
+    </section>
     <section class="bkn-vaccine-reference">
       <div class="bkn-vaccine-label">
         <strong></strong>
@@ -55,12 +63,15 @@
     </section>`;
 
   const routeLabel = panel.querySelector('.bkn-vaccine-route strong');
+  const calendar = panel.querySelector('.bkn-vaccine-calendar');
   const dayZero = panel.querySelector('input[type=date]');
   const todayLabel = panel.querySelector('.bkn-vaccine-today');
   const courseField = panel.querySelector('.bkn-vaccine-course');
   const courseSelect = courseField.querySelector('select');
   const dateHeading = panel.querySelector('.bkn-vaccine-date-heading');
-  const dates = panel.querySelector('ol');
+  const dates = panel.querySelector('.bkn-vaccine-dates');
+  const ageReference = panel.querySelector('.bkn-vaccine-age-reference');
+  const ageRows = panel.querySelector('.bkn-vaccine-ages');
   const referencePanel = panel.querySelector('.bkn-vaccine-reference');
   const referenceLink = referencePanel.querySelector('a');
   let marked = new Set();
@@ -89,17 +100,31 @@
     const code = codeFor(row);
     const key = JSON.stringify([heading, code, details, column('start date')]);
     const reference = products.get(code);
-    const courses = reference?.courses || [];
+    const courses = reference?.isAge ? [] : reference?.courses || [];
     const matching = routeCode ? courses.filter(course => course.route === routeCode) : [];
     return { key, heading, orderedRoute, reference, courses: matching.length ? matching : courses };
   }
 
   function renderReference(reference) {
-    referencePanel.querySelector('strong').textContent = reference.isAge
-      ? 'อายุอ้างอิง / Reference ages'
-      : 'ข้อมูลวัคซีน / Schedule note';
+    const { isAge, ages } = reference;
+    ageReference.hidden = !isAge;
+    calendar.hidden = isAge;
+    ageRows.replaceChildren(...(ages || []).map(([th, en]) => {
+      const row = document.createElement('li');
+      const thai = document.createElement('span');
+      thai.lang = 'th';
+      thai.textContent = th;
+      const english = document.createElement('span');
+      english.lang = 'en';
+      english.textContent = en;
+      row.append(thai, english);
+      return row;
+    }));
+    referencePanel.querySelector('strong').textContent = isAge
+      ? 'ข้อมูลวัคซีน / Vaccine information' : 'ข้อมูลวัคซีน / Schedule note';
     referencePanel.querySelector('[lang=th]').textContent = reference.th;
     referencePanel.querySelector('[lang=en]').textContent = reference.en;
+    (isAge ? ageReference : referencePanel).querySelector('.bkn-vaccine-label').append(referenceLink);
     referenceLink.hidden = !reference.source;
     if (reference.source) {
       [referenceLink.textContent, referenceLink.href] = reference.source;
@@ -169,12 +194,22 @@
     if (!onRoute() || !cell?.hasAttribute(marker)) return;
     clearTimeout(closeTimer);
     const order = readOrder(cell);
-    if (!order.courses.length) return close();
+    if (!order.reference || (!order.reference.isAge && !order.courses.length)) return close();
     if (active?.cell === cell && active.order.key === order.key) return;
     const previous = saved.get(cell);
     const inputs = previous?.key === order.key ? previous : {};
     active = { cell, order, dateEdited: inputs.date !== undefined };
     routeLabel.textContent = order.orderedRoute;
+    renderReference(order.reference);
+    panel.setAttribute('role', 'region');
+    panel.hidden = false;
+    if (order.reference.isAge) {
+      dayZero.value = '';
+      courseSelect.replaceChildren();
+      dates.replaceChildren();
+      position();
+      return;
+    }
     dayZero.value = inputs.date ?? bangkokTodayISO();
     const requiresChoice = order.courses.length > 1;
     const options = order.courses.map(course => new Option(course.label, course.key));
@@ -187,9 +222,6 @@
     const selected = order.courses.find(course => course.key === inputs.course);
     courseSelect.value = selected?.key ?? (requiresChoice ? '' : order.courses[0].key);
     courseField.hidden = !requiresChoice;
-    renderReference(order.reference);
-    panel.setAttribute('role', 'region');
-    panel.hidden = false;
     renderDates();
   }
 
@@ -283,7 +315,7 @@
         !event.shiftKey && event.key === 'Tab' && active?.cell === cell)) {
       event.preventDefault();
       open(cell);
-      dayZero.focus();
+      if (active) (active.order.reference.isAge ? ageReference : dayZero).focus();
     } else if (active && event.key === 'Escape') {
       const restore = panel.contains(event.target);
       if (restore) {
@@ -294,7 +326,7 @@
     }
   }, true);
   panel.addEventListener('input', event => {
-    if (!active) return;
+    if (!active || active.order.reference.isAge) return;
     if (!active.cell.isConnected || readOrder(active.cell).key !== active.order.key) return close();
     if (event.target === dayZero) active.dateEdited = true;
     if (active.order.heading) {

@@ -110,6 +110,14 @@ const CLINICAL_META = {
     type: 'inactive', route: 'IM', ageRange: 'ผู้ใหญ่ ≥50 ปี; หรือ ≥18 ปีที่มี/จะมีภาวะภูมิคุ้มกันบกพร่อง (ความเสี่ยง HZ สูงขึ้น); ไม่ใช้ป้องกันอีสุกอีใส',
     precaution: 'ห้ามในผู้แพ้รุนแรงต่อส่วนประกอบ/เข็มก่อนหน้า; ระวัง Guillain-Barré syndrome ภายใน 42 วันหลังฉีด และ syncope',
   },
+  'Pneumovax 23 (PPSV23)': {
+    type: 'inactive', route: 'IM/SC', ageRange: 'ผู้มีข้อบ่งใช้ตามอายุ ปัจจัยเสี่ยง และประวัติวัคซีน',
+    precaution: 'ตรวจประวัติ PCV/PPSV23 และช่วงห่างตามแนวทาง',
+  },
+  'SKYZoster (live zoster)': {
+    type: 'live', route: 'SC', ageRange: 'ผู้ใหญ่ที่เข้าเกณฑ์ตามแนวทางไทยและฉลาก',
+    precaution: 'ตรวจภาวะภูมิคุ้มกันและข้อห้ามของวัคซีนชนิดเชื้อเป็น',
+  },
 };
 
 function metaFor(vac) {
@@ -699,7 +707,7 @@ function renderVaccines() {
     const meta = metaFor(v);
     if (currentFactor !== 'all' && !coursesFor(v).some(course => course.factor === currentFactor)) return false;
     if (currentType !== 'all' && meta.type !== currentType) return false;
-    if (currentRoute !== 'all' && meta.route !== currentRoute) return false;
+    if (currentRoute !== 'all' && !meta.route.split('/').includes(currentRoute)) return false;
 
     const haystack = [v.name, v.remark, v.remarkExtra, v.available, meta.route, meta.type, meta.ageRange, meta.precaution]
       .filter(Boolean)

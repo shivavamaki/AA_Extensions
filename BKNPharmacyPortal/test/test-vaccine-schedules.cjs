@@ -14,12 +14,12 @@ const products = globalThis.BKNDispenseVaccineReferences;
 const { bangkokTodayISO, calcDate, dateISO, parseISODate } = globalThis.BKNVaccineDates;
 
 test('all Vaccine Schedule cards supply courses to the mapped ArcusAir products', () => {
-  assert.equal(vaccines.length, 26);
+  assert.equal(vaccines.length, 28);
   const catalog = new Map(vaccines.flatMap(coursesFor).map(course => [course.key, course]));
   const mapped = new Set();
-  for (const [code, { courses }] of products) {
+  for (const [code, { courses, isAge }] of products) {
     assert.match(code, /^\d{14}$/);
-    assert.ok(courses.length, `No schedules for ArcusAir item ${code}`);
+    assert.ok(isAge || courses.length, `No schedules for ArcusAir item ${code}`);
     for (const course of courses) {
       const { key, schedule, factor } = course;
       assert.deepEqual(course, catalog.get(key), `Unknown schedule ${key}`);
@@ -42,6 +42,38 @@ test('formulations and route-specific courses resolve independently', () => {
   assert.deepEqual(speeda.filter(c => c.route === 'IM').map(c => c.schedule), [[0, 3, 7, 14, 30], [0, 3], [0, 7]]);
   assert.deepEqual(speeda.filter(c => c.route === 'ID').map(c => c.schedule), [[0, 3, 7, 30], [0, 3], [0, 7]]);
   assert.deepEqual(products.get('51201628700004').courses.map(c => c.schedule), [[0, 9], [0, 1]]);
+});
+
+test('age-based products have bilingual dose ages and vaccine notes', () => {
+  for (const [code, { isAge, ages, th, en }] of products) {
+    if (!isAge) {
+      assert.equal(ages, undefined, code);
+      continue;
+    }
+    assert.ok(ages.length && th && en, code);
+    for (const [thaiAge, englishAge] of ages) assert.ok(thaiAge && englishAge, code);
+  }
+  assert.deepEqual(products.get('51201618000001').ages.map(([, en]) => en), [
+    'Dose 1 · 2 months', 'Dose 2 · 4 months',
+  ]);
+  assert.deepEqual(products.get('51201618000002').ages.map(([, en]) => en), [
+    'Dose 1 · 2 months', 'Dose 2 · 4 months', 'Dose 3 · 6 months',
+  ]);
+  const pentaxim = products.get('51010070301006');
+  const infanrixHexa = products.get('51010070301009');
+  assert.equal(pentaxim.isAge, true);
+  assert.equal(infanrixHexa.isAge, true);
+  assert.deepEqual(pentaxim.ages.map(([, en]) => en), [
+    'Dose 1 · 2 months', 'Dose 2 · 4 months', 'Dose 3 · 6 months', 'Booster · 18 months',
+  ]);
+  assert.deepEqual(infanrixHexa.ages.map(([, en]) => en), [
+    'Dose 1 · 2 months', 'Dose 2 · 4 months', 'Dose 3 · 6 months',
+  ]);
+  assert.match(infanrixHexa.en, /hepatitis B birth dose/);
+  assert.deepEqual(pentaxim.courses, []);
+  assert.deepEqual(infanrixHexa.courses, []);
+  assert.equal(products.get('51012030124001'), undefined);
+  assert.equal(products.get('51010070202011'), undefined);
 });
 
 test('month courses use calendar months and Day 0 follows Bangkok time', () => {

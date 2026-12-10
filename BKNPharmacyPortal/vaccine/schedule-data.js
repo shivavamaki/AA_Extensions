@@ -329,6 +329,26 @@ globalThis.BKNVaccineSchedules = (() => {
       remarkExtra: 'Shortened schedule (ภูมิคุ้มกันบกพร่องที่ต้องการภูมิคุ้มกันเร็วขึ้น): เข็ม 1 เดือน 0, เข็ม 2 ห่าง 1–2 เดือน\nห้ามในผู้มีประวัติแพ้รุนแรง (เช่น anaphylaxis) ต่อส่วนประกอบวัคซีนหรือหลังเข็มก่อนหน้า\nระวัง: Guillain-Barré syndrome ภายใน 42 วันหลังฉีด (พบใน postmarketing studies); syncope\nการเก็บรักษา: แช่เย็น 2–8°C ห้ามแช่แข็ง; ถ้านำออกจากตู้เย็นแล้ว ใช้ได้ภายใน 72 ชม.ที่ 8–25°C (prefilled syringe)',
       available: 'Shingrix Vaccine (0.5 mL)',
     },
+    {
+      id: 'pneumovax-23',
+      name: 'Pneumovax 23 (PPSV23)',
+      route: null,
+      factor: 'STAT',
+      schedule: [0],
+      remark: 'วัคซีนนิวโมค็อกคัสชนิดพอลิแซ็กคาไรด์ 23 สายพันธุ์\nข้อบ่งใช้และช่วงห่างขึ้นกับปัจจัยเสี่ยงและประวัติ PCV/PPSV23',
+      remarkExtra: null,
+      available: 'Pneumovax 23 Vial / PFS',
+    },
+    {
+      id: 'skyzoster',
+      name: 'SKYZoster (live zoster)',
+      route: 'SC',
+      factor: 'STAT',
+      schedule: [0],
+      remark: 'วัคซีนงูสวัดชนิดเชื้อเป็นสำหรับผู้ใหญ่ที่เข้าเกณฑ์ ให้เข็มเดียวตามฉลาก ตรวจข้อห้ามในผู้มีภูมิคุ้มกันบกพร่อง',
+      remarkExtra: null,
+      available: 'SKYZoster VACCINE INJ PFS',
+    },
   ];
 
   const byId = new Map(vaccines.map(vaccine => [vaccine.id, vaccine]));
