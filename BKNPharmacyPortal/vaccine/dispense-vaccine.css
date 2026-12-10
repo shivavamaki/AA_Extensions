@@ -1,0 +1,157 @@
+[data-bkn-vaccine-schedule]::after {
+  content: "";
+  display: inline-block;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  margin-left: 6px;
+  border: 2px solid #4756a8;
+  background:
+    linear-gradient(#4756a8, #4756a8) 0 1px / 100% 2px no-repeat,
+    linear-gradient(#4756a8, #4756a8) 2px 5px / 2px 2px no-repeat,
+    linear-gradient(#4756a8, #4756a8) 5px 5px / 2px 2px no-repeat;
+  vertical-align: -1px;
+}
+
+#bkn-vaccine-schedule {
+  --vaccine-ink: #17223c;
+  --vaccine-recess: #101a30;
+  --vaccine-border: #40506b;
+  --vaccine-gold: #fcdfaa;
+  --vaccine-cyan: #5ed5fd;
+  --vaccine-text: #edf3ff;
+  --vaccine-muted: #b2bdd2;
+  box-sizing: border-box;
+  position: fixed;
+  z-index: 2147483000;
+  width: min(318px, calc(100vw - 20px));
+  max-height: calc(100vh - 20px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 11px;
+  color-scheme: dark;
+  background: var(--vaccine-ink);
+  color: var(--vaccine-text);
+  border: 2px solid var(--vaccine-border);
+  border-top-color: var(--vaccine-cyan);
+  border-radius: 0;
+  box-shadow: 4px 4px var(--vaccine-recess);
+  font: 13px/1.4 "Segoe UI", Tahoma, sans-serif;
+  letter-spacing: normal;
+  text-align: left;
+}
+
+#bkn-vaccine-schedule [hidden],
+#bkn-vaccine-schedule[hidden] { display: none; }
+
+.bkn-vaccine-route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3px 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--vaccine-border);
+}
+
+.bkn-vaccine-route strong { color: var(--vaccine-gold); }
+.bkn-vaccine-route > span,
+.bkn-vaccine-controls label > span { color: var(--vaccine-muted); }
+
+.bkn-vaccine-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.bkn-vaccine-controls label {
+  display: grid;
+  flex: 1 1 125px;
+  min-width: 0;
+  gap: 4px;
+}
+
+.bkn-vaccine-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 8px;
+}
+
+.bkn-vaccine-today {
+  padding: 1px 4px;
+  background: var(--vaccine-recess);
+  color: var(--vaccine-cyan);
+  font-size: 11px;
+}
+
+.bkn-vaccine-controls .bkn-vaccine-course { flex-basis: 100%; }
+
+.bkn-vaccine-controls input,
+.bkn-vaccine-controls select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 31px;
+  margin: 0;
+  padding: 3px 7px;
+  border: 1px solid var(--vaccine-border);
+  border-radius: 0;
+  background: var(--vaccine-recess);
+  color: var(--vaccine-text);
+  font: inherit;
+}
+
+.bkn-vaccine-controls :is(input, select):focus-visible { outline: 2px solid var(--vaccine-cyan); outline-offset: 1px; }
+
+.bkn-vaccine-date-heading {
+  margin: 9px 0 4px;
+  color: var(--vaccine-muted);
+  font-size: 12px;
+}
+
+.bkn-vaccine-dates {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bkn-vaccine-dates:empty { display: none; }
+
+.bkn-vaccine-dates li {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 5px 7px;
+  background: var(--vaccine-recess);
+  border-left: 2px solid var(--vaccine-cyan);
+}
+
+.bkn-vaccine-offset {
+  color: var(--vaccine-cyan);
+  font: 600 11px/1.4 Consolas, monospace;
+}
+
+.bkn-vaccine-dates time { display: block; }
+.bkn-vaccine-dates time[lang="th"] { color: var(--vaccine-gold); font-weight: 600; }
+.bkn-vaccine-dates time[lang="en"] { color: var(--vaccine-text); }
+
+.bkn-vaccine-reference {
+  margin-top: 9px;
+  padding: 6px 8px 7px;
+  border: 1px solid var(--vaccine-border);
+  border-left: 2px solid var(--vaccine-gold);
+  background: #25324d;
+}
+
+.bkn-vaccine-reference strong { color: var(--vaccine-gold); font-size: 12px; }
+.bkn-vaccine-reference p { margin: 3px 0 0; }
+.bkn-vaccine-reference p[lang="en"] { color: var(--vaccine-muted); font-size: 12px; }
+.bkn-vaccine-reference a { color: var(--vaccine-cyan); font-size: 11px; text-decoration: underline; }
+.bkn-vaccine-reference a:focus-visible { outline: 2px solid var(--vaccine-cyan); outline-offset: 2px; }

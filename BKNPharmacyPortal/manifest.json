@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "BKN Pharmacy Portal",
-  "version": "3.68.0",
-  "version_name": "3.68.0 - OPD medication history and notes",
+  "version": "3.69.0",
+  "version_name": "3.69.0 - Dispense vaccine schedules",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzP9KPTBvryIH7rdPZ9RDvBKHZI1DzJHiOCfKJUWlupAlSZ1UiIZKIHWLww6kEXdACU1phvahaG6+2aLgzCToNv5YuKmBAoNlDu4Lm7xYUm62gEok3Y21jbZ/NUZJUh1Clz9ruMtQo95QNHoFx4aOHuLdMPJ9HXHlOA7DGVkaxtNbCeaOxkntUvJMtOk3771RD2Dxfl9Ad8kgOOa+cjYrZwDYJ187LZyk3CU/57xqtACPVCaYfj/xVcWOZwdulCd0IUXqLuhKDnp1Y/DNL40o9O5hEvOBJbOZmCqFPvlulpffjybE1xO/hkxPc+/yZRQ3r2Y4Iopjm1eYM9idygLHdwIDAQAB",
   "description": "BKN Hospital Pharmacy Portal — popup workspace, IV/aux labels, IPD queue, reports, KPI, knowledge hub, discharge process tools, medication stickers, allergy cards, ADR Drug Timeline. All persistent data flows through the pharmacy server.",
   "permissions": [
@@ -100,13 +100,18 @@
         "src/features/medrecon-comment/content-medrecon-comment.js",
         "src/features/iv-worklist/iv-drug-db.js",
         "src/features/iv-worklist/content-iv-worklist.js",
+        "vaccine/schedule-dates.js",
+        "vaccine/schedule-data.js",
+        "vaccine/dispense-vaccine-reference.js",
+        "vaccine/content-dispense-vaccine.js",
         "content_script.js"
       ],
       "css": [
         "src/styles/overlay.css",
         "src/features/hmr/hmr.css",
         "src/features/hmq/hmq.css",
-        "src/features/iv-worklist/iv-worklist.css"
+        "src/features/iv-worklist/iv-worklist.css",
+        "vaccine/dispense-vaccine.css"
       ],
       "run_at": "document_idle"
     },
@@ -183,6 +188,8 @@
         "pending-code/styles.css",
         "vaccine/index.html",
         "vaccine/app.js",
+        "vaccine/schedule-dates.js",
+        "vaccine/schedule-data.js",
         "schedule/index.html",
         "schedule/app.js",
         "schedule/styles.css",

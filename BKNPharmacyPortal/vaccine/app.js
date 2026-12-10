@@ -1,243 +1,7 @@
 'use strict';
 
 // ── Vaccine database ────────────────────────────────────────────
-const VACCINES = [
-  {
-    name: 'BCG',
-    route: 'ID',
-    factor: 'STAT',
-    schedule: [0],
-    remark: '0.1 ml ไหล่ซ้าย ไม่ควรฉีดที่สะโพก',
-    remarkExtra: null,
-    available: null,
-  },
-  {
-    name: 'Dengvaxia Vaccine (0.5 mL)',
-    route: null,
-    factor: 'month',
-    schedule: [0, 6, 12],
-    remark: 'Dengvaxia 6–45 yrs และเคยติดเชื้อมาก่อน\nไม่แนะนำในผู้ที่ไม่เคยติดเชื้อมาก่อน',
-    remarkExtra: null,
-    available: 'Dengvaxia Vaccine (0.5 mL)',
-  },
-  {
-    name: 'dT (Diphtheria/Tetanus)',
-    route: 'IM',
-    factor: 'month',
-    schedule: [0, 1, 7],
-    remark: 'สำหรับเด็กอายุตั้งแต่ 7 ปีขึ้นไป\nใช้เป็น Dose กระตุ้น ในกรณีผู้ที่เคยได้รับวัคซีนครบ Course แล้ว\nควรฉีดกระตุ้นทุกๆ 10 ปี',
-    remarkExtra: null,
-    available: 'Diphtheria/Tetanus VAC(dT, Single Adult) (0.5 mL)',
-  },
-  {
-    name: 'DTP (Boostrix)',
-    route: null,
-    factor: 'STAT',
-    schedule: [0],
-    remark: 'Boostrix, Boostagen',
-    remarkExtra: null,
-    available: 'Boostrix Pfs Vaccine (0.5 Ml)',
-  },
-  {
-    name: 'Hep A+B (Twinrix)',
-    route: null,
-    factor: 'month',
-    schedule: [0, 1, 6],
-    remark: 'Twinrix Vaccine',
-    remarkExtra: null,
-    available: 'Twinrix Vaccine',
-  },
-  {
-    name: 'Hepatitis-A',
-    route: null,
-    factor: 'month',
-    schedule: [0, 6],
-    remark: 'เข็มที่ 2: 0, 6–18 เดือน\n1–15 ปี → Avaxim 80 U Pediatric\n16 ปีขึ้นไป → Avaxim 160 U\n1–18 ปี → Vaqta (0.5 ml); 19 ปีขึ้นไป → Vaqta (1 ml)\nกรณีต้องการฉีดกระตุ้นด้วย VAQTA สามารถฉีดหลังได้ HAVRIX ไปแล้ว 6–12 เดือน',
-    remarkExtra: null,
-    available: 'Avaxim 80 U Pediatric / Avaxim 160 U / Vaqta (Hepatitis A) VACCINE',
-  },
-  {
-    name: 'Hepatitis-B',
-    route: null,
-    factor: 'month',
-    schedule: [0, 1, 6],
-    remark: 'Engerix-B, Euvax — 3 เข็ม: 0, 1–2, 6 เดือน\n16 ปีขึ้นไป ฉีด 1 ml\nฉีดกระตุ้นทุก 5 ปี',
-    remarkExtra: null,
-    available: 'Euvax-B (1 Ml) / Euvax-B (Ped) 0.5 Ml / Engerix-B (0.5 Ml) / Engerix-B (1 Ml)',
-  },
-  {
-    name: 'HPV Vaccine (Gardasil)',
-    route: null,
-    factor: 'month',
-    schedule: [0, 2, 6],
-    remark: 'Gardasil\n>15 years: เข็ม 0, 1–2, 6 เดือน\n<15 years: เข็ม 0, 6–12 เดือน\nหากมีการเลื่อนนัด dose 3 ต้องห่างจาก dose 2 อย่างน้อย 4 เดือน',
-    remarkExtra: null,
-    available: 'Gardasil 0.5 Ml / Cervarix 0.5 Ml',
-  },
-  {
-    name: 'Influenza',
-    route: null,
-    factor: 'STAT',
-    schedule: [0],
-    remark: 'Vaxigrip, Influvac — ฉีดปีละ 1 ครั้ง\n>3 ปี ฉีด 0.5 ml',
-    remarkExtra: null,
-    available: 'Fluquadri VACCINE (0.5 mL) / Fluquadri VACCINE Ped (0.25 mL)',
-  },
-  {
-    name: 'Live JE (Imojev)',
-    route: 'ID',
-    factor: 'month',
-    schedule: [0, 12],
-    remark: 'Imojev 9 เดือนขึ้นไป ฉีด 2 เข็ม\nเข็มแรกที่อายุ 9–12 เดือน เข็มต่อมาห่างจากเข็มแรก 1–2 ปี\nในผู้ใหญ่ ไม่จำเป็นต้องฉีดกระตุ้นภายใน 5 ปี หลังฉีด Imojev เข็มแรก',
-    remarkExtra: null,
-    available: 'Imojev Vaccine (0.5 Ml)',
-  },
-  {
-    name: 'Meningococcal (Menactra)',
-    route: 'IM',
-    factor: 'month',
-    schedule: [0, 3],
-    remark: 'Menactra — Meningococcal ACWY conjugate vaccine\nอายุ 9–23 เดือน: 2 เข็ม ห่างกัน 3 เดือน\nอายุ 2–55 ปี: 1 เข็ม\nกลุ่มเสี่ยงบางรายอาจต้อง booster ตามแนวทาง',
-    remarkExtra: null,
-    available: 'Menactra Vaccine (0.5 Ml) Vial',
-  },
-  {
-    name: 'MMR (Priorix)',
-    route: 'SC',
-    factor: 'month',
-    schedule: [0, 1, 9],
-    remark: 'ฉีด 2 ครั้ง เข็มแรกเมื่ออายุ 9–12 เดือน เข็มที่ 2 เมื่ออายุ 18 เดือน\nในผู้ใหญ่ เข็ม 2 ห่างจากเข็มแรก 1 เดือน (ถ้ามีการระบาด/สัมผัสโรค/อยากฉีดให้ครบโดยเร็ว)',
-    remarkExtra: null,
-    available: 'Priorix PRTC 0.5 mL (MMR)',
-  },
-  {
-    name: 'Pneumococcal (Synflorix/Prevnar)',
-    route: 'IM',
-    factor: 'month',
-    schedule: [0, 2, 4],
-    remark: 'Synflorix ฉีด 6 สัปดาห์–5 ปี\nPrevnar13 ฉีด 6 สัปดาห์ขึ้นไป\nให้ 3 ครั้ง ที่อายุ 2, 4, 6 เดือน (ห่างเข็มละ 2 เดือน)\nฉีดกระตุ้นที่อายุ 12–15 เดือน (ห่างเข็มสุดท้ายอย่างน้อย 2 เดือน)',
-    remarkExtra: null,
-    available: 'Synflorix Vaccine (0.5 Ml) / Prevnar 13 Vaccine (0.5 Ml)',
-  },
-  {
-    name: 'Qdenga (Dengue)',
-    route: null,
-    factor: 'month',
-    schedule: [0, 3],
-    remark: 'Qdenga Dengue tetravalent vaccine (live, attenuated)\nTwo-dose schedule: 0 and 3 months',
-    remarkExtra: null,
-    available: 'Dengue tetravalent vaccine (live, attenuated)',
-  },
-  {
-    name: 'Rabies ID',
-    route: 'ID',
-    factor: 'day',
-    schedule: [0, 3, 7, 30],
-    remark: 'Speeda, Verorab\nหลังสัมผัสโรค (ไม่เคยได้รับวัคซีน): ID 4 dose\nก่อนสัมผัสโรค: ID 2 dose (0, 7)',
-    remarkExtra: null,
-    available: 'Speeda',
-  },
-  {
-    name: 'Rabies IM',
-    route: 'IM',
-    factor: 'day',
-    schedule: [0, 3, 7, 14, 30],
-    remark: 'Speeda, Verorab\nหลังสัมผัสโรค (ไม่เคยได้รับวัคซีน): IM 5 dose\nก่อนสัมผัสโรค: IM 2 dose (0, 7 หรือ 0, 21)',
-    remarkExtra: null,
-    available: 'Speeda',
-  },
-  {
-    name: 'Rotavirus (Rotarix/Rotateq)',
-    route: 'Oral',
-    factor: 'month',
-    schedule: [0, 2, 4],
-    remark: 'Rotarix (human monovalent): 2 ครั้ง เมื่ออายุ 2, 4 เดือน\nRotaTeq/Rotasil (pentavalent): 3 ครั้ง เมื่ออายุ 2, 4, 6 เดือน\nเริ่มให้ครั้งแรกได้เมื่ออายุ 6–15 สัปดาห์ และครั้งสุดท้ายอายุไม่เกิน 8 เดือน',
-    remarkExtra: 'การให้แต่ละครั้งห่างกันไม่น้อยกว่า 4 สัปดาห์',
-    available: 'Rotarix (oral suspension) vaccine (1.5 ml.) / Rotateq vaccine (2 ml.)',
-  },
-  {
-    name: 'TT (Tetanus Toxoid)',
-    route: null,
-    factor: 'month',
-    schedule: [0, 1, 7],
-    remark: 'Bio-TT',
-    remarkExtra: null,
-    available: 'Bio-TT',
-  },
-  {
-    name: 'Typhoid (Typhim)',
-    route: 'IM',
-    factor: 'STAT',
-    schedule: [0],
-    remark: 'Typhim IM/SC Single dose\nตั้งแต่ 2 ปีขึ้นไป\nฉีดกระตุ้นทุก 3 ปี ถ้ายังมีโอกาสสัมผัสเชื้อ',
-    remarkExtra: null,
-    available: 'Typhim',
-  },
-  {
-    name: 'Varicella (Varivax)',
-    route: 'SC',
-    factor: 'month',
-    schedule: [0, 1],
-    remark: 'Varivax SC — ฉีดทั้งหมด 2 เข็ม\nเด็กอายุ 1–12 ปี: Dose แรกอายุ 12–18 เดือน, Dose ที่ 2 อายุ 4–6 ปี\nอายุ 13 ปีขึ้นไป: 2 เข็ม ห่างกันอย่างน้อย 1 เดือน',
-    remarkExtra: null,
-    available: 'Varivax vaccine (0.5 ml.) vial',
-  },
-  {
-    name: 'Gardasil 9',
-    route: null,
-    factor: 'month',
-    schedule: [0, 2, 6],
-    remark: 'Gardasil 9 — HPV 9-valent\n>15 years: เข็ม 0, 1–2, 6 เดือน\n<15 years: เข็ม 0, 6–12 เดือน',
-    remarkExtra: null,
-    available: null,
-  },
-  {
-    name: 'RSV Vaccine (Arexvy)',
-    route: 'IM',
-    factor: 'STAT',
-    schedule: [0],
-    remark: 'Arexvy — Respiratory Syncytial Virus Vaccine, Adjuvanted\nSingle dose 0.5 mL IM หลัง reconstitution\nใช้ป้องกัน RSV lower respiratory tract disease ในผู้ใหญ่สูงอายุ/กลุ่มเสี่ยงตามข้อบ่งใช้',
-    remarkExtra: 'ไม่ใช่ live vaccine; ไม่ใช้ในหญิงตั้งครรภ์ตามเอกสารกำกับยา',
-    available: 'Arexvy RSV Vaccine',
-  },
-  {
-    name: 'RSV Vaccine (Abrysvo)',
-    route: 'IM',
-    factor: 'STAT',
-    schedule: [0],
-    remark: 'Abrysvo — Respiratory Syncytial Virus Vaccine\nSingle dose 0.5 mL IM หลัง reconstitution\nใช้ในหญิงตั้งครรภ์ 32–36 สัปดาห์เพื่อป้องกัน RSV LRTD ในทารกแรกเกิด–6 เดือน และใช้ในผู้ใหญ่ตามข้อบ่งใช้',
-    remarkExtra: 'ระวัง potential risk of preterm birth: ใช้ใน pregnancy ตามช่วงอายุครรภ์ที่ระบุเท่านั้น; มี warning เรื่อง Guillain-Barré syndrome',
-    available: 'Abrysvo RSV Vaccine',
-  },
-  {
-    name: 'Meningococcal B (Bexsero)',
-    route: 'IM',
-    factor: 'month',
-    schedule: [0, 1],
-    remark: 'Bexsero — Meningococcal group B vaccine (recombinant, adsorbed)\nขนาด 0.5 mL IM\nทั่วไปในวัยรุ่น/ผู้ใหญ่ใช้ 2 เข็ม ห่างกันอย่างน้อย 1 เดือน; ทารก/เด็กเล็กมี schedule หลายแบบตามอายุเริ่มฉีด',
-    remarkExtra: 'ผู้มี asplenia, complement deficiency หรือได้รับ complement inhibitor ยังมีความเสี่ยงต่อโรคแม้ได้รับวัคซีน; พิจารณา paracetamol prophylaxis ในทารกตามเอกสารกำกับยา/แนวทางท้องถิ่น',
-    available: 'Bexsero Vaccine (0.5 mL)',
-  },
-  {
-    name: 'Meningococcal ACWY (MenQuadfi)',
-    route: 'IM',
-    factor: 'STAT',
-    schedule: [0],
-    remark: 'MenQuadfi — Meningococcal Groups A, C, W, Y conjugate vaccine\nSingle dose 0.5 mL IM สำหรับอายุ 2 ปีขึ้นไป; เด็กเล็กมี schedule ตามอายุเริ่มฉีด\nBooster ในผู้มีความเสี่ยงต่อเนื่องตามเกณฑ์เวลา/แนวทาง',
-    remarkExtra: 'ห้ามในผู้แพ้รุนแรงต่อส่วนประกอบ/เข็มก่อนหน้า/วัคซีนที่มี tetanus toxoid; ภูมิคุ้มกันบกพร่องอาจตอบสนองลดลง',
-    available: 'MenQuadfi Vaccine (0.5 mL)',
-  },
-  {
-    name: 'Shingrix Vaccine',
-    route: 'IM',
-    factor: 'month',
-    schedule: [0, 2],
-    remark: 'Shingrix — Zoster Vaccine Recombinant, Adjuvanted (ไม่ป้องกันอีสุกอีใส)\nขนาด 0.5 mL IM (ตำแหน่งที่แนะนำ: deltoid)\nผู้ใหญ่ ≥50 ปี; ผู้ใหญ่ ≥18 ปีที่มี/จะมีภาวะภูมิคุ้มกันบกพร่อง (ความเสี่ยง HZ สูงขึ้นจากโรคหรือการรักษา)\nStandard schedule: เข็ม 1 เดือน 0, เข็ม 2 ห่าง 2–6 เดือน',
-    remarkExtra: 'Shortened schedule (ภูมิคุ้มกันบกพร่องที่ต้องการภูมิคุ้มกันเร็วขึ้น): เข็ม 1 เดือน 0, เข็ม 2 ห่าง 1–2 เดือน\nห้ามในผู้มีประวัติแพ้รุนแรง (เช่น anaphylaxis) ต่อส่วนประกอบวัคซีนหรือหลังเข็มก่อนหน้า\nระวัง: Guillain-Barré syndrome ภายใน 42 วันหลังฉีด (พบใน postmarketing studies); syncope\nการเก็บรักษา: แช่เย็น 2–8°C ห้ามแช่แข็ง; ถ้านำออกจากตู้เย็นแล้ว ใช้ได้ภายใน 72 ชม.ที่ 8–25°C (prefilled syringe)',
-    available: 'Shingrix Vaccine (0.5 mL)',
-  },
- ];
-
+const { vaccines: VACCINES, coursesFor } = globalThis.BKNVaccineSchedules;
 // ── Clinical metadata ───────────────────────────────────────────
 // Notes are intentionally concise for quick front-desk/pharmacy use.
 // Always follow current local hospital policy and product leaflet if different.
@@ -567,50 +331,7 @@ const THAI_VACCINE_DETAILS = {
 };
 
 // ── Date helpers ─────────────────────────────────────────────────
-const TH_MONTHS_SHORT = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-const TH_DAYS         = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
-const EN_DAYS         = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const EN_MONTHS       = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-
-function addDays(base, n) {
-  const d = new Date(base);
-  d.setDate(d.getDate() + n);
-  return d;
-}
-
-function addMonths(base, n) {
-  return addDays(base, n * 30);
-}
-
-function calcDate(startDate, offset, factor) {
-  if (factor === 'day') return addDays(startDate, offset);
-  if (factor === 'month') return addMonths(startDate, offset);
-  return new Date(startDate);
-}
-
-function formatTH(date) {
-  const wd = TH_DAYS[date.getDay()];
-  const d  = date.getDate();
-  const m  = TH_MONTHS_SHORT[date.getMonth()];
-  const y  = date.getFullYear() + 543;
-  return `วัน${wd}ที่ ${d} ${m} ${y}`;
-}
-
-function formatEN(date) {
-  const wd = EN_DAYS[date.getDay()];
-  const d  = date.getDate();
-  const m  = EN_MONTHS[date.getMonth()];
-  const y  = date.getFullYear();
-  return `${wd} ${d} ${m} ${y}`;
-}
-
-function todayISO() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
+const { calcDate, formatTH, formatEN, bangkokTodayISO, parseISODate } = globalThis.BKNVaccineDates;
 
 function esc(s) {
   return String(s)
@@ -664,6 +385,8 @@ function vaccineEmoji(vac) {
 }
 
 // ── Builders ─────────────────────────────────────────────────────
+const selectedCourses = new Map();
+
 function buildCard(vac, startDate) {
   const card = document.createElement('div');
   card.className = 'vac-card';
@@ -700,12 +423,7 @@ function buildCard(vac, startDate) {
   tb.textContent = `${typeInfo.icon} ${typeInfo.label}`;
   badgeRow.appendChild(tb);
 
-  const factorLabel = vac.factor === 'day' ? 'Day' : vac.factor === 'month' ? 'Month' : 'STAT';
   const fb = document.createElement('span');
-  fb.className = `badge badge-factor-${vac.factor}`;
-  fb.textContent = vac.factor === 'STAT'
-    ? `${FACTOR_ICONS.STAT} STAT`
-    : `${FACTOR_ICONS[vac.factor] || '📅'} ${factorLabel}: ${vac.schedule.join('·')}`;
   badgeRow.appendChild(fb);
 
   titleBlock.appendChild(nameEl);
@@ -729,23 +447,48 @@ function buildCard(vac, startDate) {
   table.className = 'dose-table';
   table.innerHTML = '<thead><tr><th style="width:40px">#</th><th style="width:84px">นัด</th><th>วันที่</th></tr></thead>';
   const tbody = document.createElement('tbody');
-
-  vac.schedule.forEach((offset, idx) => {
-    const date = calcDate(startDate, offset, vac.factor);
-    const isToday = idx === 0;
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td><div class="dose-num ${DOSE_COLORS[idx] || DOSE_COLORS[4]}">${idx + 1}</div></td>
-      <td class="dose-sched">${schedLabelShort(offset, vac.factor)}</td>
-      <td>
-        <div class="dose-dates">
-          <div class="dose-date-th">${isToday ? `${formatTH(date)} ★ วันแรก` : formatTH(date)}</div>
-          <div class="dose-date-en">${isToday ? `${formatEN(date)} ★ Day 0` : formatEN(date)}</div>
-        </div>
-      </td>
-    `;
-    tbody.appendChild(tr);
-  });
+  const courses = coursesFor(vac).filter(course => currentFactor === 'all' || course.factor === currentFactor);
+  const selected = courses.find(course => course.key === selectedCourses.get(vac.id)) || courses[0];
+  function renderCourse({ factor, schedule }) {
+    const factorLabel = factor === 'day' ? 'Day' : 'Month';
+    fb.className = `badge badge-factor-${factor}`;
+    fb.textContent = factor === 'STAT'
+      ? `${FACTOR_ICONS.STAT} STAT`
+      : `${FACTOR_ICONS[factor]} ${factorLabel}: ${schedule.join('·')}`;
+    tbody.replaceChildren(...schedule.map((offset, idx) => {
+      const date = calcDate(startDate, offset, factor);
+      const firstDose = idx === 0;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><div class="dose-num ${DOSE_COLORS[idx] || DOSE_COLORS[4]}">${idx + 1}</div></td>
+        <td class="dose-sched">${schedLabelShort(offset, factor)}</td>
+        <td>
+          <div class="dose-dates">
+            <div class="dose-date-th">${formatTH(date)}${firstDose ? ' ★ วันแรก' : ''}</div>
+            <div class="dose-date-en">${formatEN(date)}${firstDose ? ' ★ Day 0' : ''}</div>
+          </div>
+        </td>
+      `;
+      return tr;
+    }));
+  }
+  if (courses.length > 1) {
+    const label = document.createElement('label');
+    label.className = 'vac-course';
+    label.append('สูตรวัคซีน / Reference schedule');
+    const select = document.createElement('select');
+    select.replaceChildren(...courses.map(course => new Option(course.label, course.key)));
+    select.value = selected.key;
+    select.addEventListener('change', () => {
+      const course = courses.find(option => option.key === select.value);
+      if (!course) return;
+      selectedCourses.set(vac.id, course.key);
+      renderCourse(course);
+    });
+    label.append(select);
+    body.append(label);
+  }
+  renderCourse(selected);
   table.appendChild(tbody);
   body.appendChild(table);
 
@@ -949,13 +692,12 @@ function updateViewUI() {
 
 // ── Render ───────────────────────────────────────────────────────
 function renderVaccines() {
-  const dateVal = document.getElementById('startDate').value;
-  const startDate = dateVal ? new Date(dateVal) : new Date();
+  const startDate = parseISODate(document.getElementById('startDate').value) || parseISODate(bangkokTodayISO());
   const q = currentSearch.toLowerCase();
 
   const filtered = VACCINES.filter(v => {
     const meta = metaFor(v);
-    if (currentFactor !== 'all' && v.factor !== currentFactor) return false;
+    if (currentFactor !== 'all' && !coursesFor(v).some(course => course.factor === currentFactor)) return false;
     if (currentType !== 'all' && meta.type !== currentType) return false;
     if (currentRoute !== 'all' && meta.route !== currentRoute) return false;
 
@@ -978,7 +720,7 @@ function renderVaccines() {
     filtered.forEach(v => grid.appendChild(buildCard(v, startDate)));
   }
 
-  summary.textContent = `แสดง ${filtered.length} จาก ${VACCINES.length} วัคซีน · Month = 30 days`;
+  summary.textContent = `แสดง ${filtered.length} จาก ${VACCINES.length} วัคซีน`;
 }
 
 function render() {
@@ -993,7 +735,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') hideVaccineInfo(); });
 
   const dateInput = document.getElementById('startDate');
-  dateInput.value = todayISO();
+  dateInput.value = bangkokTodayISO();
   dateInput.addEventListener('change', renderVaccines);
 
   document.getElementById('viewNav').addEventListener('click', e => {

@@ -182,6 +182,8 @@
     .vac-body-toggle[aria-expanded="true"] .collapse-chevron { transform: rotate(180deg); }
     .collapse-chevron { display:inline-block; transition: transform .2s; font-size:11px; }
     .vac-card-body { border-top:1px solid var(--border); }
+    .vac-course { display: grid; gap: 4px; padding: 8px 12px; color: var(--text-soft); font-size: 12px; }
+    .vac-course select { width: 100%; min-width: 0; padding: 6px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; }
 
     .dose-table { width:100%; border-collapse: collapse; }
     .dose-table th { padding: 6px 12px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; color:var(--text-soft); background:#f8fafc; text-align:left; border-bottom:1px solid var(--border); }
@@ -278,7 +280,7 @@
         <div class="control-top">
           <div>
             <div class="control-title">Other vaccine / Individual vaccine</div>
-            <div class="control-note">คำนวณนัดวัคซีนแบบ Month = 30 days และกดเปิดแต่ละการ์ดเพื่อดูรายละเอียด</div>
+            <div class="control-note">คำนวณวันนัดตามเดือนปฏิทิน เปิดการ์ดเพื่อดูสูตรวัคซีนและรายละเอียด</div>
           </div>
           <div id="langToggle" class="chip-row">
             <button class="seg-btn active" data-lang="both">TH + EN</button>
@@ -334,6 +336,8 @@
   <div class="bubble-backdrop" id="bubbleBackdrop" hidden></div>
   <div class="vaccine-info-bubble" id="vaccineInfoBubble" hidden></div>
 
+  <script src="schedule-dates.js"></script>
+  <script src="schedule-data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
