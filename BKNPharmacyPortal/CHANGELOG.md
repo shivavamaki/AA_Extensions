@@ -48,5 +48,5 @@
 - Keep Patient sticker settings; resize Prep sticker to 8 × 3.5 cm, include diluent, enlarge prep text 25%, and keep expiry in the footer.
 - Update IV feature metadata to 0.0.2 alpha.
 
-Deployment: requires the matching pharmacy server updates. Reload the extension after replacing installed files, then refresh ArcusAir and open feature pages. Distribution uses the server's manual ZIP download; no legacy batch updater is invoked.
+Deployment requires the matching pharmacy server updates. Reload the extension, refresh ArcusAir, and open the feature pages.
 

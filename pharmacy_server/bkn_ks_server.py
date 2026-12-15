@@ -112,7 +112,6 @@ import report_sessions
 
 SERVER_VERSION = '3.64.4'
 import hm_meal_slots
-import base64
 import copy
 import hashlib
 import hmac
@@ -139,7 +138,6 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-import zipfile
 import concurrent.futures
 import http.cookiejar
 import struct
@@ -186,21 +184,10 @@ OPD_CHECK_FILE    = DATA_DIR / 'opd-medication-checks.json'
 LOGS_DIR          = DATA_DIR / 'logs'
 WWW_DIR           = Path(__file__).parent / 'www'
 
-# ── Extension sync ────────────────────────────────────────────────
-# Chrome cannot install an unpacked extension from a URL, so the server can't
-# "push" an install. What it CAN do is publish the extension folder as a ZIP
-# that each workstation unpacks to a FIXED local path; Chrome then loads
-# unpacked from that stable path, so an update is a sync + a reload instead of
-# removing and re-adding the extension. See "Extension sync" in README.md.
-#
-# Source: the repo checkout that sits beside pharmacy_server/ (the server runs
-# on the same machine as the repo). Override with BKN_EXT_SRC if it moves.
+# Source manifest for server health and status responses.
 EXT_SRC_DIR  = Path(os.environ.get('BKN_EXT_SRC')
                     or (Path(__file__).parent.parent / 'BKNPharmacyPortal'))
-EXT_PKG_DIR  = DATA_DIR / 'ext-pkg'          # built ZIPs (server-written cache)
-# Never ship developer/VCS noise to a workstation.
-EXT_SKIP_DIRS  = {'.git', '__pycache__', 'node_modules', 'test', 'screenshots'}
-EXT_SKIP_EXT   = {'.pem', '.crx', '.zip', '.log', '.bat', '.cmd'}
+
 
 def _ext_manifest_version():
     """Version string from the source manifest, or '' if unreadable."""
@@ -209,81 +196,6 @@ def _ext_manifest_version():
             return str(json.load(f).get('version') or '')
     except Exception:
         return ''
-
-def _ext_id_from_key():
-    """Chrome's deterministic extension id, derived from the manifest "key".
-
-    Chrome takes SHA-256 of the DER public key, keeps the first 16 bytes, and
-    maps each hex nibble 0-f onto a-p. Computing it here means the sync script
-    can deep-link to chrome://extensions/?id=... without anyone hand-copying an
-    id that could silently drift from the published build. '' if unavailable.
-    """
-    try:
-        with open(EXT_SRC_DIR / 'manifest.json', encoding='utf-8') as f:
-            key = (json.load(f).get('key') or '').strip()
-        if not key:
-            return ''
-        digest = hashlib.sha256(base64.b64decode(key)).hexdigest()[:32]
-        return ''.join(chr(ord('a') + int(c, 16)) for c in digest)
-    except Exception:
-        return ''
-
-def _ext_pkg_info():
-    """{version, name, id, sha256, size} the server is publishing.
-
-    sha256 is over the built ZIP so the update page can show a checksum a
-    pharmacist (or you) can verify the download against — the download
-    arrives over plain http, so a published hash is what makes it checkable.
-    Hashing is skipped silently if the package cannot be built; the version
-    fields must keep working either way.
-    """
-    info = {'version': _ext_manifest_version(), 'name': 'BKNPharmacyPortal',
-            'id': _ext_id_from_key()}
-    try:
-        zp = _ext_build_zip()
-        if zp and Path(zp).exists():
-            h = hashlib.sha256()
-            with open(zp, 'rb') as f:
-                for chunk in iter(lambda: f.read(1 << 20), b''):
-                    h.update(chunk)
-            info['sha256'] = h.hexdigest()
-            info['size'] = Path(zp).stat().st_size
-    except Exception:
-        pass
-    return info
-
-def _ext_build_zip():
-    """Build (or reuse) the packaged extension ZIP; returns its Path.
-
-    Cached per manifest version — rebuilt only when the version changes, so a
-    ward PC polling for updates doesn't re-zip 5 MB on every request. Bump the
-    manifest version to publish (which the release flow does anyway).
-    """
-    version = _ext_manifest_version()
-    if not version:
-        raise RuntimeError(f'no manifest at {EXT_SRC_DIR}')
-    EXT_PKG_DIR.mkdir(parents=True, exist_ok=True)
-    out = EXT_PKG_DIR / f'BKNPharmacyPortal-{version}.zip'
-    if out.exists():
-        return out
-    tmp = out.with_suffix('.zip.tmp')
-    with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as z:
-        for p in EXT_SRC_DIR.rglob('*'):
-            if not p.is_file():
-                continue
-            rel = p.relative_to(EXT_SRC_DIR)
-            if any(part in EXT_SKIP_DIRS for part in rel.parts):
-                continue
-            if p.suffix.lower() in EXT_SKIP_EXT:
-                continue
-            z.write(p, rel.as_posix())
-    os.replace(tmp, out)          # atomic publish, like _atomic_write_json
-    # Keep only the current version's ZIP — old builds are dead weight.
-    for old in EXT_PKG_DIR.glob('BKNPharmacyPortal-*.zip'):
-        if old != out:
-            try: old.unlink()
-            except OSError: pass
-    return out
 
 KS_COLS       = {'faqs', 'items', 'vdos'}
 # All rx collections — GET is public; PUT requires editor/admin auth
@@ -4801,59 +4713,6 @@ class Handler(BaseHTTPRequestHandler):
         if clean.startswith('/static/'):
             self._serve_file_under(WWW_DIR, urllib.parse.unquote(clean.lstrip('/')), None); return
 
-        # ── Extension sync (see "Extension sync" in README) ────
-        # /api/releases → curated release notes for the update page.
-        # Read from disk per request (not cached): the pharmacy edits this
-        # file when publishing, and a stale cache would show staff the wrong
-        # notes until the next restart.
-        if clean == '/api/releases':
-            f = RX_DIR / 'releases.json'
-            if not f.exists():
-                self.send_json(200, {'releases': []}); return
-            try:
-                with open(f, encoding='utf-8') as fh:
-                    self.send_json(200, json.load(fh))
-            except (OSError, ValueError):
-                self.send_json(200, {'releases': []})
-            return
-
-        # /api/ext-version → the version the server is publishing, so a client
-        # can skip the download when it is already current.
-        if clean == '/api/ext-version':
-            self.send_json(200, _ext_pkg_info()); return
-        # /ext-download → the packaged extension ZIP. Built on demand from
-        # EXT_SRC_DIR and cached until the source manifest version changes.
-        if clean == '/ext-download':
-            info = _ext_pkg_info()
-            if not info.get('version'):
-                self.send_json(503, {'error': 'No extension package available'}); return
-            try:
-                zip_path = _ext_build_zip()
-            except Exception as e:
-                self.send_json(500, {'error': f'Package build failed: {e}'}); return
-            self.send_response(200)
-            self.send_header('Content-Type', 'application/zip')
-            self.send_header('Content-Length', str(zip_path.stat().st_size))
-            self.send_header('Content-Disposition',
-                             f'attachment; filename="BKNPharmacyPortal-{info["version"]}.zip"')
-            self._cors()
-            self.end_headers()
-            with zip_path.open('rb') as f:
-                shutil.copyfileobj(f, self.wfile)
-            return
-        # Manual ZIP update instructions and the optional reload helper.
-        if clean in ('/reload-extension', '/reload-extension.html'):
-            self._serve_file(WWW_DIR / 'reload-extension.html',
-                             'text/html; charset=utf-8'); return
-        if clean in ('/update-extension', '/update-extension.html'):
-            self._serve_file(WWW_DIR / 'update-extension.html',
-                             'text/html; charset=utf-8'); return
-
-        # Batch deployment was retired in 3.61.0. Do not fall through to static files.
-        if clean in ('/update-extension.bat', '/BKN-Update-Extension.bat',
-                     '/bkn-install.bat', '/install.bat', '/ext-sync.bat', '/ext-sync'):
-            self.send_json(410, {'error': 'Batch updates retired; use /update-extension.html for manual ZIP updates'}); return
-
         # ── Med image by code (any extension) ──────────────────
         # /med-image/:code — serve whatever file has this stem, so the client
         # need not guess the extension (covers jpg/jpeg/png/jfif/webp/gif/jxl…).
@@ -6424,7 +6283,6 @@ def _init_data_dirs():
     HMR_DIR.mkdir(parents=True, exist_ok=True)
     HMQ_DIR.mkdir(parents=True, exist_ok=True)
     OPD_QUEUE_DIR.mkdir(parents=True, exist_ok=True)
-    EXT_PKG_DIR.mkdir(parents=True, exist_ok=True)
     WWW_DIR.mkdir(parents=True, exist_ok=True)
     for col in KS_COLS:
         p = ks_file(col)

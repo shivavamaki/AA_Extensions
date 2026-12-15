@@ -340,39 +340,8 @@ Run the llama app with Typhoon 2 (`tensorblock/llama3.2-typhoon2-3b-instruct-GGU
 
 The extension sends the prompt and up to three previous exchanges to the configured pharmacy server. The server calls the model over loopback and handles one generation at a time. Chat keeps the transcript in the open tab and does not write it to pharmacy data files.
 
-## Extension updates (3.61.0 onward)
+## 3.61.0 release notes
 
-Staff update manually using the ZIP published at `/update-extension.html`.
-
-| Method | Path | Description |
-|---|---|---|
-| GET | `/api/ext-version` | Published version, extension ID, ZIP size and SHA-256 |
-| GET | `/ext-download` | Extension ZIP, built on demand and cached by manifest version |
-| GET | `/update-extension` or `/update-extension.html` | ZIP download and manual update instructions |
-| GET | `/reload-extension` | Optional helper for copying the Chrome extensions settings address |
-
-### Staff update steps
-
-1. Download the ZIP and extract it into a temporary folder. Check that it contains `manifest.json`.
-2. Close extension pages and back up the current installation. Replace all contents of the existing installation folder (normally `D:\pharmacy\BKNPharmacyPortal`) with the extracted contents. Keep the registered folder path; do not nest another folder beneath it.
-3. Open `chrome://extensions`, enable Developer mode, and reload BKN Pharmacy Portal. Check its version matches the update page.
-4. Refresh every ArcusAir tab. Close old medication sheets and open a new sheet for the selected patient.
-
-For first installation, extract to the intended installation folder and select it with **Load unpacked**.
-
-### Publishing
-
-Bump `BKNPharmacyPortal/manifest.json`; the server builds the ZIP on the next version/download request. No publish script is needed. Source is `EXT_SRC_DIR` (override with `BKN_EXT_SRC`); packages are cached in `data/ext-pkg/`. Batch and CMD files are excluded from packages, along with existing development-file exclusions. Restart the server after changing its Python code.
-
-### Retired batch deployment
-
-Release 3.61.0 removes `www/BKN-Update-Extension.bat`, `www/bkn-install.bat`, `publish_extension.bat`, and the embedded sync-script generator. The old `/update-extension.bat`, `/BKN-Update-Extension.bat`, `/bkn-install.bat`, `/install.bat`, `/ext-sync.bat`, and `/ext-sync` routes return HTTP 410 with instructions to use the update page. The nested legacy server also retires these routes.
-
-Existing Desktop/Downloads copies are not remotely removed; staff should delete them. Historical BAT review archives include unrelated server-start scripts and are retained as historical records, not installation packages. No server-start scripts are removed.
-
-### 3.61.0 release notes
-
-- Replace batch installers/updaters with manual ZIP deployment.
 - Prevent the previous patient's context from reaching a new Home Medication Sheet tab (carried forward from the 3.60.1 fix).
 - Clear previous launch state, isolate delayed delivery callbacks, and guard repeated clicks while patient extraction is pending.
 

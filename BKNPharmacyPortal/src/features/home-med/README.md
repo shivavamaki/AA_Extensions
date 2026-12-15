@@ -459,7 +459,7 @@ This does not verify production login, extension-to-server window handoff, actua
 
 Each new sheet launch clears the previous context, delivery timer, and READY listener before opening the tab. Delivery retries capture their own tab and context; old callbacks cannot send into a newer launch. Repeated sheet/Journey clicks are ignored while context extraction is pending. This prevents an early READY message from building a report for the previous patient, since the hosted receiver accepts its first context only. Regression: `node BKNPharmacyPortal/test/test-hm-launch-patient.js`. Update/reload the extension and refresh ArcusAir tabs to activate this content-script fix; existing saved report links remain associated with their original patient.
 
-Release 3.61.0 includes this patient-handoff fix. Update through `/update-extension.html` using the manual ZIP instructions, reload the extension, and refresh ArcusAir; batch updaters have been retired.
+Release 3.61.0 includes this patient-handoff fix.
 
 ### Concurrent regimens (2026-11-15)
 
