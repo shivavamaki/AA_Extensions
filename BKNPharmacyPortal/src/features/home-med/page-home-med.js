@@ -1953,7 +1953,7 @@ function _histRow(m, colorIdx, visitCount, currentCodes, isCurrent, medIdx) {
   // data-medidx (current-order rows only) links the panel row to its sheet row
   // (.med-row[data-index]) so hover can draw a connector arrow.
   const idxAttr = (isCurrent && Number.isInteger(medIdx)) ? ` data-medidx="${medIdx}"` : "";
-  return `<div class="hist-med" data-drugkey="${escapeHtml(k)}"${idxAttr}`
+  return `<div class="hist-med" data-drugkey="${escapeHtml(k)}" data-medcode="${escapeHtml(norm(m.code || ""))}"${idxAttr}`
     + ` style="--hc-bar:${c.bar};--hc-dot:${c.dot};--hc-soft:${c.soft};--hc-edge:${c.edge};">`
     + `<span class="hist-dot"></span>`
     + `<span class="hist-body">${rmTag}<span class="hist-drug">${escapeHtml(m.drug || "")}</span>`
@@ -2026,6 +2026,7 @@ function _renderHistView() {
   if (!shown.length) {
     if (sub) sub.textContent = "No prior visits found";
     list.innerHTML = `<div class="recon-empty"><span class="recon-empty-icon">🕑</span>ไม่พบประวัติการใช้ยาก่อนหน้า</div>`;
+    window.HMEmbed?.refreshHistoryHover();
     return;
   }
   if (sub) {
@@ -2056,34 +2057,56 @@ function _renderHistView() {
 
   _bindHistInteraction();
   if (_histPinned) _histSetActive(_histPinned);   // keep a pin across N changes
+  window.HMEmbed?.refreshHistoryHover();
 }
 
 /** Apply the highlight for `key`. In the current-order box the matching row is
  * highlighted but rows are NEVER hidden — today's list always stays fully
  * visible. In the HISTORY list only, non-matching rows are hidden and any visit
  * group left with no match collapses, so only the relevant past dates remain. */
-function _histSetActive(key) {
+function _histSetActive(key, matches = el => el.dataset.drugkey === key) {
   const panel = document.getElementById("histPanel");
   if (!panel) return;
+  let firstMatch = null;
   // Current order: highlight the match only; never hide/collapse.
   panel.querySelectorAll("#histCurrent .hist-med").forEach((el) => {
-    el.classList.toggle("hist-hot", !!key && el.dataset.drugkey === key);
+    el.classList.toggle("hist-hot", !!key && matches(el));
     el.classList.remove("hist-hidden");
   });
   // History rows: highlight the match, hide the rest.
   panel.querySelectorAll("#histList .hist-med").forEach((el) => {
-    const match = el.dataset.drugkey === key;
+    const match = !!key && matches(el);
+    if (match && !firstMatch) firstMatch = el;
     el.classList.toggle("hist-hot", !!key && match);
     el.classList.toggle("hist-hidden", !!key && !match);
   });
   // Collapse history visit groups with no match (current-order box excluded).
   panel.querySelectorAll("#histList .hist-visit").forEach((grp) => {
     if (!key) { grp.classList.remove("hist-collapsed"); return; }
-    const hasMatch = grp.querySelector(`.hist-med[data-drugkey="${cssEscape(key)}"]`);
+    const hasMatch = grp.querySelector(".hist-med.hist-hot");
     grp.classList.toggle("hist-collapsed", !hasMatch);
   });
   panel.classList.toggle("hist-filtering", !!key);
+  return firstMatch;
 }
+
+function _filterEmbeddedHistory(medicine) {
+  const key = norm(medicine?.code || "");
+  const name = norm((medicine?.name || "").toLowerCase());
+  // ArcusAir uses 011001 for multiple non-formulary medicines.
+  const matches = el => {
+    const code = el.dataset.medcode;
+    if (key && code && key !== code) return false;
+    if (key && code && key !== "011001") return true;
+    return !!name && norm(el.querySelector(".hist-drug")?.textContent.toLowerCase() || "") === name;
+  };
+  const hasMatch = (key || name) && [...document.querySelectorAll("#histList .hist-med[data-medcode]")].some(matches);
+  if (hasMatch) return _histSetActive(key || name, matches);
+  _histSetActive(_histPinned);
+  return null;
+}
+
+window.HMEmbed?.bindHistoryHover(_filterEmbeddedHistory);
 
 /** Minimal CSS.escape fallback (drug keys are codes/names — quote-safe). */
 function cssEscape(s) {
@@ -2192,8 +2215,6 @@ function _bindHistInteraction() {
   });
   // Click to pin/unpin — any row (current or history).
   panel.querySelectorAll(".hist-med[data-drugkey]").forEach((el) => {
-    el.addEventListener("mouseenter", () => window.HMEmbed?.pointToMedication(el));
-    el.addEventListener("mouseleave", () => window.HMEmbed?.pointToMedication(null));
     el.addEventListener("click", () => {
       _histPinned = (_histPinned === el.dataset.drugkey) ? "" : el.dataset.drugkey;
       _histSetActive(_histPinned);

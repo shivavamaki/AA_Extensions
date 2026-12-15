@@ -55,10 +55,7 @@
     if (!active) return;
     clearTimeout(active.retry);
     active.medicationChecks?.forEach(({checkbox}) => checkbox?.remove());
-    active.panel.querySelectorAll('.bkn-opd-tag, .bkn-opd-pointed').forEach(el => {
-      if (el.classList.contains('bkn-opd-tag')) el.remove();
-      else el.classList.remove('bkn-opd-pointed');
-    });
+    active.panel.querySelectorAll('.bkn-opd-tag').forEach(el => el.remove());
     active.historyToggle?.remove();
     active.arrow?.remove();
     active.inline?.remove(); active.overlay?.remove(); active = null;
@@ -66,7 +63,7 @@
   function orderMedicineCells(state) {
     return medicationRows(state.panel).flatMap(({row, code, name}) => {
       const cell = row.querySelector('td[id^="showMonographname"]');
-      return cell ? [{cell, key:(code || name?.toLowerCase() || '').replace(/\s+/g, ' ').trim()}] : [];
+      return cell ? [{cell, code, name, key:(code || name?.toLowerCase() || '').replace(/\s+/g, ' ').trim()}] : [];
     });
   }
   function updateMedicationTags(state) {
@@ -292,34 +289,73 @@
     }
     state.overlay.classList.toggle('bkn-history-compact', gap < 320);
   }
-  function pointToMedication(state, key, y) {
-    state.pointed?.classList.remove('bkn-opd-pointed');
-    state.pointed = null;
+  function sendHistoryHover(state) {
+    if (!state.ready) return;
+    const medicine = state.historyHover;
+    state.frame.contentWindow.postMessage({
+      type:'BKN_OPD_HISTORY_HOVER', nonce:state.nonce, requestId:state.historyRequestId,
+      medicine:medicine ? {code:medicine.code || '', name:medicine.name || ''} : null,
+    }, new URL(state.frame.src).origin);
+  }
+  function setHistoryHover(state, cell) {
+    const hover = cell && orderMedicineCells(state).find(item => item.cell === cell);
+    if (state.historyHover?.cell === hover?.cell) return;
+    state.historyHover = hover;
+    state.historyTarget = null;
+    state.historyRequestId++;
     state.arrow.hidden = true;
-    if (state.view !== 'history' || !key || !Number.isFinite(y)) return;
-    const cell = orderMedicineCells(state).find(item => item.key === key)?.cell;
-    if (!cell) return;
+    sendHistoryHover(state);
+  }
+  function drawHistoryArrow(state) {
+    const cell = state.historyHover?.cell;
+    const target = state.historyTarget;
+    if (state.view !== 'history' || !cell?.getClientRects().length || !target) {
+      state.arrow.hidden = true;
+      return;
+    }
     const frame = state.frame.getBoundingClientRect();
     const rect = cell.getBoundingClientRect();
-    if (rect.bottom < 0 || rect.top > innerHeight || y < 0 || y > frame.height) return;
-    const fromLeft = frame.right <= rect.left;
-    const x = fromLeft ? frame.right : frame.left;
-    const startY = frame.top + y;
-    const dx = (fromLeft ? rect.left - 5 : rect.right + 5) - x;
-    const dy = rect.top + rect.height / 2 - startY;
-    state.pointed = cell;
-    cell.classList.add('bkn-opd-pointed');
-    if (!fromLeft && frame.left < rect.right) return;
-    Object.assign(state.arrow.style, {
-      left:x + 'px', top:startY + 'px', width:Math.hypot(dx, dy) + 'px',
+    const left = frame.left + target.left;
+    const right = frame.left + target.right;
+    const top = frame.top + target.top;
+    const bottom = frame.top + target.bottom;
+    const sourceY = (rect.top + rect.bottom) / 2;
+    const targetY = (top + bottom) / 2;
+    if (sourceY < 0 || sourceY > innerHeight || targetY < 0 || targetY > innerHeight) {
+      state.arrow.hidden = true;
+      return;
+    }
+    let x, y = sourceY, endX, endY = targetY;
+    if (right < rect.left) {
+      x = rect.left;
+      endX = right;
+    } else if (left > rect.right) {
+      x = rect.right;
+      endX = left;
+    } else if (top > rect.bottom || bottom < rect.top) {
+      x = (rect.left + rect.right) / 2;
+      endX = (left + right) / 2;
+      y = top > rect.bottom ? rect.bottom : rect.top;
+      endY = top > rect.bottom ? top : bottom;
+    } else {
+      state.arrow.hidden = true;
+      return;
+    }
+    const dx = endX - x;
+    const dy = endY - y;
+    const styles = {
+      left:x + 'px', top:y + 'px', width:Math.hypot(dx, dy) + 'px',
       transform:'rotate(' + Math.atan2(dy, dx) + 'rad)',
-    });
+    };
+    for (const [name, value] of Object.entries(styles)) {
+      if (state.arrow.style[name] !== value) state.arrow.style[name] = value;
+    }
     state.arrow.hidden = false;
   }
   function setOpen(state, open, view = state.view || 'review', focus = true) {
     if (!isCurrent(state)) { clear(); queue(); return; }
     state.view = open ? view : null;
-    pointToMedication(state);
+    setHistoryHover(state, null);
     positionHistory(state);
     state.overlay.hidden = !open;
     state.overlay.classList.toggle('bkn-history-float', state.view === 'history');
@@ -372,7 +408,6 @@
       #ordertable .bkn-opd-tag{display:inline-block;vertical-align:baseline;margin-inline-start:4px;padding:0 4px;border-radius:4px;background:#fff4cf;color:#604000;font:600 11px/1.5 Tahoma,sans-serif;white-space:nowrap;text-decoration:none}
       #ordertable .bkn-opd-tag::before{content:attr(data-label)}
       #ordertable .bkn-opd-tag[data-label="RM"]{background:#194bd4;color:#fff}
-      #ordertable td.bkn-opd-pointed{outline:2px solid #12618f;outline-offset:-2px}
       #bkn-opd-arrow{position:fixed;height:2px;background:#12618f;z-index:10051;pointer-events:none;transform-origin:left center}
       #bkn-opd-arrow::after{content:'';position:absolute;right:0;top:50%;width:8px;height:8px;border:solid #12618f;border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
       @media(max-width:800px){#bkn-opd-clinical .bkn-columns{grid-template-columns:1fr}}
@@ -416,7 +451,7 @@
     toggle.before(reviewActions);
     reviewActions.append(toggle);
     const state = active = {panel, signature, inline, overlay, frame, nonce, context:null, ready:false, attempts:0,
-      historyToggle, arrow, noteFrame,
+      historyToggle, arrow, noteFrame, historyRequestId:0,
       toggle, close:overlay.querySelector('button'),
       logButton:inline.querySelector('.bkn-log-button')};
     noteFrame.addEventListener('load', () => {
@@ -563,6 +598,7 @@
     if (event.data.type === 'BKN_OPD_READY') {
       state.ready = true;
       sendView(state);
+      if (state.historyHover) sendHistoryHover(state);
       mountPharmacistNote(state);
       deliver(state);
     }
@@ -575,8 +611,25 @@
       }
       updateMedicationTags(state);
     }
-    if (event.data.type === 'BKN_OPD_POINT') pointToMedication(state, event.data.key, event.data.y);
+    if (event.data.type === 'BKN_OPD_HISTORY_TARGET' && state.historyHover &&
+        event.data.requestId === state.historyRequestId) {
+      const target = event.data.target;
+      state.historyTarget = target && [target.left, target.right, target.top, target.bottom].every(Number.isFinite) ? target : null;
+      drawHistoryArrow(state);
+    }
     if (event.data.type === 'BKN_OPD_CLOSE' && state.view) setOpen(state, false);
+  }, {signal:listeners.signal});
+  document.addEventListener('pointerover', event => {
+    const state = active;
+    if (state?.view !== 'history' || event.pointerType === 'touch') return;
+    const cell = event.target.closest?.('#ordertable td[id^="showMonographname"]');
+    if (cell && state.panel.contains(cell) && state.historyHover?.cell !== cell && isCurrent(state)) {
+      setHistoryHover(state, cell);
+    }
+  }, {signal:listeners.signal});
+  document.addEventListener('pointerout', event => {
+    const cell = active?.historyHover?.cell;
+    if (cell?.contains(event.target) && !cell.contains(event.relatedTarget)) setHistoryHover(active, null);
   }, {signal:listeners.signal});
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && active?.view) setOpen(active,false); }, {signal:listeners.signal});
   function sync() {
@@ -589,21 +642,20 @@
     const [panel] = panels;
     const heading = orderHeading(panel);
     const body = panel.querySelector(':scope > div.ng-isolate-scope.flex-initial') || heading.parentElement;
-    const anchor = [...body.querySelectorAll('h4')].find(el =>
+    const headings = [...body.querySelectorAll('h4')];
+    const anchor = headings.find(el => el.textContent.trim() === 'Patient Tracking') || headings.find(el =>
       (el.getAttribute('ng-if') || '').replace(/\s/g, '') === 'vm.otherorders.length>0' ||
-      el.textContent.trim() === 'Other Orders') ||
-      [...body.querySelectorAll('h4')].find(el => el.textContent.trim() === 'Patient Tracking');
+      el.textContent.trim() === 'Other Orders');
     const banner = panel.querySelector('patient-emr-banner');
     if (isInpatientPanel(panel, banner)) { clear(); return; }
     const signature = (banner?.textContent || '') + '|' + heading.textContent;
     if (active?.panel === panel && active.signature === signature) {
       if (active.inpatient) return;
-      // Angular may add/remove Other Orders without changing the patient.
-      // Move the existing summary without restarting its review session.
       placeReview(active.inline, body, anchor);
       updateMedicationChecks(active, heading);
       updateMedicationTags(active);
       if (active.view === 'history') positionHistory(active);
+      if (active.historyHover && !active.historyHover.cell.getClientRects().length) setHistoryHover(active, null);
       return;
     }
     create(panel, body, anchor, signature);
@@ -615,7 +667,7 @@
   window.addEventListener('hashchange',queue,{signal:listeners.signal});
   window.addEventListener('resize',queue,{signal:listeners.signal});
   window.addEventListener('scroll',() => {
-    if (active?.pointed) pointToMedication(active);
+    if (active?.historyHover) drawHistoryArrow(active);
   },{capture:true,signal:listeners.signal});
   window.addEventListener('popstate',queue,{signal:listeners.signal});
   queue();

@@ -1,15 +1,32 @@
 async (page) => {
 await page.goto('about:blank');
+await page.setViewportSize({width:1400,height:900});
 const errors=[]; page.on('pageerror', e=>errors.push(e.message));
+const source=String.raw`\\10.134.10.70\Pharmacy\EXT\BKNPharmacyPortal\src`;
 await page.route('https://arcusair.bdms.co.th/**', r=>r.fulfill({contentType:'text/html',body:`<html><body><div id="roleHeader" layout="column" show-gt-sm class="font-size-14-imp ng-binding">BANGKOK HOSPITAL KHON KAEN - Outpatient Pharmacy (Floor 1) - Assistant</div><md-content ng-if="vm.showdetailspanel" class="stickydiv" style="display:block"><div class="ng-isolate-scope flex-initial"><patient-emr-banner>HN SYNTHETIC-A</patient-emr-banner><h4>Order Details (SYNTHETIC-A)</h4><h4 ng-if="vm.otherorders.length &gt; 0">Other Orders</h4><h4>Patient Tracking</h4></div></md-content></body></html>`}));
-await page.route('https://extension.test/**', r=>r.fulfill({contentType:'text/html',body:`<html><body><p>Synthetic review</p><script>
-const nonce=new URLSearchParams(location.hash.slice(1)).get('opdEmbed');
-parent.postMessage({type:'BKN_OPD_READY',nonce},'https://arcusair.bdms.co.th');
-addEventListener('message',e=>{if(e.data.type==='BKN_OPD_CONTEXT')parent.postMessage({type:'BKN_OPD_SUMMARY',nonce,data:{vitals:[{key:'WT',value:'60',unit:'kg'}],currentCcHpi:[{at:new Date().toISOString(),department:'Synthetic clinic',complaints:['Synthetic CC'],hpi:'Synthetic HPI'},{at:'2000-01-01T00:00:00Z',complaints:['Old CC'],hpi:''}],visits:[{isCurrent:true,department:'Synthetic clinic',complaint:'Example complaint'}]}},'https://arcusair.bdms.co.th')});
+await page.route('https://extension.test/note', r=>r.fulfill({contentType:'text/html',body:'<html><body></body></html>'}));
+for (const script of ['core/messages.js','core/dom.js','features/home-med/opd-embed.js','features/home-med/page-home-med.js']) {
+  await page.route('https://extension.test/'+script, r=>r.fulfill({path:source+'\\'+script.replaceAll('/','\\')}));
+}
+await page.route('https://extension.test/frame', r=>r.fulfill({contentType:'text/html',body:`<html><head><style>
+#histList{box-sizing:border-box;height:75px;overflow:auto}.hist-hidden,.hist-collapsed{display:none}.hist-hot{background:lavender}
+</style></head><body><section id="histPanel"><div id="histList"></div></section>
+<script src="/core/messages.js"></script><script src="/core/dom.js"></script>
+<script src="/features/home-med/opd-embed.js"></script><script src="/features/home-med/page-home-med.js"></script><script>
+const subscribe = HMEmbed.subscribe;
+HMEmbed.subscribe = (type,key) => subscribe(type,key,()=>{
+  const common={drug:'Synthetic medication',code:'SAME-CODE'};
+  renderVisitHistory([
+    {visitDate:'2026-12-14',meds:[common,{drug:'Synthetic compounded B',code:'011001'}]},
+    {visitDate:'2026-12-12',meds:[{drug:'Synthetic unrelated',code:'UNRELATED'}]},
+    {visitDate:'2026-12-10',meds:[{drug:'Synthetic compounded A',code:'011001'},common]},
+  ]);
+  HMEmbed.summary({vitals:[{key:'WT',value:'60',unit:'kg'}],currentCcHpi:[{at:new Date().toISOString(),department:'Synthetic clinic',complaints:['Synthetic CC'],hpi:'Synthetic HPI'},{at:'2000-01-01T00:00:00Z',complaints:['Old CC'],hpi:''}],visits:[{isCurrent:true,department:'Synthetic clinic',complaint:'Example complaint'}]});
+});
 </script></body></html>`}));
 await page.goto('https://arcusair.bdms.co.th/#!/pharmacy/dispenseworkbench/pharmacy/dispense');
 await page.evaluate(()=>{
-window.chrome={runtime:{getURL:()=> 'https://extension.test/frame',sendMessage:(message,reply)=>reply({ok:true,json:message.url.includes('getallorderitem')?{orderitems:[{patientorderitems:{_id:'c'.repeat(24)}}]}:{labresult:[{_id:'synthetic-lab',patientuid:'a'.repeat(24),patientvisituid:'b'.repeat(24),resultdate:new Date().toISOString(),orderitemuid:{name:'Synthetic lab panel'},resultvalues:[{name:'Synthetic test',resultvalue:'12',HLN:'H',uomuid:{valuedescription:'units'}}]}]}})}};
+window.chrome={runtime:{getURL:path=> 'https://extension.test/'+(path.endsWith('opd-note.html')?'note':'frame'),sendMessage:(message,reply)=>reply({ok:true,json:message.url.includes('getallorderitem')?{orderitems:[{patientorderitems:{_id:'c'.repeat(24)}}]}:{labresult:[{_id:'synthetic-lab',patientuid:'a'.repeat(24),patientvisituid:'b'.repeat(24),resultdate:new Date().toISOString(),orderitemuid:{name:'Synthetic lab panel'},resultvalues:[{name:'Synthetic test',resultvalue:'12',HLN:'H',uomuid:{valuedescription:'units'}}]}]}})}};
 window.chrome.runtime.id='synthetic-extension';
 window.MedicationJourney={extractAngularContextFromPage:async()=>({_raw:{dispensePanel:{patientuid:'a'.repeat(24),patientvisituid:'b'.repeat(24),hn:'SYNTHETIC'},arcusHdrs:{'incus-token':'synthetic'},UserContext:{DisplayName:'Synthetic Pharmacist'}}})};
 const savedChecks=new Map();
@@ -55,21 +72,24 @@ await page.evaluate(()=>{
    header.append(th);
  }
  const body=table.createTBody();
- for(let i=0;i<4;i++){
+ for(let i=0;i<5;i++){
    const row=body.insertRow();
    row.setAttribute('ng-repeat-start','item in vm.selecteddispense.patientorderitems');
    row.insertCell();
-   const code=row.insertCell();code.id='showMonographcode'+i;code.textContent='SAME-CODE';
-   row.insertCell().textContent='Synthetic medication';
+   const code=row.insertCell();code.id='showMonographcode'+i;code.textContent=i<3?'SAME-CODE':i===3?'011001':'NEW';
+   const name=row.insertCell();name.id='showMonographname'+i;
+   const label=document.createElement('span');
+   label.textContent=i<3?'Synthetic medication':i===3?'Synthetic compounded A':'Synthetic new medicine';
+   name.append(label);
    row.insertCell().textContent='Synthetic directions';
    row.insertCell().textContent='1';
-   row.insertCell().textContent=i===3?'Partially Allocated':'Allocated';
+   row.insertCell().textContent=i<3?'Allocated':i===3?'Partially Allocated':'Dispensed';
    if(i===2)row.classList.add('cancel-order');
  }
  heading.after(table);
 });
-await page.addScriptTag({path:"\\\\10.134.10.70\\Pharmacy\\EXT\\BKNPharmacyPortal\\src\\features\\home-med\\opd-labs.js"});
-await page.addScriptTag({path:"\\\\10.134.10.70\\Pharmacy\\EXT\\BKNPharmacyPortal\\src\\features\\home-med\\content-opd-review.js"});
+await page.addScriptTag({path:source+'\\features\\home-med\\opd-labs.js'});
+await page.addScriptTag({path:source+'\\features\\home-med\\content-opd-review.js'});
 await page.waitForTimeout(350);
 if(await page.locator('#bkn-opd-clinical').count() || await page.evaluate(()=>window.extractCalls))throw Error('Assistant started feature');
 await page.evaluate(()=>document.getElementById('roleHeader').textContent='BANGKOK HOSPITAL KHON KAEN - Outpatient Pharmacy (Floor 1) - Pharmacist');
@@ -120,7 +140,7 @@ const ccHpi = await page.locator('.bkn-columns > div').first().textContent();
 if (!ccHpi.includes('Current CC/HPI') || !ccHpi.includes('Synthetic CC') || ccHpi.includes('Old CC')) throw Error('Incorrect current CC/HPI');
 if(await page.locator('#bkn-opd-clinical .bkn-vital').count())throw Error('Duplicate vitals');
 if(await page.locator('#bkn-opd-clinical').count()!==1)throw Error('Duplicate section');
-if(!await page.evaluate(()=>document.querySelector('#bkn-opd-clinical').nextElementSibling.textContent==='Other Orders'))throw Error('Wrong placement');
+if(!await page.evaluate(()=>document.querySelector('#bkn-opd-clinical').nextElementSibling.textContent==='Patient Tracking'))throw Error('Wrong placement');
 await page.waitForSelector('#bkn-opd-clinical .bkn-lab-H');
 if(!await page.evaluate(()=>document.querySelector('.bkn-data').nextElementSibling.matches('.bkn-labs')))throw Error('Wrong lab placement');
 if(!await page.locator('.bkn-lab-content').textContent().then(s=>s.includes('Synthetic test')))throw Error('Missing lab result');
@@ -133,15 +153,41 @@ for(const [width,expected] of [[1800,4],[1000,3],[760,2],[480,1]]) {
  if(columns!==expected)throw Error('Lab columns: '+width+' expected '+expected+' got '+columns);
 }
 await page.setViewportSize({width:1400,height:900});
-await page.screenshot({path:"\\\\10.134.10.70\\Pharmacy\\EXT\\reports\\opd-labs-synthetic.png",fullPage:true});
 const initialFrame=await page.locator('#bkn-opd-overlay iframe').getAttribute('src');
-await page.evaluate(()=>[...document.querySelectorAll('h4')].find(h=>h.textContent==='Other Orders').remove());
-await page.waitForFunction(()=>document.querySelector('#bkn-opd-clinical')?.nextElementSibling?.textContent==='Patient Tracking');
-if(await page.locator('#bkn-opd-overlay iframe').getAttribute('src')!==initialFrame)throw Error('Fallback restarted review');
-await page.evaluate(()=>{const h=document.createElement('h4');h.textContent='Other Orders';document.querySelector('#bkn-opd-clinical').before(h)});
+await page.evaluate(()=>[...document.querySelectorAll('h4')].find(h=>h.textContent==='Patient Tracking').remove());
 await page.waitForFunction(()=>document.querySelector('#bkn-opd-clinical')?.nextElementSibling?.textContent==='Other Orders');
+if(await page.locator('#bkn-opd-overlay iframe').getAttribute('src')!==initialFrame)throw Error('Fallback restarted review');
+await page.evaluate(()=>{const h=document.createElement('h4');h.textContent='Patient Tracking';document.querySelector('#bkn-opd-clinical').parentElement.append(h)});
+await page.waitForFunction(()=>document.querySelector('#bkn-opd-clinical')?.nextElementSibling?.textContent==='Patient Tracking');
 await page.evaluate(()=>[...document.querySelectorAll('h4')].filter(h=>['Other Orders','Patient Tracking'].includes(h.textContent)).forEach(h=>h.remove()));
 await page.waitForFunction(()=>document.querySelector('#bkn-opd-clinical')?.parentElement.lastElementChild.id==='bkn-opd-clinical');
+await page.evaluate(()=>document.querySelector('#ordertable').closest('md-content').style.marginLeft='550px');
+const history=page.frameLocator('#bkn-opd-overlay iframe');
+const historicRows=history.locator('#histList .hist-med:visible');
+const arrow=page.locator('#bkn-opd-arrow');
+const medicine=page.locator('#showMonographname0 span').first();
+await medicine.hover();
+await arrow.waitFor();
+if(await historicRows.count()!==2 || await history.locator('.hist-visit:visible').count()!==2)throw Error('History did not filter by medicine');
+const firstMatch=historicRows.first();
+const [matchRect, orderRect]=await Promise.all([firstMatch.boundingBox(),medicine.locator('..').boundingBox()]);
+const [startX, endX, endY]=await arrow.evaluate(el=>{
+  const style=getComputedStyle(el);
+  const matrix=new DOMMatrix(style.transform);
+  const width=parseFloat(style.width);
+  const x=parseFloat(style.left),y=parseFloat(style.top);
+  return [x,x+width*matrix.a,y+width*matrix.b];
+});
+if(Math.abs(startX-orderRect.x)>1 || Math.abs(endX-(matchRect.x+matchRect.width))>1 || endY<matchRect.y || endY>matchRect.y+matchRect.height)throw Error('Arrow does not point from the Arcus medicine to the newest history match');
+await page.locator('#roleHeader').hover();
+await arrow.waitFor({state:'hidden'});
+await history.locator('#histList .hist-med[data-medcode="UNRELATED"]').click();
+await page.locator('#showMonographname3').hover();
+await arrow.waitFor();
+if(await historicRows.count()!==1 || !(await historicRows.textContent()).includes('Synthetic compounded A'))throw Error('Shared drug code matched a different medicine');
+await page.locator('#showMonographname4').hover();
+await arrow.waitFor({state:'hidden'});
+if(await historicRows.count()!==1 || !(await historicRows.textContent()).includes('Synthetic unrelated'))throw Error('Unmatched medicine did not restore the pin');
 await page.locator('#bkn-opd-clinical button').first().click();
 if(!await page.locator('#bkn-opd-overlay').isVisible())throw Error('Overlay not opened');
 await page.keyboard.press('Escape');
@@ -180,5 +226,5 @@ await page.evaluate(()=>{
 });
 await page.waitForFunction(()=>!document.querySelector('#bkn-opd-overlay')&&!document.querySelector('#bkn-opd-clinical'));
 if(errors.length)throw Error(errors.join(';'));
-return {passed:true, checks:['Pharmacist-only role gate','Assistant/other/missing role blocked','role-change cleanup','summary','today labs','English labels','responsive 4-column maximum','lab placement','placement','Patient Tracking fallback','preferred anchor restored','single insertion','toggle/Escape','patient switch','panel close'], errors};
+return {passed:true, checks:['Pharmacist-only role gate','Assistant/other/missing role blocked','role-change cleanup','summary','today labs','English labels','responsive 4-column maximum','lab placement','Patient Tracking placement','Other Orders fallback','preferred anchor restored','history hover and arrow direction','shared-code disambiguation','unmatched medicine and pin restoration','single insertion','toggle/Escape','patient switch','panel close'], errors};
 }
