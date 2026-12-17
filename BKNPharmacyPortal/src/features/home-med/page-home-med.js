@@ -82,6 +82,7 @@ function _continueDayColumns(startIso, endIso) {
 }
 
 let _context = null;
+let _opdArcusOrderNumber = "";
 let _medDbByCode = null;
 let _medDbLoadPromise = null;
 
@@ -1529,9 +1530,15 @@ function bindSendDispense() {
   if (!btn) return;
   const status = document.getElementById("pharmNoteStatus");
   btn.addEventListener("click", async () => {
+    if (btn.disabled) return;
     if (!_meds.length) { if (status) status.textContent = "⚠️ ไม่มีรายการยา"; return; }
     if (!window.BKNData || !window.BKNData.serverFetch) { if (status) status.textContent = "⚠️ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้"; return; }
     const c = _context || {};
+    const headingOrder = /^[OE][0-9]+$/.test(c.arcusOrderNumber || "") ? c.arcusOrderNumber : "";
+    if (window.HMEmbed && !headingOrder) {
+      if (status) status.textContent = "⚠️ กรุณาเปิด Order Details ที่มีเลขใบสั่งยาใน ArcusAir แล้วส่งอีกครั้ง";
+      return;
+    }
     const patEl = document.getElementById("patientName");
     const vs = _visitSummaryData || {};
     // Full patient context so the dispensing zone sees the same summary the
@@ -1550,6 +1557,7 @@ function bindSendDispense() {
       room: (document.getElementById("patientRoom")?.textContent || "").trim(),
       patientuid: c.patientuid || "",
       patientvisituid: c.patientvisituid || "",
+      arcusOrderNumber: headingOrder || _opdArcusOrderNumber,
       sentBy: (c.loginName || c.userName || "").trim(),
       pharmacistNote: _pharmNote || "",
       context,
@@ -1564,8 +1572,9 @@ function bindSendDispense() {
     };
     if (!payload.hn) { if (status) status.textContent = "⚠️ ไม่พบ HN ผู้ป่วย"; return; }
     const prev = btn.textContent;
+    let successMessage = "";
+    btn.disabled = true;
     const doSend = async (force) => {
-      btn.disabled = true;
       btn.textContent = "⏳ กำลังส่ง…";
       const r = await window.BKNData.serverFetch("/api/opd-queue", {
         method: "POST",
@@ -1574,7 +1583,6 @@ function bindSendDispense() {
       });
       // Duplicate: the same visit is already in today's queue.
       if (r && r.status === 409 && r.json && r.json.error === "duplicate") {
-        btn.disabled = false; btn.textContent = prev;
         const ex = r.json.existing || {};
         if (r.json.completed) {
           // Already dispensed — do NOT quietly re-queue; tell the pharmacist to
@@ -1599,15 +1607,29 @@ function bindSendDispense() {
       if (r && (r.ok || r.status === 200 || r.status === 201) && r.json && r.json.ok) {
         const updated = r.json.updated;
         btn.textContent = updated ? "✅ อัปเดตแล้ว" : "✅ ส่งแล้ว";
-        if (status) status.textContent = `${updated ? "อัปเดตเคส" : "ส่งเข้า OPD Queue"}: ${r.json.case?.id || ""}`;
-        setTimeout(() => { btn.textContent = prev; btn.disabled = false; if (status) status.textContent = ""; }, 2500);
+        successMessage = `${updated ? "อัปเดตเคส" : "ส่งเข้า OPD Queue"}: ${r.json.case?.id || ""}`;
+        if (payload.arcusOrderNumber) {
+          successMessage += r.json.case?.arcusOrderNumber === payload.arcusOrderNumber
+            ? ` · ${payload.arcusOrderNumber}`
+            : " · ⚠️ เซิร์ฟเวอร์ไม่ได้ยืนยันเลขใบสั่งยาในคิว";
+        }
+        if (status) status.textContent = successMessage;
         return;
       }
-      btn.disabled = false; btn.textContent = prev;
       if (status) status.textContent = `❌ ส่งไม่สำเร็จ: ${(r && r.json && r.json.error) || `HTTP ${r?.status || "?"}`}`;
     };
-    try { await doSend(false); }
-    catch (e) { btn.disabled = false; btn.textContent = prev; if (status) status.textContent = `❌ ส่งไม่สำเร็จ: ${e.message || e}`; }
+    try {
+      await doSend(false);
+    } catch (e) {
+      if (status) status.textContent = `❌ ส่งไม่สำเร็จ: ${e.message || e}`;
+    } finally {
+      if (!successMessage) btn.textContent = "⏳ กรุณารอสักครู่";
+      setTimeout(() => {
+        btn.textContent = prev;
+        btn.disabled = false;
+        if (successMessage && status?.textContent === successMessage) status.textContent = "";
+      }, 2500);
+    }
   });
 }
 
@@ -1728,6 +1750,7 @@ function _setStatus(text) {
 }
 
 async function fetchAndRender() {
+  _opdArcusOrderNumber = "";
   const tbody = document.querySelector("#medTable tbody");
   const _isOpd = _context && _context.mode === "opd";
   // Both IPD and OPD fetch getallorderitem by patientvisituid.
@@ -1812,6 +1835,9 @@ async function fetchAndRender() {
   // fresh ArcusAir data is used unconditionally.
   const [saved] = await Promise.all([savedPromise, dependencies]);
   if (_context !== requestContext) return;
+  if (_isOpd && /^[OE][0-9]+$/.test(data.arcusOrderNumber || "")) {
+    _opdArcusOrderNumber = data.arcusOrderNumber;
+  }
   if (saved && (saved.length || window.HMHosted)) {
     // Fresh server continuity signal, by code — seeds cached meds saved before this
     // field existed. A cache that DOES carry `continuity` is a pharmacist pick and

@@ -14,7 +14,8 @@ await page.route('https://extension.test/frame', r=>r.fulfill({contentType:'text
 <script src="/core/messages.js"></script><script src="/core/dom.js"></script>
 <script src="/features/home-med/opd-embed.js"></script><script src="/features/home-med/page-home-med.js"></script><script>
 const subscribe = HMEmbed.subscribe;
-HMEmbed.subscribe = (type,key) => subscribe(type,key,()=>{
+HMEmbed.subscribe = (type,key) => subscribe(type,key,message=>{
+  window.syntheticReviewContext = message.context;
   const common={drug:'Synthetic medication',code:'SAME-CODE'};
   renderVisitHistory([
     {visitDate:'2026-12-14',meds:[common,{drug:'Synthetic compounded B',code:'011001'}]},
@@ -162,6 +163,12 @@ await page.waitForFunction(()=>document.querySelector('#bkn-opd-clinical')?.next
 await page.evaluate(()=>[...document.querySelectorAll('h4')].filter(h=>['Other Orders','Patient Tracking'].includes(h.textContent)).forEach(h=>h.remove()));
 await page.waitForFunction(()=>document.querySelector('#bkn-opd-clinical')?.parentElement.lastElementChild.id==='bkn-opd-clinical');
 await page.evaluate(()=>document.querySelector('#ordertable').closest('md-content').style.marginLeft='550px');
+await page.waitForFunction(()=>{
+  const details=document.querySelector('#ordertable').closest('md-content');
+  const width=Math.min(540,Math.floor(details.getBoundingClientRect().left)-24);
+  return document.querySelector('#bkn-opd-overlay').style.getPropertyValue('--bkn-history-width')===width+'px';
+});
+const overlay=page.locator('#bkn-opd-overlay');
 const history=page.frameLocator('#bkn-opd-overlay iframe');
 const historicRows=history.locator('#histList .hist-med:visible');
 const arrow=page.locator('#bkn-opd-arrow');
@@ -179,6 +186,56 @@ const [startX, endX, endY]=await arrow.evaluate(el=>{
   return [x,x+width*matrix.a,y+width*matrix.b];
 });
 if(Math.abs(startX-orderRect.x)>1 || Math.abs(endX-(matchRect.x+matchRect.width))>1 || endY<matchRect.y || endY>matchRect.y+matchRect.height)throw Error('Arrow does not point from the Arcus medicine to the newest history match');
+await page.evaluate(()=>{
+  document.body.insertAdjacentHTML('beforeend','<md-backdrop class="md-dialog-backdrop" style="position:fixed;inset:0;z-index:79"></md-backdrop><div class="md-dialog-container" style="position:fixed;left:30px;top:200px;z-index:80"><md-dialog role="dialog" aria-label="Reprint" class="md-transition-in"><button>Print</button></md-dialog></div>');
+  const container=document.querySelector('.md-dialog-container');
+  container.querySelector('button').onclick=()=>{container.dataset.printed='true'};
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')container.remove()},{once:true});
+});
+await overlay.waitFor({state:'hidden'});
+await arrow.waitFor({state:'hidden'});
+await page.getByRole('dialog',{name:'Reprint'}).getByRole('button',{name:'Print'}).click();
+if(await page.locator('.md-dialog-container').getAttribute('data-printed')!=='true')throw Error('Reprint was obstructed');
+await page.keyboard.press('Escape');
+await page.locator('md-dialog[aria-label="Reprint"]').waitFor({state:'detached'});
+if(await overlay.isVisible())throw Error('History appeared over the remaining dialog backdrop');
+await page.locator('md-backdrop.md-dialog-backdrop').evaluate(el=>el.remove());
+await overlay.waitFor({state:'visible'});
+if(await overlay.locator('iframe').getAttribute('src')!==initialFrame)throw Error('Closing Reprint restarted history');
+
+await history.locator('#histPanel').evaluate(async panel=>{
+  panel.insertAdjacentHTML('beforeend','<button id="btnSendDispense">Send</button><span id="pharmNoteStatus"></span>');
+  const button=document.getElementById('btnSendDispense');
+  const status=document.getElementById('pharmNoteStatus');
+  const calls=[];
+  const replies=[];
+  window.BKNData={serverFetch:(path,{body})=>{
+    calls.push({path,...JSON.parse(body)});
+    return new Promise(resolve=>replies.push(resolve));
+  }};
+  let disabledAtConfirmation=false;
+  window.confirm=()=>{disabledAtConfirmation=button.disabled;return true};
+  _context=window.syntheticReviewContext;
+  _opdArcusOrderNumber='O111';
+  _meds=[{drug:'Synthetic medicine',code:'TEST'}];
+  bindSendDispense();
+  button.click();
+  button.dispatchEvent(new MouseEvent('click'));
+  if(!button.disabled || calls.length!==1)throw Error('Send allowed a second request while pending');
+  if(calls[0].arcusOrderNumber!=='E2611210001')throw Error('Send did not use the visible Order Details number');
+  replies.shift()({status:409,json:{error:'duplicate'}});
+  await Promise.resolve();
+  if(!disabledAtConfirmation || calls.length!==2 || calls[1].force!==true)throw Error('Confirmed resend did not retain the send lock');
+  if(calls[1].arcusOrderNumber!==calls[0].arcusOrderNumber)throw Error('Confirmed resend lost the order number');
+  replies.shift()({status:503,json:{error:'Synthetic failure'}});
+  await new Promise(resolve=>setTimeout(resolve,100));
+  button.dispatchEvent(new MouseEvent('click'));
+  if(!button.disabled || calls.length!==2 || !status.textContent.includes('Synthetic failure'))throw Error('Send cooldown ended after an error');
+  await new Promise(resolve=>setTimeout(resolve,2500));
+  if(button.disabled || button.textContent!=='Send')throw Error('Send stayed disabled after the cooldown');
+  button.remove();
+  status.remove();
+});
 await page.locator('#roleHeader').hover();
 await arrow.waitFor({state:'hidden'});
 await history.locator('#histList .hist-med[data-medcode="UNRELATED"]').click();
@@ -219,6 +276,36 @@ await page.evaluate(()=>{
 await page.waitForFunction(()=>!document.querySelector('#bkn-opd-overlay')&&!document.querySelector('#bkn-opd-clinical'));
 await page.evaluate(()=>document.body.append(window.syntheticDetails));
 await page.waitForSelector('#bkn-opd-clinical');
+await page.addScriptTag({path:source+'\\features\\automate\\content\\opd-dispensing-view.js'});
+await page.evaluate(()=>{
+  const sidebar=ArcusDispensingView.create({}).host;
+  document.documentElement.append(sidebar);
+  Object.assign(window.syntheticDetails.style,{position:'fixed',left:'610px',right:'12px',top:'125px',bottom:'16px',overflow:'auto',width:'auto',marginLeft:'0'});
+  window.syntheticQueueOrder='';
+  window.ArcusDispensingMode={isOpen:()=>sidebar.isConnected,reviewOrder:()=>window.syntheticQueueOrder};
+  window.dispatchEvent(new Event('bkn-dispensing-mode-change'));
+});
+await page.waitForFunction(()=>!document.querySelector('#bkn-opd-clinical'));
+await page.evaluate(()=>{
+  window.syntheticQueueOrder='O2611210002';
+  window.dispatchEvent(new Event('bkn-dispensing-mode-change'));
+});
+await page.waitForFunction(()=>document.querySelector('#bkn-opd-clinical .bkn-data')?.textContent.includes('Synthetic HPI') &&
+  document.querySelector('#bkn-opd-clinical .bkn-lab-content')?.textContent.includes('Synthetic lab panel'));
+await page.waitForFunction(()=>{
+  const sidebar=document.querySelector('#bkn-dispensing-mode').getBoundingClientRect();
+  const history=document.querySelector('#bkn-opd-overlay').getBoundingClientRect();
+  return history.width>=220 && sidebar.right<history.left && history.right<window.syntheticDetails.getBoundingClientRect().left;
+});
+await page.evaluate(()=>{window.syntheticDetails.style.left='430px';});
+await page.waitForFunction(()=>{
+  const sidebar=document.querySelector('#bkn-dispensing-mode');
+  const history=document.querySelector('#bkn-opd-overlay').getBoundingClientRect();
+  return sidebar.hasAttribute('data-history-stacked') && sidebar.getBoundingClientRect().bottom<history.top;
+});
+await page.evaluate(()=>document.getElementById('bkn-dispensing-mode').remove());
+await page.evaluate(()=>window.dispatchEvent(new Event('bkn-dispensing-mode-change')));
+await page.waitForFunction(()=>!document.getElementById('bkn-opd-overlay').classList.contains('bkn-history-beside-queue'));
 await page.evaluate(()=>{
   delete window.chrome.runtime.id;
   window.chrome.runtime.getURL=()=>{throw Error('Extension context invalidated.');};
@@ -226,5 +313,5 @@ await page.evaluate(()=>{
 });
 await page.waitForFunction(()=>!document.querySelector('#bkn-opd-overlay')&&!document.querySelector('#bkn-opd-clinical'));
 if(errors.length)throw Error(errors.join(';'));
-return {passed:true, checks:['Pharmacist-only role gate','Assistant/other/missing role blocked','role-change cleanup','summary','today labs','English labels','responsive 4-column maximum','lab placement','Patient Tracking placement','Other Orders fallback','preferred anchor restored','history hover and arrow direction','shared-code disambiguation','unmatched medicine and pin restoration','single insertion','toggle/Escape','patient switch','panel close'], errors};
+return {passed:true, checks:['Pharmacist-only role gate','Assistant/other/missing role blocked','role-change cleanup','summary','today labs','English labels','responsive 4-column maximum','lab placement','Patient Tracking placement','Other Orders fallback','preferred anchor restored','history hover and arrow direction','Reprint priority and history restoration','send lock and cooldown through confirmed resend and error','shared-code disambiguation','unmatched medicine and pin restoration','single insertion','toggle/Escape','patient switch','panel close'], errors};
 }

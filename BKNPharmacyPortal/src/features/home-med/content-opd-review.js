@@ -35,8 +35,17 @@
     return headers.length > 0 && headers.every(el => el.textContent.trim().split(' - ').pop().trim() === 'Pharmacist');
   }
   function orderHeading(panel) {
-    return [...panel.querySelectorAll('h4')].find(el =>
+    const headings = [...panel.querySelectorAll('h4')].filter(el =>
       el.getClientRects().length && /^\s*Order Details\b/i.test(el.textContent));
+    return headings.length === 1 ? headings[0] : null;
+  }
+  const readOrderNumber = heading =>
+    heading?.textContent.match(/^\s*Order Details\s*\(\s*([OE][0-9]+)\s*\)\s*$/i)?.[1].toUpperCase() || '';
+  function reviewAllowed(heading) {
+    const mode = window.ArcusDispensingMode;
+    if (!mode?.isOpen()) return true;
+    const number = readOrderNumber(heading);
+    return !!number && mode.reviewOrder?.() === number;
   }
   const inpatientVisit = /\bI48-\d{2}-\d{6}\b/i;
   function isInpatientPanel(panel, banner) {
@@ -48,7 +57,7 @@
     if (!hasExtensionContext() || !pharmacistRoleEnabled() || active !== state || !location.hash.startsWith(route) || !state.panel.isConnected || !state.panel.getClientRects().length) return false;
     const heading = orderHeading(state.panel);
     const banner = state.panel.querySelector('patient-emr-banner');
-    return !!heading && !isInpatientPanel(state.panel, banner) &&
+    return !!heading && reviewAllowed(heading) && !isInpatientPanel(state.panel, banner) &&
       (banner?.textContent || '') + '|' + heading.textContent === state.signature;
   }
   function clear() {
@@ -56,6 +65,7 @@
     clearTimeout(active.retry);
     active.medicationChecks?.forEach(({checkbox}) => checkbox?.remove());
     active.panel.querySelectorAll('.bkn-opd-tag').forEach(el => el.remove());
+    releaseQueueLayout(active);
     active.historyToggle?.remove();
     active.arrow?.remove();
     active.inline?.remove(); active.overlay?.remove(); active = null;
@@ -107,7 +117,7 @@
       .filter(({code, name}) => code || name);
   }
   function updateMedicationChecks(state, heading) {
-    const orderNumber = heading.textContent.match(/Order Details\s*\(\s*([OE]\d+)\s*\)/i)?.[1]?.toUpperCase();
+    const orderNumber = readOrderNumber(heading);
     state.checkOrderNumber = orderNumber;
     state.logButton.hidden = !orderNumber;
     const rows = orderNumber ? medicationRows(state.panel) : [];
@@ -281,12 +291,42 @@
       type:'BKN_OPD_MOUNT_NOTE', nonce:state.nonce, index,
     }, new URL(state.frame.src).origin);
   }
+  function setStyle(element, key, value) {
+    if (element.style.getPropertyValue(key) !== value) element.style.setProperty(key, value);
+  }
+
+  function releaseQueueLayout(state) {
+    if (!state.queueHost) return;
+    state.queueHost.removeAttribute('data-history-stacked');
+    state.queueHost.style.removeProperty('--bkn-queue-max-width');
+    state.queueHost.style.removeProperty('--bkn-history-dock-offset');
+    state.queueHost = null;
+  }
+
   function positionHistory(state) {
+    const queueHost = document.getElementById('bkn-dispensing-mode');
+    if (queueHost !== state.queueHost) releaseQueueLayout(state);
+    state.queueHost = queueHost;
+    state.overlay.classList.toggle('bkn-history-beside-queue', !!queueHost);
+    if (queueHost) {
+      const panelLeft = Math.floor(state.panel.getBoundingClientRect().left);
+      setStyle(queueHost, '--bkn-queue-max-width', panelLeft >= 148 ? `${panelLeft - 16}px` : '100vw');
+      const bounds = queueHost.getBoundingClientRect();
+      const available = panelLeft - bounds.right - 16;
+      const stacked = state.view === 'history' && available < 220;
+      const dockHeight = Math.round((innerHeight - bounds.top - 12) * .43);
+      const stackedOffset = dockHeight + 20;
+      setStyle(queueHost, '--bkn-history-dock-offset', `${stackedOffset}px`);
+      if (queueHost.hasAttribute('data-history-stacked') !== stacked) queueHost.toggleAttribute('data-history-stacked', stacked);
+      setStyle(state.overlay, '--bkn-history-left', `${stacked ? bounds.left : bounds.right + 8}px`);
+      setStyle(state.overlay, '--bkn-history-top', `${stacked ? innerHeight - dockHeight - 12 : bounds.top}px`);
+      setStyle(state.overlay, '--bkn-history-width', `${Math.floor(stacked ? bounds.width : Math.min(480, Math.max(0, available)))}px`);
+      state.overlay.classList.toggle('bkn-history-compact', false);
+      return;
+    }
     const gap = Math.floor(state.panel.getBoundingClientRect().left) - 24;
     const width = Math.max(0, Math.min(540, gap));
-    if (state.overlay.style.getPropertyValue('--bkn-history-width') !== width + 'px') {
-      state.overlay.style.setProperty('--bkn-history-width', width + 'px');
-    }
+    setStyle(state.overlay, '--bkn-history-width', width + 'px');
     state.overlay.classList.toggle('bkn-history-compact', gap < 320);
   }
   function sendHistoryHover(state) {
@@ -309,7 +349,7 @@
   function drawHistoryArrow(state) {
     const cell = state.historyHover?.cell;
     const target = state.historyTarget;
-    if (state.view !== 'history' || !cell?.getClientRects().length || !target) {
+    if (state.view !== 'history' || state.overlay.inert || !cell?.getClientRects().length || !target) {
       state.arrow.hidden = true;
       return;
     }
@@ -352,12 +392,22 @@
     }
     state.arrow.hidden = false;
   }
+  function syncOverlayLayer(state) {
+    if (!state?.view) return;
+    const foreground = [...document.querySelectorAll(
+      'md-dialog, md-backdrop.md-dialog-backdrop, dialog[open], [role="alertdialog"], .md-open-menu-container.md-active, .md-select-menu-container.md-active'
+    )].some(el => !state.overlay.contains(el) && el.getClientRects().length && getComputedStyle(el).visibility === 'visible');
+    if (state.overlay.inert === foreground) return;
+    state.overlay.inert = foreground;
+    if (foreground) setHistoryHover(state, null);
+  }
   function setOpen(state, open, view = state.view || 'review', focus = true) {
     if (!isCurrent(state)) { clear(); queue(); return; }
     state.view = open ? view : null;
     setHistoryHover(state, null);
     positionHistory(state);
     state.overlay.hidden = !open;
+    syncOverlayLayer(state);
     state.overlay.classList.toggle('bkn-history-float', state.view === 'history');
     state.toggle.setAttribute('aria-expanded', String(state.view === 'review'));
     state.historyToggle.setAttribute('aria-expanded', String(state.view === 'history'));
@@ -367,7 +417,7 @@
       state.view === 'history' ? (state.hn ? 'HN ' + state.hn : '') :
         'ตรวจสอบยา / ประวัติการใช้ยา' + (state.hn ? ' — HN ' + state.hn : '');
     sendView(state);
-    if (!focus) return;
+    if (!focus || state.overlay.inert) return;
     if (open) state.close.focus();
     else (view === 'history' ? state.historyToggle : state.toggle).focus();
   }
@@ -405,6 +455,9 @@
       #bkn-opd-clinical .bkn-note-frame{display:block;width:100%;height:58px;border:0;margin:8px 0 4px}
       #bkn-opd-overlay.bkn-history-float{inset:112px auto 12px 12px;width:var(--bkn-history-width);overflow:hidden}
       #bkn-opd-overlay.bkn-history-float.bkn-history-compact{inset:auto 12px 12px auto;width:min(440px,calc(100vw - 24px));height:45vh}
+      #bkn-opd-overlay.bkn-history-beside-queue{left:var(--bkn-history-left)}
+      #bkn-opd-overlay.bkn-history-beside-queue.bkn-history-float{inset:var(--bkn-history-top) auto 12px var(--bkn-history-left);width:var(--bkn-history-width)}
+      #bkn-opd-overlay[inert],#bkn-opd-overlay[inert]+#bkn-opd-arrow{visibility:hidden}
       #ordertable .bkn-opd-tag{display:inline-block;vertical-align:baseline;margin-inline-start:4px;padding:0 4px;border-radius:4px;background:#fff4cf;color:#604000;font:600 11px/1.5 Tahoma,sans-serif;white-space:nowrap;text-decoration:none}
       #ordertable .bkn-opd-tag::before{content:attr(data-label)}
       #ordertable .bkn-opd-tag[data-label="RM"]{background:#194bd4;color:#fff}
@@ -480,7 +533,8 @@
       const hdr = page?._raw?.arcusHdrs || {};
       if (!selected?.patientuid || !selected?.patientvisituid || !hdr['incus-token']) throw Error('context');
       // Only the selected details panel supplies identity; no root/tap fallback.
-      state.context = {...page.userCtx, ...page.stateParams, ...selected, incusToken:hdr['incus-token'], mode:'opd'};
+      state.context = {...page.userCtx, ...page.stateParams, ...selected, incusToken:hdr['incus-token'], mode:'opd',
+        arcusOrderNumber:readOrderNumber(orderHeading(state.panel))};
       const user = page._raw.UserContext;
       state.pharmacistName = String(user?.DisplayName || user?.displayName || page.userCtx?.pharmacistName || '').trim().slice(0, 160);
       state.arcusHeaders = hdr;
@@ -617,11 +671,11 @@
       state.historyTarget = target && [target.left, target.right, target.top, target.bottom].every(Number.isFinite) ? target : null;
       drawHistoryArrow(state);
     }
-    if (event.data.type === 'BKN_OPD_CLOSE' && state.view) setOpen(state, false);
+    if (event.data.type === 'BKN_OPD_CLOSE' && state.view && !state.overlay.inert) setOpen(state, false);
   }, {signal:listeners.signal});
   document.addEventListener('pointerover', event => {
     const state = active;
-    if (state?.view !== 'history' || event.pointerType === 'touch') return;
+    if (state?.view !== 'history' || state.overlay.inert || event.pointerType === 'touch') return;
     const cell = event.target.closest?.('#ordertable td[id^="showMonographname"]');
     if (cell && state.panel.contains(cell) && state.historyHover?.cell !== cell && isCurrent(state)) {
       setHistoryHover(state, cell);
@@ -631,7 +685,11 @@
     const cell = active?.historyHover?.cell;
     if (cell?.contains(event.target) && !cell.contains(event.relatedTarget)) setHistoryHover(active, null);
   }, {signal:listeners.signal});
-  document.addEventListener('keydown', event => { if (event.key === 'Escape' && active?.view) setOpen(active,false); }, {signal:listeners.signal});
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !active?.view) return;
+    syncOverlayLayer(active);
+    if (!active.overlay.inert) setOpen(active, false);
+  }, {capture:true, signal:listeners.signal});
   function sync() {
     scheduled = null;
     if (!hasExtensionContext() || !pharmacistRoleEnabled()) { clear(); return; }
@@ -641,6 +699,7 @@
     if (panels.length !== 1) { clear(); return; }
     const [panel] = panels;
     const heading = orderHeading(panel);
+    if (!reviewAllowed(heading)) { clear(); return; }
     const body = panel.querySelector(':scope > div.ng-isolate-scope.flex-initial') || heading.parentElement;
     const headings = [...body.querySelectorAll('h4')];
     const anchor = headings.find(el => el.textContent.trim() === 'Patient Tracking') || headings.find(el =>
@@ -654,7 +713,7 @@
       placeReview(active.inline, body, anchor);
       updateMedicationChecks(active, heading);
       updateMedicationTags(active);
-      if (active.view === 'history') positionHistory(active);
+      positionHistory(active);
       if (active.historyHover && !active.historyHover.cell.getClientRects().length) setHistoryHover(active, null);
       return;
     }
@@ -662,9 +721,13 @@
     updateMedicationChecks(active, heading);
   }
   function queue() { if (hasExtensionContext() && !scheduled) scheduled = setTimeout(sync, 200); }
-  const observer = new MutationObserver(queue);
-  observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style']});
+  const observer = new MutationObserver(records => {
+    syncOverlayLayer(active);
+    if (records.some(record => record.attributeName !== 'open' && record.attributeName !== 'hidden')) queue();
+  });
+  observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style','open','hidden']});
   window.addEventListener('hashchange',queue,{signal:listeners.signal});
+  window.addEventListener('bkn-dispensing-mode-change',queue,{signal:listeners.signal});
   window.addEventListener('resize',queue,{signal:listeners.signal});
   window.addEventListener('scroll',() => {
     if (active?.historyHover) drawHistoryArrow(active);

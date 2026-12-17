@@ -957,6 +957,9 @@
 #arcus-auto-panel #arcus-override-reason { min-width:0; flex:1; height:26px; padding:3px 5px; border:1px solid #cbd5e1; border-radius:5px; font:inherit; }
 #arcus-auto-panel .compact-buttons { margin:5px 0; }
 #arcus-auto-panel .compact-buttons .btn { padding:6px 3px; }
+#arcus-auto-panel #arcus-queue-link { width:100%; margin:0 0 5px; }
+#arcus-auto-panel #arcus-queue-link[hidden] { display:none; }
+#arcus-auto-panel #arcus-queue-link[aria-pressed="true"] { color:#155c46; background:#dff5e9; border-color:#75b99c; }
 #arcus-auto-panel .arcus-step-card { padding:5px 7px; margin:4px 0; }
 #arcus-auto-panel .arcus-step-name { font-size:11px; margin:0; }
 #arcus-auto-panel .compact-status { min-height:0; margin:3px 0; padding:4px 6px; max-height:48px; overflow:auto; }

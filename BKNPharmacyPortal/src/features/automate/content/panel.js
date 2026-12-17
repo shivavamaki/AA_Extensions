@@ -608,6 +608,7 @@
           <button id="arcus-btn-dispense" class="btn">Dispense</button>
           <button id="arcus-btn-stop" class="btn" disabled>Stop</button>
         </div>
+        <button id="arcus-queue-link" type="button" class="btn" aria-pressed="false" aria-controls="bkn-dispensing-mode" hidden>Dispensing mode</button>
 
         <div class="arcus-step-card">
           <div id="arcus-current-step" class="arcus-step-name">Ready</div>

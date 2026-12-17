@@ -710,6 +710,7 @@
 
   async function runAutomation({ functionName, mode }) {
     if (window.ArcusPaperless?.isActive()) { alert("Stop Paperless Checker before starting batch automation."); return; }
+    if (window.ArcusDispensingMode?.isOpen()) { alert("Close Dispensing mode before starting batch automation."); return; }
     await window.ArcusTabSettings.flush();
     if (window.ArcusPaperless?.isActive()) return;
     if (!window.ArcusShared.isWorkbenchPage()) {
@@ -727,5 +728,13 @@
     return runAutoStatusAutomation({ functionName, mode });
   }
 
-  window.ArcusAutomation = { runAutomation, clearHighlight, highlightRow };
+  function getQueueOrderStatus(orderNumber) {
+    const rows = [...document.querySelectorAll(ROW_SELECTOR)].filter(isVisible);
+    const matches = rows.filter(row => getAutoRowIdentity(row) === orderNumber);
+    if (matches.length !== 1) return null;
+    const [element] = matches;
+    return {element, first:element === rows[0], status:normalizeStatus(getCellText(element, 8)), eligible:window.ArcusShared.meetsRowConditions(element)};
+  }
+
+  window.ArcusAutomation = { runAutomation, clearHighlight, highlightRow, getQueueOrderStatus };
 })();

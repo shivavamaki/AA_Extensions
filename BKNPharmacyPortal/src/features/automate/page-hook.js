@@ -353,6 +353,7 @@
                 var sel = s.vm.selecteddispense;
                 state.hasVm = true;
                 state.hasSelected = !!sel;
+                state.orderId = typeof sel?._id === "string" ? sel._id : "";
                 state.itemCount = sel && Array.isArray(sel.patientorderitems)
                   ? sel.patientorderitems.length
                   : 0;

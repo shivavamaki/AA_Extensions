@@ -703,6 +703,7 @@ def fetch_arcus_discharge_meds(ctx):
 # The response mixes MEDICINE with non-meds (e.g. DOCTORFEE "Physician fee");
 # _is_medicine drops those.
 ARCUS_OPD_ORDERTYPE_UID = '5796e65d1526f6ebabe3b4a4'  # DAILY ORDER (OPD)
+ARCUS_OPD_ORDER_PAGE_SIZE = 30
 
 # OPD history panel: how many prior visits to build. The server returns up to
 # _MAX so the client's "x ครั้งล่าสุด" selector can slice locally (no re-fetch);
@@ -714,7 +715,7 @@ def fetch_arcus_opd_meds(ctx):
     """POST to ArcusAir getallorderitem for the patient's OPD daily orders.
     Needs patientuid + patientvisituid. Returns JSON."""
     return _arcus_post_json(ARCUS_ORDERITEM_URL, ctx, {
-        'pagesize': 30, 'pagenumber': 1,
+        'pagesize': ARCUS_OPD_ORDER_PAGE_SIZE, 'pagenumber': 1,
         'patientuid': ctx.get('patientuid', ''),
         'patientvisituid': ctx.get('patientvisituid', ''),
         'ordertype': 'DAILYORDER',
@@ -724,9 +725,8 @@ def fetch_arcus_opd_meds(ctx):
     })
 
 def build_home_med_from_opd(data):
-    """OPD getallorderitem JSON → the same {patient, meds, allMeds} the discharge
-    sheet produces, via the shared normaliser (identical shape, no adapter)."""
-    return build_home_med_from_arcus(data)
+    """Build the OPD medication report with a single order reference when available."""
+    return build_home_med_from_arcus(data, include_opd_order=True)
 
 
 # ── OPD medical history: the patient's last N visits' meds ──────────────────
@@ -975,6 +975,11 @@ def build_opd_visit_summary(ctx):
 # Simple day-archived store: one JSON file per Bangkok day holding a list of
 # queued cases. Each case = {id, hn, name, visitId, room, meds:[{drug,code,
 # instruction,quantity,group}], pharmacistNote, sentBy, createdAt, status}.
+def _opd_arcus_order_number(value):
+    order_number = value.strip().upper() if isinstance(value, str) else ''
+    return order_number if re.fullmatch(r'[OE][0-9]+', order_number) else ''
+
+
 def _opd_queue_file(date_str):
     """'YYYY-MM-DD' → OPD_QUEUE_DIR/ddmmyyyy_opd_queue.json (one file per day)."""
     y, m, d = date_str.split('-')
@@ -1016,6 +1021,7 @@ def add_opd_queue_case(case):
         'visitId': _hm_norm(case.get('visitId') or ''),
         'patientuid': case.get('patientuid') or '',
         'patientvisituid': case.get('patientvisituid') or '',
+        'arcusOrderNumber': _opd_arcus_order_number(case.get('arcusOrderNumber')),
         'room': _hm_norm(case.get('room') or ''),
         'meds': case.get('meds') if isinstance(case.get('meds'), list) else [],
         'pharmacistNote': _hm_norm(case.get('pharmacistNote') or ''),
@@ -1061,6 +1067,7 @@ def update_opd_queue_case(case_id, body):
         if c.get('id') == case_id:
             c['name'] = _hm_norm(body.get('name') or c.get('name') or '')
             c['visitId'] = _hm_norm(body.get('visitId') or c.get('visitId') or '')
+            c['arcusOrderNumber'] = _opd_arcus_order_number(body.get('arcusOrderNumber'))
             c['room'] = _hm_norm(body.get('room') or c.get('room') or '')
             c['meds'] = body.get('meds') if isinstance(body.get('meds'), list) else c.get('meds')
             c['pharmacistNote'] = _hm_norm(body.get('pharmacistNote') or '')
@@ -1907,6 +1914,7 @@ def _normalize_orderitems(raw):
     reports can never disagree about what an order is."""
     out = []
     patient = {}
+    opd_order_numbers = set()
     for it in (raw or {}).get('orderitems') or []:
         med = _arcus_item_to_med(it)
         if not med:
@@ -1920,10 +1928,11 @@ def _normalize_orderitems(raw):
         if re.search(r'cancel', med.get('status') or '', re.I):
             continue
         out.append(med)
-    return {'patient': patient, 'items': out}
+        opd_order_numbers.add(_opd_arcus_order_number(it.get('ordernumber')))
+    return {'patient': patient, 'items': out, 'opdOrderNumbers': opd_order_numbers}
 
 
-def build_home_med_from_arcus(data):
+def build_home_med_from_arcus(data, *, include_opd_order=False):
     """ArcusAir getallorderitem JSON → home-med rows: {patient, meds, allMeds}.
     A filtered view of the shared normalised order list (all items here are
     discharge meds — the home-med fetch already filters by ordertype)."""
@@ -1945,7 +1954,17 @@ def build_home_med_from_arcus(data):
         for k in ('ordertype', 'ordertypecode', 'status', 'ordercat', 'orderdate', 'startdate'):
             med.pop(k, None)
         meds.append(med)
-    return {'patient': norm['patient'], 'meds': meds, 'allMeds': len(meds)}
+    report = {'patient': norm['patient'], 'meds': meds, 'allMeds': len(meds)}
+    if include_opd_order:
+        order_numbers = norm['opdOrderNumbers']
+        # A full first page can hide another prescription. An empty entry in
+        # the set also prevents a match when any medicine lacks an order number.
+        rows = (data or {}).get('orderitems') or []
+        if len(order_numbers) == 1 and len(rows) < ARCUS_OPD_ORDER_PAGE_SIZE:
+            order_number = next(iter(order_numbers))
+            if order_number:
+                report['arcusOrderNumber'] = order_number
+    return report
 
 
 def fetch_arcus_all_orders(ctx):
@@ -4976,7 +4995,11 @@ class Handler(BaseHTTPRequestHandler):
             from_date = (qs.get('from') or [''])[0]
             to_date   = (qs.get('to')   or [''])[0]
             q = list_opd_queue(from_date, to_date)
-            self.send_json(200, {'ok': True, 'queue': q, 'stats': opd_queue_stats(q)})
+            stats = opd_queue_stats(q)
+            if qs.get('view') == ['summary']:
+                fields = ('id', 'hn', 'name', 'arcusOrderNumber', 'createdAt', 'resentAt', 'completedAt', 'status')
+                q = [{field: case[field] for field in fields if field in case} for case in q]
+            self.send_json(200, {'ok': True, 'queue': q, 'stats': stats})
         elif rtype == 'opd-logs':
             # Admin-only: this log carries HN alongside the timing data, so it
             # is the one log type that can identify a patient. Reading it is

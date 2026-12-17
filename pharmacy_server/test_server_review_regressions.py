@@ -203,6 +203,32 @@ class ServerReviewTests(unittest.TestCase):
         self.assertEqual(len(rows), 2)
         self.assertEqual(next(r for r in rows if r['id'] == case['id'])['status'], 'completed')
 
+    def test_opd_resend_does_not_keep_a_stale_arcus_order_reference(self):
+        case = app.add_opd_queue_case({'hn': 'TEST', 'arcusOrderNumber': ' o2612150003 '})
+        self.assertEqual(case['arcusOrderNumber'], 'O2612150003')
+        updated = app.update_opd_queue_case(case['id'], {'arcusOrderNumber': 'E2612150003'})
+        self.assertEqual(updated['arcusOrderNumber'], 'E2612150003')
+        updated = app.update_opd_queue_case(case['id'], {'arcusOrderNumber': case['id']})
+        self.assertEqual(updated['arcusOrderNumber'], '')
+        self.assertEqual(app._load_opd_queue_day(self.date)[0]['arcusOrderNumber'], '')
+
+    def test_opd_summary_keeps_queue_fields_and_leaves_default_response_intact(self):
+        case = app.add_opd_queue_case({'hn': 'TEST', 'arcusOrderNumber': 'O2612150003',
+            'meds': [{'drug': 'Synthetic medicine'}], 'context': {'diagnosis': 'Synthetic diagnosis'}})
+        handler, responses = self.handler('opd-queue', {})
+        handler._serve_iv_presets = handler._serve_hm_pilot = lambda: False
+        handler.path = '/api/opd-queue?view=summary'
+        app.Handler.do_GET(handler)
+        handler.path = '/api/opd-queue'
+        app.Handler.do_GET(handler)
+        (summary_status, summary), (full_status, full) = responses
+        self.assertEqual((summary_status, full_status), (200, 200))
+        self.assertEqual(summary['queue'][0]['arcusOrderNumber'], case['arcusOrderNumber'])
+        self.assertNotIn('meds', summary['queue'][0])
+        self.assertNotIn('context', summary['queue'][0])
+        self.assertEqual(full['queue'], [case])
+        self.assertEqual(summary['stats'], full['stats'])
+
 
 if __name__ == '__main__':
     unittest.main()

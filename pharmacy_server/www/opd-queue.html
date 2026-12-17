@@ -1,563 +1,736 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OPD Dispensing Queue</title>
   <style>
-    :root { --green:#16a34a; --green-d:#166534; }
-    * { box-sizing: border-box; }
-    body { margin:0; font-family:"Segoe UI","Sarabun",Arial,sans-serif; background:#eef2f7; color:#111827; }
-    header { background:linear-gradient(135deg,var(--green),#22c55e); color:#fff; padding:12px 20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
-    header h1 { font-size:19px; margin:0; font-weight:800; }
-    header .links { margin-left:auto; display:flex; gap:8px; }
-    header a, header button { background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.5); color:#fff; border-radius:8px; padding:6px 12px; font-weight:700; cursor:pointer; text-decoration:none; font-size:13px; font-family:inherit; }
-    header a:hover, header button:hover { background:rgba(255,255,255,.32); }
-
-    /* Stats bar */
-    .stats { display:flex; gap:10px; flex-wrap:wrap; padding:12px 20px; background:#fff; border-bottom:1px solid #e5e7eb; }
-    .stat { border:1px solid #e5e7eb; border-radius:10px; padding:8px 14px; min-width:92px; }
-    .stat .k { font-size:11px; color:#6b7280; font-weight:700; }
-    .stat .v { font-size:22px; font-weight:800; line-height:1.1; }
-    .stat.wait .v { color:#2563eb; } .stat.done .v { color:var(--green-d); }
-    .stat.o2 { background:#fffbeb; border-color:#fde68a; } .stat.o2 .v { color:#b45309; }
-    .stat.o4 { background:#fff7ed; border-color:#fed7aa; } .stat.o4 .v { color:#c2410c; }
-    .stat.o6 { background:#fef2f2; border-color:#fecaca; } .stat.o6 .v { color:#dc2626; }
-    .stat.avg .v { color:#334155; font-size:18px; }
-
-    .layout { display:flex; align-items:flex-start; }
-    /* Left list is ALWAYS narrow + compact. */
-    .list-col { flex:0 0 400px; padding:14px 14px 40px; }
-    .detail-col { flex:1 1 auto; padding:16px 20px 40px; border-left:1px solid #e5e7eb; background:#fbfdff; min-width:0; min-height:60vh; }
-
-    .controls { display:flex; gap:8px; align-items:center; margin-bottom:10px; font-size:12.5px; flex-wrap:wrap; }
-    .controls input[type=date] { padding:4px 6px; border:1px solid #cbd5e1; border-radius:6px; }
-    .empty { text-align:center; color:#6b8f7a; padding:40px 10px; font-style:italic; }
-    .placeholder { text-align:center; color:#94a3b8; padding:80px 20px; }
-    .placeholder .big { font-size:40px; margin-bottom:10px; opacity:.6; }
-
-    .sec-hd { font-size:12px; font-weight:800; color:#475569; margin:4px 0 8px; display:flex; align-items:center; gap:6px; }
-    .sec-count { background:#e2e8f0; color:#475569; border-radius:999px; padding:0 8px; font-size:11px; }
-
-    /* Compact list card (always). */
-    .lcard { background:#fff; border:1px solid #e5e7eb; border-left:5px solid var(--green); border-radius:10px; padding:9px 11px; margin-bottom:8px; cursor:pointer; }
-    .lcard:hover { box-shadow:0 2px 10px rgba(15,23,42,.10); }
-    .lcard.sel { outline:2px solid #86efac; background:#f6fef9; }
-    .lcard.done { border-left-color:#9ca3af; opacity:.75; }
-    .lcard.w2 { border-left-color:#f59e0b; } .lcard.w4 { border-left-color:#ea580c; } .lcard.w6 { border-left-color:#dc2626; }
-    .lcard .l1 { display:flex; align-items:baseline; gap:8px; }
-    .lcard .lid { font-weight:800; color:var(--green-d); font-size:12px; }
-    .lcard .lpt { font-weight:700; font-size:13px; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .lcard .l2 { display:flex; align-items:baseline; gap:8px; margin-top:3px; }
-    .lcard .lhn { color:#6b7280; font-size:11px; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .wb { font-weight:800; font-size:10.5px; padding:1px 7px; border-radius:999px; background:#eff6ff; color:#2563eb; white-space:nowrap; }
-    .wb.w2 { background:#fffbeb; color:#b45309; } .wb.w4 { background:#fff7ed; color:#c2410c; } .wb.w6 { background:#fef2f2; color:#dc2626; }
-    .wb.done { background:#dcfce7; color:var(--green-d); }
-
-    /* Completed collapsible section. */
-    .done-sec { margin-top:16px; }
-    .done-toggle { width:100%; text-align:left; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:8px; padding:7px 10px; font-weight:800; font-size:12px; color:#475569; cursor:pointer; display:flex; align-items:center; gap:6px; }
-    .done-toggle:hover { background:#e2e8f0; }
-    .done-list { margin-top:8px; }
-    .done-sec.collapsed .done-list { display:none; }
-    .done-sec .caret { transition:transform .15s; }
-    .done-sec.collapsed .caret { transform:rotate(-90deg); }
-
-    /* Detail panel case. */
-    .dcase { background:#fff; border:1px solid #e5e7eb; border-left:6px solid var(--green); border-radius:12px; padding:14px 16px; box-shadow:0 2px 10px rgba(15,23,42,.06); }
-    .dcase.done { border-left-color:#9ca3af; }
-    .dcase.w2 { border-left-color:#f59e0b; } .dcase.w4 { border-left-color:#ea580c; } .dcase.w6 { border-left-color:#dc2626; }
-    .dcase-hd { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
-    .dcase-id { font-weight:800; color:var(--green-d); font-size:15px; }
-    .dcase-pt { font-weight:800; font-size:17px; }
-    .dcase-meta { color:#6b7280; font-size:12.5px; }
-    .dcase-at { margin-left:auto; color:#9ca3af; font-size:11.5px; }
-    /* Clinical context block (Dx · allergy · vitals · visit · doctor notes) */
-    .ctx-block { margin-top:12px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px 12px; }
-    .ctx-hd { font-weight:800; font-size:11.5px; color:var(--green-d); margin-bottom:5px; }
-    .ctx-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:10px; }
-    .ctx-cell { min-width:0; }
-    .ctx-dx { font-size:12.5px; background:#dcfce7; border-radius:6px; padding:5px 8px; color:#14532d; }
-    .ctx-alg { display:flex; flex-direction:column; gap:4px; }
-    .alg-nkda { align-self:flex-start; font-weight:800; font-size:11px; color:var(--green-d); background:#d1fae5; border:1px solid #a7f3d0; border-radius:999px; padding:2px 8px; }
-    .alg-item { font-size:12px; font-weight:700; color:#b91c1c; background:#fef2f2; border:1px solid #fecaca; border-radius:6px; padding:3px 8px; }
-    .alg-item i { font-weight:500; color:#9a3412; font-style:normal; }
-    .ctx-sec { margin-bottom:10px; }
-    .ctx-sec:last-child { margin-bottom:0; }
-    .vitals { display:flex; flex-wrap:wrap; gap:5px; }
-    .vital { background:#fff; border:1px solid #bbf7d0; border-radius:7px; padding:3px 7px; min-width:60px; display:flex; flex-direction:column; }
-    .vital .vk { font-size:8.5px; font-weight:800; color:var(--green); }
-    .vital .vv { font-size:13px; font-weight:800; color:#1a2027; line-height:1.1; }
-    .vital .vu { font-size:8px; color:#7ba690; }
-    .vital.hi { background:#fef2f2; border-color:#fecaca; } .vital.hi .vv { color:#dc2626; }
-    .vital.lo { background:#eff6ff; border-color:#bfdbfe; } .vital.lo .vv { color:#2563eb; }
-    .ctx-visit { font-size:12.5px; background:#fff; border:1px solid #bbf7d0; border-left:3px solid var(--green); border-radius:7px; padding:6px 9px; }
-    .ctx-cc { margin-top:3px; color:#3b0764; }
-    .ctx-note { background:#fff; border:1px solid #bbf7d0; border-radius:7px; padding:6px 9px; margin-bottom:6px; }
-    .ctx-note:last-child { margin-bottom:0; }
-    .ctx-note-hd { font-weight:800; font-size:11px; color:var(--green-d); display:flex; gap:8px; }
-    .ctx-note-hd span { margin-left:auto; font-weight:600; color:#9ca3af; font-size:10px; }
-    .ctx-note-body { font-size:12.5px; line-height:1.5; margin-top:3px; }
-    .ctx-note-body p { margin:0 0 3px; }
-    .ctx-note-body p:last-child { margin-bottom:0; }
-    @media (max-width:900px) { .ctx-row { grid-template-columns:1fr; } }
-
-    .grp { margin-top:11px; }
-    .grp-hd { font-weight:800; font-size:12px; padding:2px 9px; border-radius:6px; display:inline-block; margin-bottom:5px; }
-    .grp-home .grp-hd { color:var(--green-d); background:#dcfce7; }
-    .grp-stat .grp-hd { color:#9a3412; background:#ffedd5; }
-    .med { font-size:13px; padding:5px 0; border-bottom:1px dashed #eef2f6; display:flex; align-items:center; gap:10px; }
-    .med:last-child { border-bottom:none; }
-    .med b { color:#1a2027; } .med .instr { color:#6b7280; } .med .qty { color:#334155; font-weight:600; }
-    .med .med-thumb { flex:0 0 auto; width:42px; height:42px; border-radius:8px; overflow:hidden; background:#f8fafc; border:1px solid #eef2f6; display:flex; align-items:center; justify-content:center; }
-    .med .med-photo { width:100%; height:100%; object-fit:cover; display:block; }
-    .med.no-photo .med-photo { display:none; }
-    .med.no-photo .med-thumb::after { content:"💊"; font-size:20px; opacity:.5; }
-    .med .med-text { min-width:0; }
-    .note { margin-top:11px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:8px 11px; font-size:13px; white-space:pre-wrap; }
-    .note b { color:#92400e; }
-    .dcase-actions { margin-top:14px; }
-    .btn-complete { background:var(--green); color:#fff; border:none; border-radius:8px; padding:9px 18px; font-weight:800; cursor:pointer; font-size:14px; }
-    .btn-complete:hover { background:var(--green-d); }
-    .btn-complete:disabled { opacity:.5; cursor:default; }
-
-    /* Larger fonts for iPad / touch readability. */
-    header h1 { font-size:22px; }
-    header a, header button { font-size:15px; padding:8px 14px; }
-    .stat .k { font-size:12.5px; } .stat .v { font-size:26px; } .stat.avg .v { font-size:20px; }
-    .controls { font-size:14px; }
-    .sec-hd { font-size:14px; } .sec-count, .lcard .lid, .lcard .lhn { font-size:12.5px; }
-    .lcard .lpt { font-size:15px; } .wb { font-size:12px; padding:2px 8px; }
-    .done-toggle { font-size:14px; padding:9px 12px; }
-    .dcase-id { font-size:18px; } .dcase-pt { font-size:22px; } .dcase-meta { font-size:15px; }
-    .dcase-at { font-size:13px; } .wait-badge, .done-badge { font-size:13px; padding:2px 10px; }
-    .ctx-hd { font-size:14px; } .ctx-dx { font-size:15px; }
-    .alg-nkda, .alg-item { font-size:14px; }
-    .vital { min-width:70px; } .vital .vk { font-size:10.5px; } .vital .vv { font-size:17px; } .vital .vu { font-size:10px; }
-    .ctx-visit, .ctx-note-body { font-size:14.5px; } .ctx-note-hd { font-size:13px; } .ctx-note-hd span { font-size:11.5px; }
-    /* Primary dispensing content — bigger. */
-    .dcase .grp-hd { font-size:15px; padding:4px 11px; }
-    .dcase .med { font-size:16px; padding:5px 0; }
-    .note { font-size:15px; }
-    .btn-complete { font-size:17px; padding:12px 24px; }
-    @media (min-width:810px) {
-      .lcard .lpt { font-size:16px; }
-      .dcase-pt { font-size:24px; }
-      .dcase .med { font-size:17px; }
-      .dcase .grp-hd { font-size:16px; }
-      .vital .vv { font-size:18px; }
+    :root {
+      color-scheme: light;
+      --ink: #172e40;
+      --muted: #526777;
+      --canvas: #f1f8fc;
+      --line: #d2e3e9;
+      --sky: #e5f2fa;
+      --mint: #dcf3e7;
+      --mint-action: #c0ebd1;
+      --teal: #145d48;
+      --teal-pale: #e9f8ef;
+      --focus: #127fa9;
+      --fresh: #287a89;
+      --watch: #a26920;
+      --late: #b04b27;
+      --urgent: #aa3145;
+      font: 15px/1.5 "Leelawadee UI", "Segoe UI", Tahoma, sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
     }
 
-    /* Store sub-groups inside a home/stat group. */
-    .med-store { margin:6px 0 4px; }
-    .med-store-hd { font-weight:700; font-size:12.5px; color:#475569; padding:2px 2px 4px; border-bottom:1px dashed #cbd5e1; display:flex; align-items:center; gap:6px; margin-bottom:4px; }
-    .med-store-ct { margin-left:auto; font-weight:800; font-size:11px; color:#475569; background:#e2e8f0; border-radius:999px; padding:0 7px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 0; }
+    button, input { font: inherit; }
+    button, a { touch-action: manipulation; }
+    button { cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .65; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    h1, h2, h3, p, dl, dd { margin: 0; }
 
-    /* Search box in the header. */
-    .search-wrap { display:flex; align-items:center; gap:6px; background:#fff; border-radius:8px; padding:4px 8px; min-width:280px; }
-    .search-wrap .search-ico { font-size:15px; }
-    .search-wrap input { border:none; outline:none; font:inherit; font-size:14px; flex:1; min-width:0; background:transparent; }
-    .search-wrap button { border:none; background:#eef2f6; color:#6b7280; border-radius:6px; cursor:pointer; font-weight:800; padding:2px 8px; }
-    .search-wrap button:hover { background:#e2e8f0; }
+    .masthead {
+      display: flex;
+      align-items: center;
+      gap: clamp(18px, 3vw, 54px);
+      padding: 18px clamp(16px, 2.25vw, 36px);
+      border-bottom: 1px solid #beded1;
+      background: var(--mint);
+      color: var(--ink);
+    }
+    h1 { font-size: clamp(1.2rem, 2vw, 1.65rem); font-weight: 750; line-height: 1.2; }
+    .search {
+      display: flex;
+      align-items: center;
+      flex: 1 1 320px;
+      max-width: 540px;
+      min-width: 0;
+      min-height: 43px;
+      padding: 0 5px 0 11px;
+      border: 1px solid #9abeb1;
+      border-radius: 8px;
+      background: #fcfefd;
+      color: var(--ink);
+    }
+    .search:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .search input {
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+      padding: 8px 9px;
+      border: 0;
+      outline: 0;
+      color: inherit;
+      background: transparent;
+    }
+    .search input::-webkit-search-cancel-button { appearance: none; }
+    .search input::placeholder { color: var(--muted); }
+    .clear-search {
+      min-width: 32px;
+      min-height: 32px;
+      border: 0;
+      border-radius: 5px;
+      background: var(--sky);
+      color: var(--ink);
+    }
+    .toolbar { display: flex; gap: 8px; margin-left: auto; }
+    .toolbar a, .toolbar button {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 12px;
+      border: 1px solid #a6c4d4;
+      border-radius: 7px;
+      background: #f2f9fd;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .toolbar a:hover, .toolbar button:hover { background: #d7edf9; }
+    .toolbar .queue-caller { border-color: #8cbdab; background: #f4fcf7; color: var(--teal); }
+    .toolbar .queue-caller:hover { background: #c9ebda; }
 
-    /* Floating enlarged drug image on hover. */
-    .med-photo, .med .med-photo, .rx-thumb-img { cursor:zoom-in; }
-    .zoom { position:fixed; z-index:1000; pointer-events:none; display:none; }
-    .zoom img { max-width:340px; max-height:340px; border:3px solid #fff; border-radius:12px; box-shadow:0 10px 30px rgba(15,23,42,.35); background:#fff; display:block; }
+    .overview {
+      display: grid;
+      grid-template-columns: minmax(215px, .8fr) minmax(300px, 2fr) minmax(126px, .65fr);
+      align-items: center;
+      gap: clamp(14px, 2.4vw, 40px);
+      padding: 13px clamp(16px, 2.25vw, 36px) 15px;
+      border-bottom: 1px solid var(--line);
+      background: #fafffc;
+    }
+    .totals { display: flex; align-items: center; gap: clamp(22px, 3vw, 48px); }
+    .stat { display: grid; align-content: center; gap: 1px; }
+    .stat-label { color: var(--muted); font-size: .84rem; font-weight: 650; }
+    .stat-value { font-size: 1.55rem; font-weight: 780; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .stat-done .stat-value { color: var(--teal); }
+    .stat-average { padding-left: 17px; border-left: 1px solid var(--line); }
+    .stat-average .stat-value { font-size: 1.18rem; }
+    .distribution { display: grid; gap: 5px; max-width: 680px; min-width: 0; }
+    .distribution h2 { color: var(--muted); font-size: .84rem; font-weight: 650; }
+    .wait-scale { display: flex; height: 7px; overflow: hidden; border-radius: 12px; background: var(--canvas); }
+    .wait-scale span { background: var(--tier); }
+    .legend { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 3px 12px; padding: 0; margin: 0; list-style: none; }
+    .legend li { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: .8rem; white-space: nowrap; }
+    .legend li::before { content: ""; width: 8px; height: 8px; background: var(--tier); border-radius: 2px; }
+    .legend strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+    .fresh { --tier: var(--fresh); --tier-text: #245d69; --tier-bg: #eaf4f6; }
+    .w2 { --tier: var(--watch); --tier-text: #794700; --tier-bg: #fff2df; }
+    .w4 { --tier: var(--late); --tier-text: #873718; --tier-bg: #fcebe1; }
+    .w6 { --tier: var(--urgent); --tier-text: #972e43; --tier-bg: #fce9ee; }
 
-    /* ── Prescription-form detail (mirrors the ArcusAir print layout) ──────── */
-    .rx { background:#fff; border:1px solid #d1d5db; border-radius:8px; color:#111; font-size:13.5px; overflow:hidden; box-shadow:0 2px 10px rgba(15,23,42,.06); }
-    .rx .l { color:#374151; font-weight:600; }
-    /* Header */
-    .rx-head { display:grid; grid-template-columns:170px 1fr auto; gap:14px; align-items:start; padding:12px 16px; border-bottom:2px solid #111; }
-    .rx-brand { display:flex; flex-direction:column; gap:8px; }
-    .rx-logo { font-weight:900; color:#c1121f; font-size:15px; line-height:1.1; }
-    .rx-logo small { color:#111; font-weight:800; font-size:10px; letter-spacing:.05em; }
-    .rx-optag { border:1px solid #111; border-radius:6px; text-align:center; font-size:11px; padding:4px 6px; align-self:flex-start; }
-    .rx-optag b { font-size:13px; }
-    .rx-pt-grid { display:grid; grid-template-columns:1fr 1fr; gap:3px 18px; font-size:13px; }
-    .rx-badge { align-self:flex-start; }
-    /* Clinical bar */
-    .rx-clin { padding:8px 16px; border-bottom:1px solid #111; display:flex; flex-direction:column; gap:3px; font-size:13px; }
-    .rx-alg { color:#b91c1c; font-weight:700; }
-    /* Table */
-    .rx-table { width:100%; border-collapse:collapse; font-size:13.5px; display:block; overflow-x:auto; }
-    .rx-table thead, .rx-table tbody { display:table; width:100%; table-layout:fixed; }
-    .rx-table th { background:#f3f4f6; text-align:left; font-size:12px; color:#374151; padding:6px 10px; border-bottom:1.5px solid #111; }
-    .rx-table td { padding:8px 10px; border-bottom:1px solid #e5e7eb; vertical-align:top; }
-    .rx-table .rx-no { width:32px; text-align:center; color:#6b7280; }
-    .rx-table .rx-qty { width:80px; }
-    .rx-table .rx-admin { width:150px; color:#374151; }
-    .rx-table .rx-cmt { width:120px; color:#6b7280; }
-    .rx-table .rx-store { width:140px; color:#374151; }
-    .rx-table .rx-cat { width:110px; }
-    .rx-item-in { display:flex; gap:10px; align-items:flex-start; }
-    .rx-thumb-img { width:46px; height:46px; object-fit:cover; border-radius:6px; border:1px solid #e5e7eb; flex:0 0 auto; }
-    .rx-item b { font-size:14.5px; }
-    .rx-code { font-size:11px; color:#6b7280; }
-    .rx-how { color:#111; }
-    .rx-rm { display:inline-block; margin-top:3px; font-size:11px; font-weight:800; color:#065f46; background:#d1fae5; border:1px solid #a7f3d0; border-radius:5px; padding:1px 6px; }
-    .rx-rm.adj { color:#92400e; background:#fef3c7; border-color:#fcd34d; }
-    .rx-tag { display:inline-block; font-size:11px; font-weight:800; padding:2px 8px; border-radius:5px; }
-    .rx-tag.home { color:#166534; background:#dcfce7; }
-    .rx-tag.stat { color:#9a3412; background:#ffedd5; }
-    .rx-empty { text-align:center; color:#9ca3af; font-style:italic; padding:16px; }
-    /* Doctor notes + footer */
-    .rx-drnotes { padding:8px 16px; border-top:1px solid #e5e7eb; font-size:13px; }
-    .rx-drnote { margin-top:3px; }
-    .rx-drnote p { margin:0 0 2px; }
-    .rx-foot { padding:10px 16px; border-top:2px solid #111; font-size:12.5px; color:#374151; }
-    .rx-ack { margin-bottom:8px; }
-    .rx-sign { display:flex; gap:22px; flex-wrap:wrap; }
-    .rx-sign u { color:#111; }
-    .rx-meta { margin-top:8px; color:#9ca3af; font-size:11.5px; }
-    .rx-actions { padding:12px 16px; border-top:1px solid #e5e7eb; background:#fafafa; }
-    .rx-done { color:var(--green-d); font-weight:800; font-size:15px; }
+    .workbench { display: grid; grid-template-columns: clamp(278px, 25vw, 352px) minmax(0, 1fr); min-height: 0; }
+    .queue-pane { min-width: 0; padding: 17px 13px 24px; border-right: 1px solid var(--line); background: var(--sky); }
+    .queue-heading { display: grid; gap: 9px; margin: 0 3px 16px; }
+    .queue-heading h2 { font-size: 1.12rem; }
+    .dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .dates label { display: grid; gap: 3px; color: var(--muted); font-size: .82rem; font-weight: 650; }
+    .dates input {
+      width: 100%;
+      min-width: 0;
+      padding: 5px 7px;
+      border: 1px solid #b7c9d5;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .status { color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
+    .status[data-error] { color: #972e43; }
+    .queue-group { margin-top: 12px; }
+    .queue-group h3, .done-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 5px;
+      color: var(--ink);
+      font-size: .93rem;
+      font-weight: 750;
+    }
+    .count { min-width: 1.65rem; padding: 0 5px; border-radius: 4px; background: #d3eaf7; text-align: center; font-variant-numeric: tabular-nums; }
+    .case-list { display: grid; gap: 7px; }
+    .lcard {
+      display: grid;
+      gap: 6px;
+      width: 100%;
+      padding: 10px 11px 10px 12px;
+      border: 1px solid #c6d5df;
+      border-left: 4px solid var(--tier, #7aa698);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+    }
+    .lcard:hover { border-color: #739ba5; border-left-color: var(--tier, #7aa698); }
+    .lcard[aria-pressed="true"] { border-color: var(--teal); border-left-color: var(--tier, var(--teal)); background: var(--teal-pale); }
+    .l1, .l2 { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 9px; }
+    .l1 { align-items: baseline; }
+    .l2 { justify-content: space-between; }
+    .lid { color: #316363; font-size: .82rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .lpt { min-width: 0; font-size: .96rem; font-weight: 740; overflow-wrap: anywhere; }
+    .lhn { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .badge {
+      display: inline-block;
+      width: fit-content;
+      max-width: 100%;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--tier-bg, var(--teal-pale));
+      color: var(--tier-text, var(--teal));
+      font-size: .81rem;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    .done-toggle { width: 100%; background: transparent; border: 0; border-top: 1px solid #c4d5df; }
+    .done-toggle .count { margin-left: auto; }
+    .caret { font-size: .8rem; transition: transform .12s; }
+    .done-toggle[aria-expanded="true"] .caret { transform: rotate(90deg); }
+    .empty { padding: 10px 5px; color: var(--muted); font-size: .86rem; }
+
+    .detail { min-width: 0; padding: clamp(12px, 2vw, 26px); }
+    .placeholder { padding: clamp(38px, 10vh, 120px) 12px; color: var(--muted); text-align: center; }
+    .placeholder h2 { margin-bottom: 4px; color: var(--ink); font-size: 1.28rem; }
+    .rx { --rx-inset: clamp(14px, 2vw, 26px); border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .rx-head { display: grid; gap: 13px; padding: 17px var(--rx-inset) 15px; border-radius: 11px 11px 0 0; background: #f7fbfe; }
+    .patient { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: start; gap: 8px 18px; }
+    .patient h2 { font-size: clamp(1.2rem, 2vw, 1.6rem); line-height: 1.22; overflow-wrap: anywhere; scroll-margin-top: 10px; }
+    .patient-identifiers { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 14px; margin-top: 5px; color: var(--muted); font-size: .89rem; }
+    .patient-identifiers strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+    .visit-meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px 16px; }
+    .visit-meta dt { color: var(--muted); font-size: .79rem; font-weight: 650; }
+    .visit-meta dd { font-size: .9rem; overflow-wrap: anywhere; }
+    .clinical { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px; padding: 0 var(--rx-inset) 15px; }
+    .clinical h3 { font-size: .83rem; margin-bottom: 2px; }
+    .clinical p, .clinical dd { font-size: .9rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .allergies, .pharmacist-note { min-width: 0; padding: 8px 11px; border-left: 3px solid #6a9b94; border-radius: 4px; background: var(--teal-pale); }
+    .allergies.known { border-color: var(--urgent); background: #fff0f2; color: #8c283b; }
+    .allergies.unknown { border-color: var(--watch); background: #fff6e9; color: #754400; }
+    .pharmacist-note { border-color: #638fa4; background: var(--sky); }
+    .clinical-context { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 3px 0 0; }
+    .clinical-context div { display: flex; gap: 6px; align-items: baseline; }
+    .clinical-context dt { color: var(--muted); font-size: .82rem; font-weight: 700; }
+
+    .medications { container-type: inline-size; border-top: 1px solid var(--line); }
+    .rx-section-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 11px; padding: 10px var(--rx-inset); }
+    .rx-section-title h3, .notes h3 { font-size: 1.02rem; }
+    .rx-section-title span { color: var(--muted); font-size: .82rem; font-weight: 650; }
+    .rx-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    .rx-table th, .rx-table td { padding: 8px 9px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    .rx-table th { border-bottom: 1px solid #c7d9e3; background: var(--sky); color: #374f62; font-size: .78rem; }
+    .rx-table td { border-bottom: 1px solid #e2e9ee; }
+    .rx-table th:first-child, .rx-table td:first-child { padding-left: var(--rx-inset); }
+    .rx-table th:last-child, .rx-table td:last-child { padding-right: var(--rx-inset); }
+    .rx-table .rx-no { width: 4%; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .rx-item { width: 28%; }
+    .rx-how { width: 24%; }
+    .rx-qty { width: 9%; font-variant-numeric: tabular-nums; }
+    .rx-admin, .rx-cmt { width: 12%; }
+    .rx-store { width: 11%; }
+    .rx-item-in { display: flex; align-items: flex-start; gap: 8px; }
+    .rx-item-in b { font-size: .93rem; }
+    .rx-photo { display: grid; flex: 0 0 auto; padding: 0; border: 1px solid #cadae3; border-radius: 5px; background: #fff; cursor: zoom-in; }
+    .rx-photo img { display: block; width: 42px; height: 42px; object-fit: contain; border-radius: inherit; }
+    .rx-code { color: var(--muted); font-size: .79rem; font-variant-numeric: tabular-nums; }
+    .rx-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .rx-tag { display: inline-block; padding: 1px 5px; border-radius: 4px; background: #edf3f6; color: #365465; font-size: .75rem; font-weight: 700; }
+    .rx-tag.continued { background: var(--teal-pale); color: var(--teal); }
+    .rx-tag.stat, .rx-tag.adjusted { background: #ffeed8; color: #854800; }
+    .cell-label { display: none; }
+    .rx-empty { color: var(--muted); }
+    .notes { padding: 13px var(--rx-inset) 16px; }
+    .note { max-width: 90ch; overflow-wrap: anywhere; margin-top: 8px; padding-left: 10px; border-left: 2px solid #b6cbd7; font-size: .92rem; }
+    .note header { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted); font-size: .84rem; }
+    .note-body { margin-top: 3px; }
+    .note-body p { margin-bottom: 3px; }
+    .rx-foot { padding: 9px var(--rx-inset); border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
+    .rx-sign { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; }
+    .rx-actions {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      padding: 9px var(--rx-inset);
+      border-top: 1px solid var(--line);
+      border-radius: 0 0 12px 12px;
+      background: #f0faf4;
+      z-index: 1;
+    }
+    .rx-actions .status { flex: 1 1 175px; }
+    .rx-actions .status:empty, .back-to-queue { display: none; }
+    .btn-complete { min-height: 42px; margin-inline-start: auto; border: 1px solid #78ad97; border-radius: 7px; padding: 7px 17px; background: var(--mint-action); color: var(--teal); font-weight: 750; }
+    .btn-complete:hover { background: #abdfc1; }
+    .rx-done { color: var(--teal); font-weight: 750; }
+
+    .zoom { position: fixed; z-index: 3; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; box-shadow: 0 8px 26px #132d4140; pointer-events: none; }
+    .zoom img { display: block; width: min(320px, 40vw); height: min(320px, 40vh); object-fit: contain; }
+    .photo-dialog { max-width: calc(100vw - 24px); padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+    .photo-dialog::backdrop { background: #132d4180; }
+    .photo-dialog img { display: block; width: min(480px, 80vw); height: min(480px, 65vh); object-fit: contain; }
+    .photo-dialog form { text-align: right; }
+    .photo-dialog button { padding: 5px 10px; border: 1px solid #b7c9d5; border-radius: 5px; background: #edf3f6; color: var(--ink); }
+
+    @media (min-width: 901px) {
+      body { display: grid; grid-template-rows: auto auto minmax(0, 1fr); height: 100dvh; overflow: hidden; }
+      .queue-pane, .detail { overflow-y: auto; scrollbar-gutter: stable; }
+    }
+    @media (max-width: 900px) {
+      .masthead { flex-wrap: wrap; gap: 10px; padding-block: 13px; }
+      .search { order: 1; flex: 1 0 100%; max-width: none; }
+      .overview { grid-template-columns: 1fr auto; gap: 11px; }
+      .distribution { grid-column: 1 / -1; grid-row: 2; max-width: none; }
+      .workbench { grid-template-columns: 1fr; }
+      .queue-pane { border-right: 0; border-bottom: 1px solid var(--line); }
+      .case-list { max-height: 40vh; overflow-y: auto; padding: 3px; }
+      .rx-actions { position: static; }
+      .back-to-queue { display: inline-block; color: var(--teal); font-weight: 700; }
+    }
+    @media (max-width: 480px) {
+      .masthead h1 { font-size: 1.09rem; }
+      .masthead .search { order: 0; }
+      .toolbar { flex: 1 0 100%; gap: 5px; }
+      .toolbar a, .toolbar button { flex: 1; min-height: 36px; padding-inline: 7px; font-size: .8rem; }
+      .visit-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .clinical { grid-template-columns: 1fr; }
+      .stat-average { padding-left: 9px; }
+      .stat-average .stat-value { font-size: 1rem; }
+    }
+    @container (max-width: 720px) {
+      .rx-table, .rx-table tbody { display: block; }
+      .rx-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .rx-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 10px var(--rx-inset); border-top: 1px solid var(--line); }
+      .rx-table td, .rx-table td:first-child, .rx-table td:last-child { width: auto; min-width: 0; border: 0; padding: 0; }
+      .rx-table .rx-item, .rx-table .rx-how, .rx-table .rx-empty { grid-column: 1 / -1; }
+      .rx-table .rx-no { display: none; }
+      .cell-label { display: block; color: var(--muted); font-size: .76rem; font-weight: 700; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .caret { transition: none; }
+    }
   </style>
 </head>
 <body>
-  <div id="zoom" class="zoom"><img id="zoomImg" alt="" /></div>
-  <header>
-    <h1>🚀 OPD Dispensing Queue</h1>
-    <div class="search-wrap">
-      <span class="search-ico">🔎</span>
+  <header class="masthead">
+    <h1>OPD Dispensing Queue</h1>
+    <div class="search" role="search">
+      <span aria-hidden="true">⌕</span>
       <input id="search" type="search" autocomplete="off" spellcheck="false"
-             placeholder="สแกนบาร์โค้ด / ค้นหา HN (เต็มหรือ 4 ตัวท้าย)…" />
-      <button id="searchClear" type="button" title="ล้าง">✕</button>
+             aria-label="สแกนบาร์โค้ดหรือค้นหา HN"
+             placeholder="สแกนบาร์โค้ดหรือค้นหา HN / ชื่อ">
+      <button id="searchClear" class="clear-search" type="button" aria-label="ล้างการค้นหา" hidden>×</button>
     </div>
-    <div class="links">
-      <a href="/opd-dashboard" target="_blank">📊 Dashboard</a>
-      <button id="refresh" type="button">↻ Refresh</button>
+    <div class="toolbar">
+      <a class="queue-caller" href="http://10.134.10.91:8084/pq_bkn_hms/login.aspx?site=bkn"
+         target="_blank" rel="noopener noreferrer">เปิดระบบเรียกคิว</a>
+      <a href="/opd-dashboard" target="_blank" rel="noopener">Dashboard</a>
+      <button id="refresh" type="button">โหลดใหม่</button>
     </div>
   </header>
 
-  <div class="stats" id="stats"></div>
+  <section class="overview" aria-label="ภาพรวมคิว">
+    <div class="totals">
+      <div class="stat"><span class="stat-label">รอจ่าย</span><strong class="stat-value" id="totalWait">–</strong></div>
+      <div class="stat stat-done"><span class="stat-label">จ่ายแล้ว</span><strong class="stat-value" id="totalDone">–</strong></div>
+    </div>
+    <div class="distribution">
+      <h2>เวลารอของเคสที่ยังไม่จ่าย</h2>
+      <div class="wait-scale" id="waitScale" aria-hidden="true"></div>
+      <ul class="legend" id="waitLegend">
+        <li class="fresh">น้อยกว่า 2 ชม. <strong>–</strong></li>
+        <li class="w2">2–&lt;4 ชม. <strong>–</strong></li>
+        <li class="w4">4–&lt;6 ชม. <strong>–</strong></li>
+        <li class="w6">6 ชม. ขึ้นไป <strong>–</strong></li>
+      </ul>
+    </div>
+    <div class="stat stat-average"><span class="stat-label">เวลารอเฉลี่ย</span><strong class="stat-value" id="averageWait">–</strong></div>
+  </section>
 
-  <div class="layout">
-    <div class="list-col">
-      <div class="controls">
-        <label>จาก <input type="date" id="from" /></label>
-        <label>ถึง <input type="date" id="to" /></label>
-        <span id="status" style="color:#6b8f7a;"></span>
+  <div class="workbench">
+    <aside class="queue-pane" aria-labelledby="queueHeading">
+      <div class="queue-heading">
+        <h2 id="queueHeading" tabindex="-1">รายการคิว</h2>
+        <div class="dates">
+          <label>ตั้งแต่ <input type="date" id="from"></label>
+          <label>ถึง <input type="date" id="to"></label>
+        </div>
+        <p class="status" id="status" role="status">กำลังโหลดคิว…</p>
       </div>
-      <div class="sec-hd">⏳ รอจ่าย <span class="sec-count" id="waitCount">0</span></div>
-      <div id="waitList"><div class="empty">กำลังโหลด…</div></div>
-
-      <div class="done-sec collapsed" id="doneSec">
-        <button class="done-toggle" id="doneToggle" type="button">
-          <span class="caret">▾</span> ✅ เสร็จแล้ว <span class="sec-count" id="doneCount">0</span>
+      <section class="queue-group" aria-labelledby="waitHeading">
+        <h3 id="waitHeading">รอจ่าย <span class="count" id="waitCount">0</span></h3>
+        <div class="case-list" id="waitList"></div>
+      </section>
+      <section class="queue-group">
+        <button class="done-toggle" id="doneToggle" type="button" aria-controls="doneList" aria-expanded="false">
+          <span class="caret" aria-hidden="true">▸</span> จ่ายแล้ว <span class="count" id="doneCount">0</span>
         </button>
-        <div class="done-list" id="doneList"></div>
-      </div>
-    </div>
+        <div class="case-list" id="doneList" hidden></div>
+      </section>
+    </aside>
 
-    <div class="detail-col" id="detailCol">
-      <div class="placeholder"><div class="big">👈</div>เลือกเคสจากรายการเพื่อดูรายละเอียด</div>
-    </div>
+    <main class="detail" id="detailCol" aria-label="รายละเอียดใบสั่งยา">
+      <div class="placeholder"><h2>เลือกเคสจากคิว</h2><p>สแกนบาร์โค้ดหรือเลือกชื่อผู้ป่วยเพื่อเปิดใบสั่งยา</p></div>
+    </main>
   </div>
 
+  <div class="zoom" id="zoom" aria-hidden="true" hidden><img id="zoomImg" alt=""></div>
+  <dialog class="photo-dialog" id="photoDialog" aria-label="รูปยา">
+    <img id="photoFull" alt="">
+    <form method="dialog"><button type="submit">ปิด</button></form>
+  </dialog>
+
   <script>
-    const $ = (id) => document.getElementById(id);
-    const esc = (s) => String(s==null?"":s).replace(/[&<>"]/g,(c)=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
-    const fmt = (iso) => { const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(iso||"")); return m?`${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}`:(iso||""); };
-    const todayStr = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
-    const waitMin = (c) => { try { return Math.max(0,Math.floor((Date.now()-new Date(c.createdAt).getTime())/60000)); } catch(_) { return 0; } };
-    const waitLvl = (mins) => mins>=360?"w6":mins>=240?"w4":mins>=120?"w2":"";
-    const waitTxt = (mins) => { const h=Math.floor(mins/60),m=mins%60; return h?`${h} ชม. ${m} น.`:`${m} นาที`; };
+    const $ = id => document.getElementById(id);
+    const esc = value => String(value ?? "").replace(/[&<>"]/g, ch => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"
+    }[ch]));
+    const fmt = value => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(value || ""));
+      return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}` : value || "";
+    };
+    const todayStr = () => new Intl.DateTimeFormat("sv-SE", {timeZone: "Asia/Bangkok"}).format(new Date());
+    const count = value => Math.max(0, Math.floor(Number(value) || 0));
+    const isDone = c => c.status === "completed";
+    const waitMin = c => count((Date.now() - new Date(c.createdAt).getTime()) / 60000);
+    const waitLvl = mins => mins >= 360 ? "w6" : mins >= 240 ? "w4" : mins >= 120 ? "w2" : "fresh";
+    const waitTxt = mins => mins >= 60 ? `${Math.floor(mins / 60)} ชม. ${mins % 60} นาที` : `${mins} นาที`;
+    const shortId = c => String(c.id || "").replace(/^OPDQ-\d{8}-/, "#");
+    const promptForCase = $("detailCol").innerHTML;
 
-    let _cases = [], _sel = null, _doneOpen = false;
+    let cases = [], selectedId = null, pendingId = null, completionError = "";
+    let requestId = 0, loadedRange = "", detailMarkup = "";
+    const actionStatus = $("status");
 
-    function medRow(m) {
-      const photo = m.code
-        ? `<img class="med-photo" src="/med-image/${encodeURIComponent(m.code)}" alt="" loading="lazy" data-code="${esc(m.code)}" onerror="this.closest('.med').classList.add('no-photo')">`
-        : "";
-      return `<div class="med${m.code?"":" no-photo"}"><span class="med-thumb">${photo}</span>
-        <span class="med-text"><b>${esc(m.drug)}</b>${m.code?` <span class="instr">(${esc(m.code)})</span>`:""}${m.instruction?` — <span class="instr">${esc(m.instruction)}</span>`:""}${m.quantity?` <span class="qty">· ${esc(m.quantity)}</span>`:""}</span></div>`;
+    function setStatus(message, error = false) {
+      if (actionStatus.textContent !== message) actionStatus.textContent = message;
+      actionStatus.toggleAttribute("data-error", error);
     }
-    function group(meds, g, label, cls) {
-      const rows = meds.filter((m)=>(m.group||"home")===g);
-      if (!rows.length) return "";
-      // Sub-group by dispensing store (like the OPD sheet). Store order = first-seen.
-      const byStore = new Map();
-      rows.forEach((m)=>{ const s = (m.store||"").trim() || "อื่นๆ (ไม่ระบุคลัง)"; if(!byStore.has(s)) byStore.set(s,[]); byStore.get(s).push(m); });
-      let body;
-      if (byStore.size <= 1) body = rows.map(medRow).join("");
-      else body = [...byStore.entries()].map(([store,ms])=>
-        `<div class="med-store"><div class="med-store-hd">🏬 ${esc(store)} <span class="med-store-ct">${ms.length}</span></div>${ms.map(medRow).join("")}</div>`).join("");
-      return `<div class="grp ${cls}"><span class="grp-hd">${label} (${rows.length})</span>${body}</div>`;
-    }
+
     function badge(c) {
-      if (c.status === "completed") return `<span class="wb done">✅ เสร็จ ${esc(fmt(c.completedAt))}</span>`;
+      if (isDone(c)) return `<span class="badge">จ่ายแล้ว${c.completedAt ? " " + esc(fmt(c.completedAt)) : ""}</span>`;
       const mins = waitMin(c);
-      return `<span class="wb ${waitLvl(mins)}">⏱ รอ ${waitTxt(mins)}</span>`;
-    }
-    function listCard(c) {
-      const cls = c.status==="completed" ? "done" : waitLvl(waitMin(c));
-      return `<div class="lcard ${cls} ${_sel===c.id?"sel":""}" data-id="${esc(c.id)}">
-        <div class="l1"><span class="lid">${esc(c.id.replace(/^OPDQ-\d{8}-/,"#"))}</span><span class="lpt">${esc(c.name||"-")}</span></div>
-        <div class="l2"><span class="lhn">HN ${esc(c.hn)}${c.room&&c.room!=="-"?" · ห้อง "+esc(c.room):""}</span>${badge(c)}</div>
-      </div>`;
-    }
-    /* Clinical context captured at send time: Dx · allergy · vitals · doctor
-       notes · current visit — the same picture the pharmacist checked. */
-    function ctxBlock(ctx) {
-      if (!ctx || typeof ctx !== "object") return "";
-      const parts = [];
-      // Dx + allergy row
-      const alg = ctx.allergies || {};
-      let algHtml = "";
-      if (alg.nkda) algHtml = `<span class="alg-nkda">NKDA (ไม่มีประวัติแพ้ยา)</span>`;
-      else if (Array.isArray(alg.items) && alg.items.length) {
-        algHtml = alg.items.map((a)=>`<span class="alg-item">⚠ ${esc(a.allergen||a.name||a.drug||"")}${a.reaction?` <i>(${esc(a.reaction)})</i>`:""}</span>`).join("");
-      }
-      if (ctx.diagnosis || algHtml) {
-        parts.push(`<div class="ctx-row">
-          ${ctx.diagnosis ? `<div class="ctx-cell"><div class="ctx-hd">🩻 Dx</div><div class="ctx-dx">${esc(ctx.diagnosis)}</div></div>` : ""}
-          ${algHtml ? `<div class="ctx-cell"><div class="ctx-hd">⚠️ ประวัติการแพ้</div><div class="ctx-alg">${algHtml}</div></div>` : ""}
-        </div>`);
-      }
-      // Vitals
-      const vt = Array.isArray(ctx.vitals) ? ctx.vitals : [];
-      if (vt.length) {
-        parts.push(`<div class="ctx-sec"><div class="ctx-hd">🩹 สัญญาณชีพล่าสุด</div>
-          <div class="vitals">${vt.map((v)=>{
-            const f = v.flag==="H"?" hi":v.flag==="L"?" lo":"";
-            const ar = v.flag==="H"?" ▲":v.flag==="L"?" ▼":"";
-            return `<div class="vital${f}" title="${esc(v.name||"")}${v.range?" · ปกติ "+esc(v.range):""}">
-              <span class="vk">${esc(v.key)}</span><span class="vv">${esc(v.value)}${ar}</span><span class="vu">${esc(v.unit||"")}</span></div>`;
-          }).join("")}</div></div>`);
-      }
-      // Current visit
-      const v = ctx.visit;
-      if (v) {
-        parts.push(`<div class="ctx-sec"><div class="ctx-hd">📄 สรุปการมาตรวจครั้งนี้</div>
-          <div class="ctx-visit"><b>${esc(v.visitId||"")}</b> ${esc(v.department||"")}${v.provider?" · "+esc(v.provider):""}
-          ${v.complaint?`<div class="ctx-cc"><b>CC:</b> ${esc(v.complaint)}</div>`:""}</div></div>`);
-      }
-      // Doctor notes
-      const dn = Array.isArray(ctx.doctorNotes) ? ctx.doctorNotes : [];
-      if (dn.length) {
-        parts.push(`<div class="ctx-sec"><div class="ctx-hd">🩺 บันทึกแพทย์ (Doctor Notes)</div>
-          ${dn.map((n)=>`<div class="ctx-note"><div class="ctx-note-hd">${esc(n.provider||"แพทย์")}<span>${esc(fmt(n.at))}</span></div>
-            <div class="ctx-note-body">${sanitizeNote(n.html||"")}</div></div>`).join("")}</div>`);
-      }
-      return parts.length ? `<div class="ctx-block">${parts.join("")}</div>` : "";
-    }
-    /* Keep only safe formatting tags from the stored note HTML. */
-    function sanitizeNote(html) {
-      const allowed = new Set(["P","BR","B","STRONG","I","EM","U","UL","OL","LI"]);
-      const t = document.createElement("div");
-      t.innerHTML = String(html||"");
-      t.querySelectorAll("*").forEach((el)=>{
-        if (!allowed.has(el.tagName)) { el.replaceWith(...el.childNodes); return; }
-        [...el.attributes].forEach((a)=>el.removeAttribute(a.name));
-      });
-      return t.innerHTML;
+      return `<span class="badge ${waitLvl(mins)}">รอ ${waitTxt(mins)}</span>`;
     }
 
-    /* One med row for the prescription-style table. */
-    function rxRow(m, no) {
-      const photo = m.code
-        ? `<img class="rx-thumb-img med-photo" src="/med-image/${encodeURIComponent(m.code)}" alt="" loading="lazy" data-code="${esc(m.code)}" onerror="this.style.display='none'">`
-        : "";
-      const stat = m.group === "stat"
-        ? `<span class="rx-tag stat">STAT / ใช้ที่ รพ.</span>` : `<span class="rx-tag home">ยากลับบ้าน</span>`;
-      const rm = m.continuity === "continued" ? `<span class="rx-rm">รับยาต่อเนื่อง</span>`
-               : m.continuity === "adjusted" ? `<span class="rx-rm adj">ปรับขนาดยา</span>` : "";
+    function listCard(c) {
+      return `<button type="button" class="lcard ${isDone(c) ? "" : waitLvl(waitMin(c))}" data-id="${esc(c.id)}"
+                      aria-pressed="${selectedId === c.id}">
+        <span class="l1"><span class="lid">${esc(shortId(c))}</span><span class="lpt">${esc(c.name || "–")}</span></span>
+        <span class="l2"><span class="lhn">HN ${esc(c.hn)}${c.room && c.room !== "-" ? " · ห้อง " + esc(c.room) : ""}</span>${badge(c)}</span>
+      </button>`;
+    }
+
+    function sanitizeNote(html) {
+      const allowed = new Set(["P", "BR", "B", "STRONG", "I", "EM", "U", "UL", "OL", "LI"]);
+      const template = document.createElement("template");
+      template.innerHTML = String(html || "");
+      template.content.querySelectorAll("*").forEach(el => {
+        if (!allowed.has(el.tagName)) { el.replaceWith(...el.childNodes); return; }
+        for (const attribute of [...el.attributes]) el.removeAttribute(attribute.name);
+      });
+      return template.innerHTML;
+    }
+
+    function renderAllergies(value = {}) {
+      const allergy = value || {};
+      const items = Array.isArray(allergy.items) ? allergy.items : [];
+      const names = items.map(a => {
+        const name = a?.allergen || a?.name || a?.drug;
+        return name ? esc(name) + (a.reaction ? " (" + esc(a.reaction) + ")" : "") : "";
+      }).filter(Boolean);
+      const known = names.length > 0;
+      const unknown = !known && (!allergy.nkda || items.length > 0);
+      const text = known ? names.join(", ") : unknown ? "ไม่มีข้อมูลการแพ้ยาในเคสนี้" : "ไม่พบประวัติแพ้ยาที่ทราบ";
+      return `<section class="allergies ${known ? "known" : unknown ? "unknown" : ""}">
+        <h3>การแพ้ยา</h3><p>${text}</p>
+      </section>`;
+    }
+
+    function rxRow(m, index) {
+      const photo = m.code ? `<button class="rx-photo" type="button" aria-label="ขยายรูปยา ${esc(m.drug || m.code)}">
+        <img src="/med-image/${encodeURIComponent(m.code)}" alt="${esc(m.drug || "")}" loading="lazy" onerror="this.parentElement.hidden=true">
+      </button>` : "";
+      const stat = m.group === "stat" ? `<span class="rx-tag stat">STAT / ใช้ที่ รพ.</span>` : `<span class="rx-tag">ยากลับบ้าน</span>`;
+      const continuity = m.continuity === "continued" ? `<span class="rx-tag continued">รับยาต่อเนื่อง</span>`
+        : m.continuity === "adjusted" ? `<span class="rx-tag adjusted">ปรับขนาดยา</span>` : "";
+      const cells = [
+        ["rx-how", "วิธีใช้", m.instruction], ["rx-qty", "จำนวน", m.quantity],
+        ["rx-admin", "คำสั่งเพิ่มเติม", m.adminInstruction], ["rx-cmt", "หมายเหตุ", m.comments],
+        ["rx-store", "คลัง", m.store]
+      ].map(([cls, label, value]) => `<td class="${cls}"><span class="cell-label" aria-hidden="true">${label}</span>${esc(value ?? "–") || "–"}</td>`).join("");
       return `<tr>
-        <td class="rx-no">${no}</td>
-        <td class="rx-item"><div class="rx-item-in">${photo}<div><b>${esc(m.drug)}</b>${m.code?`<div class="rx-code">${esc(m.code)}</div>`:""}${rm}</div></div></td>
-        <td class="rx-how">${esc(m.instruction||"-")}</td>
-        <td class="rx-qty">${esc(m.quantity||"-")}</td>
-        <td class="rx-admin">${esc(m.adminInstruction||"-")}</td>
-        <td class="rx-cmt">${esc(m.comments||"-")}</td>
-        <td class="rx-store">${esc(m.store||"-")}</td>
-        <td class="rx-cat">${stat}</td>
+        <td class="rx-no">${index + 1}</td>
+        <td class="rx-item"><div class="rx-item-in">${photo}<div><b>${esc(m.drug || "–")}</b>
+          ${m.code ? `<div class="rx-code">${esc(m.code)}</div>` : ""}
+          <div class="rx-tags">${stat}${continuity}</div></div></div></td>
+        ${cells}
       </tr>`;
     }
-    /* Prescription-form-style detail panel (mirrors the ArcusAir print layout). */
+
     function renderDetail() {
-      const col = $("detailCol");
-      const c = _cases.find((x)=>x.id===_sel);
-      if (!c) { col.innerHTML = `<div class="placeholder"><div class="big">👈</div>เลือกเคสจากรายการเพื่อดูรายละเอียด</div>`; return; }
-      const meds = Array.isArray(c.meds)?c.meds:[];
-      const ctx = c.context || {};
-      const v = ctx.visit || {};
-      // Allergy text
-      const alg = ctx.allergies || {};
-      let algTxt = "No Known Drug Allergies";
-      if (!alg.nkda && Array.isArray(alg.items) && alg.items.length)
-        algTxt = alg.items.map((a)=>esc(a.allergen||a.name||a.drug||"")+(a.reaction?` (${esc(a.reaction)})`:"")).join(", ");
-      // Doctor notes as the "Pharmacy Note" free text
-      const dn = Array.isArray(ctx.doctorNotes)?ctx.doctorNotes:[];
-      const noteTxt = c.pharmacistNote ? esc(c.pharmacistNote) : "";
-      // Home first, then STAT — numbered continuously.
-      const ordered = [...meds.filter((m)=>(m.group||"home")!=="stat"), ...meds.filter((m)=>(m.group||"home")==="stat")];
-      const rows = ordered.map((m,i)=>rxRow(m,i+1)).join("");
-
-      col.innerHTML = `
-      <div class="rx">
-        <!-- Header -->
-        <div class="rx-head">
-          <div class="rx-brand">
-            <div class="rx-logo">＋ BANGKOK HOSPITAL<br><small>KHON KAEN</small></div>
-            <div class="rx-optag">ใบสั่งยา<br><b>ผู้ป่วยนอก</b></div>
-          </div>
-          <div class="rx-pt">
-            <div class="rx-pt-grid">
-              <div><span class="l">HN :</span> <b>${esc(c.hn||"-")}</b></div>
-              <div><span class="l">ชื่อ :</span> <b>${esc(c.name||"-")}</b></div>
-              <div><span class="l">Visit :</span> ${esc(c.visitId||"-")}</div>
-              <div><span class="l">ห้อง :</span> ${esc(c.room&&c.room!=="-"?c.room:"-")}</div>
-              <div><span class="l">แพทย์ :</span> ${esc(v.provider||"-")}</div>
-              <div><span class="l">Location :</span> ${esc(v.department||"-")}</div>
-              <div><span class="l">ประเภท :</span> DAILY ORDER</div>
-              <div><span class="l">วันที่ :</span> ${esc(fmt(c.createdAt))}</div>
+      const c = cases.find(item => item.id === selectedId);
+      let html = promptForCase;
+      if (c) {
+        const ctx = c.context || {};
+        const v = ctx.visit || {};
+        const order = /^[OE][0-9]+$/.test(c.arcusOrderNumber || "") ? c.arcusOrderNumber : "";
+        const meds = Array.isArray(c.meds) ? c.meds : [];
+        const ordered = [...meds.filter(m => m.group !== "stat"), ...meds.filter(m => m.group === "stat")];
+        const notes = Array.isArray(ctx.doctorNotes) ? ctx.doctorNotes : [];
+        const room = c.room !== "-" ? c.room : "";
+        const unavailable = pendingId !== null;
+        html = `<article class="rx" aria-labelledby="patientName">
+          <header class="rx-head">
+            <div class="patient">
+              <div><h2 id="patientName" tabindex="-1">${esc(c.name || "–")}</h2>
+                <p class="patient-identifiers"><strong>HN ${esc(c.hn || "–")}</strong><span>Visit ${esc(c.visitId || "–")}</span>
+                  <span>${esc(shortId(c))}</span><span>ArcusAir ${esc(order || "–")}</span></p>
+              </div>
+              ${badge(c)}
             </div>
+            <dl class="visit-meta">
+              <div><dt>คลินิก</dt><dd>${esc(v.department || "–")}</dd></div>
+              <div><dt>แพทย์</dt><dd>${esc(v.provider || "–")}</dd></div>
+              <div><dt>ห้อง</dt><dd>${esc(room || "–")}</dd></div>
+              <div><dt>ส่งเข้าคิว</dt><dd>${esc(fmt(c.createdAt) || "–")}</dd></div>
+            </dl>
+          </header>
+          <div class="clinical">
+            ${renderAllergies(ctx.allergies)}
+            <section class="pharmacist-note"><h3>บันทึกเภสัชกร</h3><p>${esc(c.pharmacistNote || "–")}</p></section>
+            ${ctx.diagnosis || v.complaint ? `<dl class="clinical-context">
+              ${ctx.diagnosis ? `<div><dt>Diagnosis</dt><dd>${esc(ctx.diagnosis)}</dd></div>` : ""}
+              ${v.complaint ? `<div><dt>CC</dt><dd>${esc(v.complaint)}</dd></div>` : ""}
+            </dl>` : ""}
           </div>
-          <div class="rx-badge">${badge(c)}</div>
-        </div>
-
-        <!-- Clinical bar -->
-        <div class="rx-clin">
-          <div><span class="l">Diagnosis :</span> ${esc(ctx.diagnosis||"-")}</div>
-          <div><span class="l">Drug Allergy :</span> <span class="${(!alg.nkda&&(alg.items||[]).length)?"rx-alg":""}">${algTxt}</span></div>
-          <div><span class="l">CC :</span> ${esc(v.complaint||"-")}</div>
-          <div><span class="l">Pharmacy Note :</span> ${noteTxt||"-"}</div>
-        </div>
-
-        <!-- Med table -->
-        <table class="rx-table">
-          <thead><tr>
-            <th class="rx-no">NO</th><th class="rx-item">รายการ / Item</th>
-            <th class="rx-how">วิธีใช้ / How to use</th><th class="rx-qty">จำนวน</th>
-            <th class="rx-admin">Administration Instruction</th><th class="rx-cmt">Comments</th>
-            <th class="rx-store">คลัง / Store</th><th class="rx-cat">ประเภท</th>
-          </tr></thead>
-          <tbody>${rows || `<tr><td colspan="8" class="rx-empty">— ไม่มีรายการยา —</td></tr>`}</tbody>
-        </table>
-
-        ${dn.length ? `<div class="rx-drnotes"><span class="l">🩺 บันทึกแพทย์ :</span> ${dn.map((n)=>`<div class="rx-drnote"><b>${esc(n.provider||"แพทย์")}</b> — ${sanitizeNote(n.html||"")}</div>`).join("")}</div>` : ""}
-
-        <!-- Footer -->
-        <div class="rx-foot">
-          <div class="rx-ack">ข้าพเจ้ารับยาพร้อมคำแนะนำการใช้ยาแล้ว ยาที่ได้รับนั้นใช้ตามแพทย์สั่งเท่านั้น ลงนาม ..............................</div>
-          <div class="rx-sign">
-            <div>ผู้จัด <u>&nbsp;Check1&nbsp;</u> <u>&nbsp;Check2&nbsp;</u></div>
-            <div>ผู้จ่าย <u>&nbsp;${esc(c.completedBy||"")}&nbsp;&nbsp;&nbsp;&nbsp;</u></div>
-            <div>ผู้สั่ง <u>&nbsp;${esc(v.provider||"")}&nbsp;</u></div>
+          <section class="medications" aria-labelledby="medicationsTitle">
+            <div class="rx-section-title"><h3 id="medicationsTitle">รายการยา</h3><span>${ordered.length} รายการ</span></div>
+            <table class="rx-table" aria-labelledby="medicationsTitle">
+              <thead><tr><th scope="col" class="rx-no" aria-label="ลำดับ">#</th><th scope="col" class="rx-item">รายการ / Item</th>
+                <th scope="col" class="rx-how">วิธีใช้ / How to use</th><th scope="col" class="rx-qty">จำนวน</th>
+                <th scope="col" class="rx-admin">คำสั่งเพิ่มเติม</th><th scope="col" class="rx-cmt">หมายเหตุ</th>
+                <th scope="col" class="rx-store">คลัง / Store</th></tr></thead>
+              <tbody>${ordered.map(rxRow).join("") || '<tr><td colspan="7" class="rx-empty">ไม่มีรายการยา</td></tr>'}</tbody>
+            </table>
+          </section>
+          ${notes.length ? `<section class="notes" aria-labelledby="notesTitle"><h3 id="notesTitle">บันทึกแพทย์</h3>
+            ${notes.map(n => `<article class="note"><header><strong>${esc(n.provider || "แพทย์")}</strong><span>${esc(fmt(n.at))}</span></header>
+              <div class="note-body">${sanitizeNote(n.html)}</div></article>`).join("")}
+          </section>` : ""}
+          <div class="rx-foot">
+            <p>ข้าพเจ้ารับยาพร้อมคำแนะนำการใช้ยาแล้ว ยาที่ได้รับนั้นใช้ตามแพทย์สั่งเท่านั้น ลงนาม ..............................</p>
+            <div class="rx-sign"><span>ผู้จัด <u>Check1</u> <u>Check2</u></span><span>ผู้จ่าย ${esc(c.completedBy || "___")}</span>
+              <span>ผู้สั่ง ${esc(v.provider || "–")}</span>${c.sentBy ? `<span>ผู้ส่งเข้าคิว ${esc(c.sentBy)}</span>` : ""}</div>
           </div>
-          <div class="rx-meta">${esc(c.id)} · ส่ง ${esc(fmt(c.createdAt))}${c.sentBy?" · โดย "+esc(c.sentBy):""}</div>
-        </div>
+          <footer class="rx-actions">
+            <a class="back-to-queue" href="#queueHeading">กลับไปที่คิว</a>
+            ${isDone(c) ? `<span class="rx-done">จ่ายยาเสร็จแล้ว${c.completedBy ? " · " + esc(c.completedBy) : ""}${c.completedAt ? " · " + esc(fmt(c.completedAt)) : ""}</span>`
+              : `<p class="status" role="status" ${completionError ? "data-error" : ""}>${esc(completionError)}</p>
+              <button type="button" class="btn-complete" data-id="${esc(c.id)}" ${unavailable ? "disabled" : ""}>
+                ${unavailable ? "กำลังบันทึก…" : "จ่ายยาเสร็จ"}
+              </button>`}
+          </footer>
+        </article>`;
+      }
+      if (html === detailMarkup) return;
+      detailMarkup = html;
+      $("detailCol").innerHTML = html;
+      $("zoom").hidden = true;
+    }
 
-        <div class="rx-actions">
-          ${c.status !== "completed"
-            ? `<button class="btn-complete" data-id="${esc(c.id)}" type="button">✅ Complete (จ่ายยาเสร็จ)</button>`
-            : `<span class="rx-done">✅ จ่ายยาเสร็จแล้ว${c.completedBy?" · โดย "+esc(c.completedBy):""} · ${esc(fmt(c.completedAt))}</span>`}
-        </div>
-      </div>`;
-      col.querySelectorAll(".btn-complete").forEach((btn)=>btn.addEventListener("click",()=>complete(btn)));
+    function matchSearch(c, query) {
+      const digits = query.replace(/\D/g, "");
+      if (digits) return String(c.hn || "").replace(/\D/g, "").includes(digits);
+      return String(c.hn || "").toLowerCase().includes(query) ||
+        String(c.name || "").toLowerCase().includes(query);
     }
-    /* Match a case against the HN search term. Digits-only compare so a barcode
-       scan (which may include separators) still matches; partial (e.g. last 4). */
-    function matchSearch(c, q) {
-      if (!q) return true;
-      const qd = q.replace(/\D/g, "");
-      const hn = String(c.hn||"").replace(/\D/g, "");
-      if (qd) return hn.includes(qd);
-      return String(c.hn||"").toLowerCase().includes(q.toLowerCase())
-          || String(c.name||"").toLowerCase().includes(q.toLowerCase());
+
+    function setDoneOpen(open) {
+      $("doneToggle").setAttribute("aria-expanded", String(open));
+      $("doneList").hidden = !open;
     }
+
     function render() {
-      const q = ($("search").value||"").trim();
-      // Waiting sorted by sent time (oldest first → longest waiting on top).
-      const waiting = _cases.filter((c)=>c.status!=="completed" && matchSearch(c,q)).sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
-      const done = _cases.filter((c)=>c.status==="completed" && matchSearch(c,q)).sort((a,b)=>String(b.completedAt||b.createdAt).localeCompare(String(a.completedAt||a.createdAt)));
+      const query = $("search").value.trim().toLowerCase();
+      $("searchClear").hidden = !query;
+      const visible = cases.filter(c => matchSearch(c, query));
+      if (!visible.some(c => c.id === selectedId)) selectedId = null;
+      const waiting = visible.filter(c => !isDone(c)).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+      const done = visible.filter(isDone).sort((a, b) => String(b.completedAt || b.createdAt).localeCompare(String(a.completedAt || a.createdAt)));
+      const focusId = document.activeElement?.closest(".lcard")?.dataset.id;
       $("waitCount").textContent = waiting.length;
       $("doneCount").textContent = done.length;
-      $("waitList").innerHTML = waiting.length ? waiting.map(listCard).join("") : `<div class="empty">ไม่มีเคสรอจ่าย</div>`;
-      $("doneList").innerHTML = done.length ? done.map(listCard).join("") : `<div class="empty">— ยังไม่มี —</div>`;
-      $("doneSec").classList.toggle("collapsed", !_doneOpen);
-      document.querySelectorAll(".lcard").forEach((el)=>el.addEventListener("click",()=>{ _sel=el.dataset.id; render(); renderDetail(); }));
+      $("waitList").innerHTML = waiting.map(listCard).join("") ||
+        `<p class="empty">${query ? "ไม่พบเคสรอจ่ายที่ตรงกับการค้นหา" : "ไม่มีเคสรอจ่าย"}</p>`;
+      $("doneList").innerHTML = done.map(listCard).join("") ||
+        `<p class="empty">${query ? "ไม่พบเคสที่จ่ายแล้วตรงกับการค้นหา" : "ยังไม่มีเคสที่จ่ายแล้ว"}</p>`;
+      if (focusId) [...document.querySelectorAll(".lcard")].find(el => el.dataset.id === focusId)?.focus({preventScroll: true});
       renderDetail();
+      return visible;
     }
-    async function complete(btn) {
-      btn.disabled = true; const orig = btn.textContent; btn.textContent = "⏳ …";
-      try {
-        const r = await fetch(`/api/opd-queue/${encodeURIComponent(btn.dataset.id)}`, {
-          method:"PUT", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ action:"complete", user:"" }),
-        });
-        let j = {}; try { j = await r.json(); } catch(_) {}
-        if (!r.ok || !(j&&j.ok)) throw new Error((j&&j.error) || `HTTP ${r.status}`);
-        await load();                 // reloads → case moves to the เสร็จแล้ว section
-      } catch (e) {
-        btn.disabled=false; btn.textContent=orig;
-        $("status").textContent = "❌ Complete ไม่สำเร็จ: " + (e.message||e);
-        alert("จ่ายยาเสร็จไม่สำเร็จ: " + (e.message||e) + "\n(หากขึ้น 401/403 หรือ 404 ให้รีสตาร์ท pharmacy server)");
-      }
-    }
-    function renderStats(s) {
-      s = s||{};
-      $("stats").innerHTML = `
-        <div class="stat wait"><div class="k">รอจ่าย</div><div class="v">${s.waiting||0}</div></div>
-        <div class="stat done"><div class="k">เสร็จแล้ว</div><div class="v">${s.completed||0}</div></div>
-        <div class="stat o2"><div class="k">รอ &gt; 2 ชม.</div><div class="v">${s.over2h||0}</div></div>
-        <div class="stat o4"><div class="k">รอ &gt; 4 ชม.</div><div class="v">${s.over4h||0}</div></div>
-        <div class="stat o6"><div class="k">รอ &gt; 6 ชม.</div><div class="v">${s.over6h||0}</div></div>
-        <div class="stat avg"><div class="k">เฉลี่ยรอ</div><div class="v">${waitTxt(s.avgWaitMin||0)}</div></div>`;
-    }
-    async function load() {
-      const from = $("from").value||todayStr(), to = $("to").value||from;
-      try {
-        const r = await fetch(`/api/opd-queue?from=${from}&to=${to}`, { cache:"no-store" });
-        const j = await r.json();
-        _cases = (j&&j.queue)||[];
-        renderStats(j&&j.stats);
-        $("status").textContent = "";
+
+    function selectCase(id) {
+      if (selectedId !== id) {
+        selectedId = id;
+        completionError = "";
+        const c = cases.find(item => item.id === id);
+        if (c && isDone(c)) setDoneOpen(true);
         render();
-      } catch (e) { $("status").textContent = "โหลดไม่สำเร็จ: "+e; }
-    }
-    $("doneToggle").addEventListener("click", ()=>{ _doneOpen=!_doneOpen; $("doneSec").classList.toggle("collapsed",!_doneOpen); });
-
-    // Search (HN / barcode). Filter live; on Enter (scanner sends Enter) or a
-    // single match, auto-open that case.
-    function applySearch(pickSingle) {
-      render();
-      if (pickSingle) {
-        const q = ($("search").value||"").trim();
-        const hits = _cases.filter((c)=>matchSearch(c,q));
-        if (q && hits.length === 1) { _sel = hits[0].id; render(); renderDetail(); }
+      }
+      const heading = $("patientName");
+      if (heading) {
+        $("detailCol").scrollTop = 0;
+        heading.focus({preventScroll: true});
+        if (matchMedia("(max-width: 900px)").matches) heading.scrollIntoView({block: "start"});
       }
     }
-    $("search").addEventListener("input", ()=>applySearch(false));
-    $("search").addEventListener("keydown", (e)=>{ if (e.key==="Enter") { e.preventDefault(); applySearch(true); } });
-    $("searchClear").addEventListener("click", ()=>{ $("search").value=""; render(); $("search").focus(); });
 
-    // Hover a drug photo → floating enlarged image.
-    const zoom = $("zoom"), zoomImg = $("zoomImg");
-    document.addEventListener("mouseover", (e)=>{
-      const img = e.target.closest && e.target.closest("img.med-photo");
-      if (!img || !img.getAttribute("src")) return;
-      zoomImg.src = img.src; zoom.style.display = "block"; moveZoom(e);
-    });
-    document.addEventListener("mousemove", (e)=>{ if (zoom.style.display==="block") moveZoom(e); });
-    document.addEventListener("mouseout", (e)=>{
-      if (e.target.closest && e.target.closest("img.med-photo")) zoom.style.display = "none";
-    });
-    function moveZoom(e){
-      const pad=16, w=360, h=360;
-      let x=e.clientX+pad, y=e.clientY+pad;
-      if (x+w>innerWidth) x=e.clientX-w-pad;
-      if (y+h>innerHeight) y=Math.max(8, innerHeight-h-8);
-      zoom.style.left=x+"px"; zoom.style.top=y+"px";
+    function renderStats(stats = {}) {
+      const waiting = count(stats.waiting);
+      const overdue = [count(stats.over2h), count(stats.over4h), count(stats.over6h)];
+      // Server counts are exclusive for 2–4h, 4–6h and 6h+.
+      const bands = [Math.max(0, waiting - overdue.reduce((sum, n) => sum + n, 0)), ...overdue];
+      $("totalWait").textContent = stats.waiting ?? "–";
+      $("totalDone").textContent = stats.completed ?? "–";
+      $("averageWait").textContent = waiting ? waitTxt(count(stats.avgWaitMin)) : "–";
+      const tiers = ["fresh", "w2", "w4", "w6"];
+      $("waitScale").innerHTML = bands.map((n, i) => n ? `<span class="${tiers[i]}" style="flex:${n}"></span>` : "").join("");
+      $("waitLegend").querySelectorAll("strong").forEach((el, i) => { el.textContent = stats.waiting == null ? "–" : bands[i]; });
     }
 
-    $("from").value = todayStr(); $("to").value = todayStr();
+    async function load() {
+      const id = ++requestId;
+      const from = $("from").value || todayStr();
+      const to = $("to").value || from;
+      const params = new URLSearchParams({from, to});
+      const range = params.toString();
+      if (loadedRange !== range) {
+        cases = [];
+        loadedRange = "";
+        renderStats();
+        render();
+        setStatus("กำลังโหลดคิว…");
+      }
+      if (to < from) {
+        setStatus("วันที่สิ้นสุดต้องตรงกับหรือหลังวันที่เริ่มต้น", true);
+        return;
+      }
+      try {
+        const r = await fetch("/api/opd-queue?" + params, {cache: "no-store"});
+        if (!r.ok) throw new Error(String(r.status));
+        const j = await r.json();
+        if (j.ok === false || !Array.isArray(j.queue)) throw new Error("invalid queue");
+        if (id !== requestId) return;
+        loadedRange = range;
+        cases = j.queue;
+        renderStats(j.stats || {});
+        setStatus("");
+        render();
+      } catch {
+        if (id !== requestId) return;
+        const stale = loadedRange === range;
+        setStatus(stale ? "โหลดคิวล่าสุดไม่สำเร็จ กำลังแสดงข้อมูลที่โหลดไว้" : "โหลดคิวไม่สำเร็จ กดลองโหลดใหม่", true);
+      }
+    }
+
+    async function complete(id) {
+      if (pendingId || id !== selectedId || !cases.some(c => c.id === id && !isDone(c))) return;
+      pendingId = id;
+      completionError = "";
+      renderDetail();
+      try {
+        const url = "/api/opd-queue/" + encodeURIComponent(id);
+        const r = await fetch(url, {
+          method: "PUT", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({action: "complete", user: ""})
+        });
+        const j = await r.json();
+        if (!r.ok || !j.ok) throw new Error(j.error || String(r.status));
+        requestId++;
+        const c = cases.find(item => item.id === id);
+        if (c) Object.assign(c, j.case || {status: "completed", completedAt: new Date().toISOString()});
+        setDoneOpen(true);
+        render();
+        await load();
+      } catch {
+        const message = "บันทึกการจ่ายยาไม่สำเร็จ ลองกดจ่ายยาเสร็จอีกครั้ง";
+        if (id === selectedId) completionError = message;
+        else setStatus(message, true);
+      } finally {
+        pendingId = null;
+        renderDetail();
+      }
+    }
+
+    $("doneToggle").addEventListener("click", event => setDoneOpen(event.currentTarget.getAttribute("aria-expanded") !== "true"));
+    document.querySelector(".queue-pane").addEventListener("click", event => {
+      const card = event.target.closest(".lcard");
+      if (card) selectCase(card.dataset.id);
+    });
+    $("detailCol").addEventListener("click", event => {
+      const action = event.target.closest(".btn-complete");
+      if (action) complete(action.dataset.id);
+      const photo = event.target.closest(".rx-photo")?.querySelector("img");
+      if (photo) {
+        $("zoom").hidden = true;
+        $("photoFull").src = photo.src;
+        $("photoFull").alt = photo.alt;
+        $("photoDialog").showModal();
+      }
+    });
+
+    const search = $("search");
+    search.addEventListener("input", render);
+    search.addEventListener("keydown", event => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      const hits = render();
+      if (search.value.trim() && hits.length === 1) selectCase(hits[0].id);
+    });
+    $("searchClear").addEventListener("click", () => {
+      search.value = "";
+      render();
+      search.focus();
+    });
+
+    const zoom = $("zoom");
+    function moveZoom(event) {
+      const edge = 10;
+      const gap = 14;
+      const x = event.clientX + gap + zoom.offsetWidth <= innerWidth - edge
+        ? event.clientX + gap : event.clientX - gap - zoom.offsetWidth;
+      const y = Math.min(event.clientY + gap, innerHeight - zoom.offsetHeight - edge);
+      zoom.style.left = Math.max(edge, x) + "px";
+      zoom.style.top = Math.max(edge, y) + "px";
+    }
+    $("detailCol").addEventListener("pointerover", event => {
+      const photo = event.target.closest(".rx-photo")?.querySelector("img");
+      if (!photo?.naturalWidth || event.pointerType !== "mouse") return;
+      $("zoomImg").src = photo.src;
+      zoom.hidden = false;
+      moveZoom(event);
+    });
+    $("detailCol").addEventListener("pointermove", event => { if (!zoom.hidden) moveZoom(event); });
+    $("detailCol").addEventListener("pointerout", event => {
+      if (event.target.closest(".rx-photo") && !event.target.closest(".rx-photo").contains(event.relatedTarget)) zoom.hidden = true;
+    });
+
+    $("from").value = todayStr();
+    $("to").value = $("from").value;
     $("refresh").addEventListener("click", load);
     $("from").addEventListener("change", load);
     $("to").addEventListener("change", load);
-    // Keep the barcode-scanner focus ready.
-    setTimeout(()=>$("search").focus(), 300);
+    if (matchMedia("(pointer: fine)").matches) search.focus({preventScroll: true});
     load();
     setInterval(load, 15000);
   </script>

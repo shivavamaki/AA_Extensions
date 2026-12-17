@@ -1085,10 +1085,11 @@
       || document.querySelector('md-select#storeid');
     if (!store) return "";
     const selected = store.querySelector("md-select-value .md-text")
-      || store.querySelector("md-select-value .ng-binding");
+      || store.querySelector("md-select-value .ng-binding")
+      || store.querySelector("md-select-value");
     const text = String(selected?.textContent || "").replace(/\s+/g, " ").trim();
-    if (text) return text;
-    return String(store.getAttribute("aria-label") || "").replace(/^Store:\s*/i, "").trim();
+    const label = text || store.getAttribute("aria-label") || "";
+    return label.replace(/^(?:Select\s+)?Store\s*:?\s*$/i, "").replace(/^Store\s*:\s*/i, "").trim();
   }
 
   function detectPharmacyType() {

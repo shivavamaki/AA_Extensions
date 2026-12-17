@@ -9,6 +9,9 @@ test("manifest resources and popup controls are complete, with no duplicate IDs 
  const registrations=manifest.content_scripts.flatMap(s=>(s.js||[]).flatMap(f=>s.matches.map(host=>[host,s.world||"ISOLATED",f].join("|"))));
  assert.equal(new Set(registrations).size,registrations.length);
  for(const s of manifest.content_scripts) for(const f of [...s.js||[],...s.css||[]]) assert(fs.existsSync(path.join(root,f)),f);
+ const callerFrame=prefix+"queue-caller-frame.html";
+ assert(fs.existsSync(path.join(root,callerFrame)));
+ assert(manifest.host_permissions.includes("http://10.134.10.91/*"));
  const html=read("popup.html"),ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
  assert.equal(new Set(ids).size,ids.length);
  const section=html.match(/<section[^>]+id="tab-automate"[\s\S]*?<\/section>/)[0];
@@ -23,16 +26,21 @@ test("combined worker boots and each message protocol has exactly one response o
  const listeners=event(),downloads=[],alarms=[];
  const chrome={runtime:{onMessage:listeners,onStartup:event(),onInstalled:event(),lastError:null,getURL:f=>"chrome-extension://test/"+f},
  tabs:{onRemoved:event(),onUpdated:event()},debugger:{onEvent:event(),onDetach:event()},storage:{local:area(),session:area()},alarms:{onAlarm:event(),create:(...a)=>alarms.push(a)}};
- const context=vm.createContext({chrome,console,URL,TextEncoder,AbortController,setTimeout,clearTimeout,crypto:{randomUUID},fetch:async()=>({ok:true,status:200,text:async()=>'{"synthetic":true}',json:async()=>({synthetic:true})})});
+ const context=vm.createContext({chrome,console,URL,URLSearchParams,TextEncoder,AbortController,AbortSignal,setTimeout,clearTimeout,crypto:{randomUUID},fetch:async()=>({ok:true,status:200,text:async()=>'{"synthetic":true}',json:async()=>({ok:true,queue:[]})})});
  context.self=context;context.importScripts=(...files)=>files.forEach(f=>vm.runInContext(read(f),context,{filename:f}));
  chrome.downloads={download:(options,callback)=>{downloads.push(options);callback(downloads.length)}};
- vm.runInContext(read("background.js"),context,{filename:"background.js"});assert.equal(alarms.length,1);
- const request=async msg=>{const replies=[];let owners=0;
- for(const fn of listeners.listeners)if(fn(msg,{tab:{id:12,url:"https://arcusair.bdms.co.th/"},frameId:0},r=>replies.push(r))===true)owners++;
+ vm.runInContext(read("background.js"),context,{filename:"background.js"});
+ assert.deepEqual(alarms.map(([name])=>name).sort(),["bkn-auto-stock-picking","bkn-mobile-auto-retry"]);
+ const request=async (msg,sender={tab:{id:12,url:"https://arcusair.bdms.co.th/"},frameId:0})=>{const replies=[];let owners=0;
+ for(const fn of listeners.listeners)if(fn(msg,sender,r=>replies.push(r))===true)owners++;
  await new Promise(r=>setTimeout(r,15));assert.equal(owners,1,msg.type);assert.equal(replies.length,1,msg.type);return replies[0];};
  for(const msg of [{type:"tabSettingsInit"},{type:"downloadJson",data:{}},{type:"downloadMedImage",imageUrl:"https://example.test/a",filename:"a.jpg"},
  {type:"paperlessReviewSave",snapshot:{sessionId:randomUUID(),events:[],eventCount:0}},
  {type:"serverGet",url:"http://localhost:8765/test"},{type:"BKN_SERVER_PROXY",url:"http://localhost:8765/test"}])assert((await request(msg)).ok,msg.type);
+ const workbench="https://arcusair.bdms.co.th/#!/pharmacy/dispenseworkbench/pharmacy/dispense";
+ const queueReply=await request({type:"OPD_DISPENSING_LIST",server:"http://10.134.110.81:8765",from:"2026-12-15",to:"2026-12-15"},
+   {url:workbench,tab:{id:14,url:workbench},frameId:0});
+ assert.equal(queueReply.queue.length,0);
  for(const fn of listeners.listeners)assert.notEqual(fn({type:"unknown-protocol"},{},()=>assert.fail("unknown response")),true);
  assert.equal(downloads.length,2);
 });

@@ -137,6 +137,8 @@
         "src/features/automate/content/auto-override.js",
         "src/features/automate/content/panel.js",
         "src/features/automate/content/automation.js",
+        "src/features/automate/content/opd-dispensing-view.js",
+        "src/features/automate/content/opd-queue-link.js",
         "src/features/automate/content/boot.js",
         "src/features/automate/content/ipfill_panel.js",
         "src/features/automate/content/drug-image.js",

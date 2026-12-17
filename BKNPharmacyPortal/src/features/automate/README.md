@@ -41,6 +41,16 @@ The original Automate directory is retained as a fallback; the portal is self-co
 - Combined isolated scripts compile without global declaration collisions.
 - Live authenticated Arcus/CDP actions, actual downloads, and pharmacy-server writes still require a workstation smoke check; tests used synthetic data and mocked services.
 
+## Dispensing mode
+
+From the outpatient pharmacist workbench, **ส่งไปห้องจ่ายยา** saves the number shown in **Order Details** with the queue case. Press **Dispensing mode** in Arcus Auto to open the queue sidebar. Select a case to set **Status** to **All**, search the exact **Order Number**, and open the matching first result in ArcusAir. Use the native ArcusAir **Dispense** toolbar button and manually confirm the dispense. The **เรียกคิว** button in the queue row opens Queue Caller.
+
+Dispensing mode tracks staff clicks on the native Dispense and confirmation buttons for the linked case. The queue case closes after ArcusAir shows **Dispensed** and the pharmacy server verifies the linked patient visit. The overlay keeps its queue and selection through workbench and native Dispense page changes until the user clicks **ปิด**. ArcusAir warnings appear in front of the overlay for review. If the queue save fails, **ลองบันทึกอีกครั้ง** retries the queue save.
+
+The sidebar loads queue summaries, and the native workbench shows the selected patient's order, OPD summary, laboratory results, and medication history. The history pane docks between the queue and the order when there is room and below the queue on narrower layouts. The pharmacy server supplies the full case when it needs to verify a dispensing request.
+
+The Queue Caller control above the sidebar opens a small extension window containing the caller iframe. Its top-level extension origin allows the caller's session cookies using the existing host permission. Press the control again to focus the existing window, or open the caller in its own tab.
+
 Run from EXT:
 
 ```powershell
