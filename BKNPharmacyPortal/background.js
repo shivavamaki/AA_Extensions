@@ -545,6 +545,20 @@ function _arcusSetupXhrTap() {
 /* ─────────────────────────────────────────────────────────────────────────
    Unified message listener
 ───────────────────────────────────────────────────────────────────────── */
+// Research requests are accepted only from the pinned Arcus Scraper extension
+// in the active Arcus workbench tab. The portal content script verifies the
+// selected order/visit before doing any clinical retrieval.
+chrome.runtime.onMessageExternal.addListener((msg,sender,sendResponse)=>{
+  if(sender.id!=="fpgpdmfbjdfgepodbhnpimnlkihkdhfc"||!["BKN_RESEARCH_CONTEXT","BKN_RESEARCH_EPISODE"].includes(msg?.type)||
+     !sender.tab?.id||sender.frameId!==0||!sender.url?.startsWith("https://arcusair.bdms.co.th/")||
+     !/^[A-Z]\d{8,}$/.test(msg.orderNumber||"")||!Number.isFinite(msg.cutoff)){
+    sendResponse({ok:false});return false;
+  }
+  chrome.tabs.sendMessage(sender.tab.id,{type:msg.type,orderNumber:msg.orderNumber,cutoff:msg.cutoff},{frameId:0})
+    .then(response=>sendResponse(response||{ok:false}),()=>sendResponse({ok:false}));
+  return true;
+});
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg?.type === 'IV_ATB_SCAN_CONTEXT') {
     if (!sender.url?.startsWith(chrome.runtime.getURL('src/features/iv-worklist/page-iv-worklist.html'))) {

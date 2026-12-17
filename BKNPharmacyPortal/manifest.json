@@ -5,6 +5,9 @@
   "version_name": "3.70.0 - OPD Dispensing mode",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzP9KPTBvryIH7rdPZ9RDvBKHZI1DzJHiOCfKJUWlupAlSZ1UiIZKIHWLww6kEXdACU1phvahaG6+2aLgzCToNv5YuKmBAoNlDu4Lm7xYUm62gEok3Y21jbZ/NUZJUh1Clz9ruMtQo95QNHoFx4aOHuLdMPJ9HXHlOA7DGVkaxtNbCeaOxkntUvJMtOk3771RD2Dxfl9Ad8kgOOa+cjYrZwDYJ187LZyk3CU/57xqtACPVCaYfj/xVcWOZwdulCd0IUXqLuhKDnp1Y/DNL40o9O5hEvOBJbOZmCqFPvlulpffjybE1xO/hkxPc+/yZRQ3r2Y4Iopjm1eYM9idygLHdwIDAQAB",
   "description": "BKN Hospital Pharmacy Portal — popup workspace, IV/aux labels, IPD queue, reports, KPI, knowledge hub, discharge process tools, medication stickers, allergy cards, ADR Drug Timeline. All persistent data flows through the pharmacy server.",
+  "externally_connectable": {
+    "ids": ["fpgpdmfbjdfgepodbhnpimnlkihkdhfc"]
+  },
   "permissions": [
     "activeTab",
     "tabs",
@@ -94,6 +97,7 @@
         "src/features/adrtimeline/content-adrtimeline.js",
         "src/features/home-med/content-home-med.js",
         "src/features/home-med/opd-labs.js",
+        "src/features/home-med/opd-research-context.js",
         "src/features/home-med/content-opd-review.js",
         "src/features/hmr/content-hmr.js",
         "src/features/hmq/content-hmq.js",

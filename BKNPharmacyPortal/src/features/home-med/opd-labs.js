@@ -7,14 +7,15 @@
     if (Number.isNaN(date.getTime())) return '';
     return new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
   }
-  function normalize(raw, context, today = dateKey(Date.now())) {
+  function normalize(raw, context, today = dateKey(Date.now()), asOf = null) {
     if (!Array.isArray(raw?.labresult)) throw Error('Invalid lab result response.');
     const seen = new Set();
     return raw.labresult.filter(report => {
       if (report.statusflag === 'D') return false;
       if (report.patientuid && uid(report.patientuid) !== context.patientuid) return false;
       if (report.patientvisituid && uid(report.patientvisituid) !== context.patientvisituid) return false;
-      return dateKey(report.resultdate) === today;
+      const recorded = Date.parse(report.resultdate);
+      return Number.isFinite(asOf) ? Number.isFinite(recorded) && recorded <= asOf : dateKey(report.resultdate) === today;
     }).map(report => {
       const rows = (Array.isArray(report.resultvalues) ? report.resultvalues : []).map(item => ({
         name:String(item.name || item.shorttext || 'Test'),
@@ -29,7 +30,7 @@
       return {name:String(report.orderitemuid?.name || 'Laboratory results'),at:report.resultdate,rows};
     }).filter(report => report && report.rows.length).sort((a,b) => new Date(b.at)-new Date(a.at));
   }
-  async function load(context, liveHeaders, request) {
+  async function load(context, liveHeaders, request, {asOf = null} = {}) {
     if (!validId(context.patientuid) || !validId(context.patientvisituid)) throw Error('Patient visit context is unavailable.');
     const headers = {'content-type':'application/json;charset=UTF-8',appname:'ARCUSAIR',utcoffset:'420'};
     for (const [key,value] of Object.entries(liveHeaders || {})) {
@@ -69,7 +70,7 @@
       if (!Array.isArray(raw?.labresult)) throw Error('Invalid lab result response.');
       reports.push(...raw.labresult);
     }
-    return normalize({labresult:reports}, context);
+    return normalize({labresult:reports}, context, undefined, asOf);
   }
   globalThis.BKNOpdLabs = {dateKey,normalize,load};
 })();

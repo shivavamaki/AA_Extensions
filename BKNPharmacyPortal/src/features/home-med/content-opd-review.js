@@ -567,6 +567,34 @@
       }
     });
   }
+  async function collectResearchContext(message) {
+    const panel=[...document.querySelectorAll(selector)].find(el=>el.getClientRects().length&&readOrderNumber(orderHeading(el))===message.orderNumber);
+    if(!panel)return {ok:false};
+    const heading=orderHeading(panel);
+    const orderNumber=readOrderNumber(heading);
+    const cutoff=BKNOpdResearchContext.indexTime(panel.querySelector("#orderdetailtable tbody tr td:last-child")?.textContent);
+    if(!orderNumber||cutoff===null||cutoff!==message.cutoff)return {ok:false};
+    // Wait for the existing portal session to resolve the selected patient's
+    // visit. A different or closed panel must never supply research context.
+    const deadline=Date.now()+10000;
+    while(Date.now()<deadline&&(!active?.context||active.panel!==panel)){
+      if(!panel.isConnected||readOrderNumber(orderHeading(panel))!==orderNumber)return {ok:false};
+      await new Promise(resolve=>setTimeout(resolve,200));
+    }
+    const state=active;
+    if(!state?.context||state.panel!==panel||!isCurrent(state)||readOrderNumber(orderHeading(panel))!==orderNumber)return {ok:false};
+    const request=message=>requestArcus(state,message);
+    const data=message.type==="BKN_RESEARCH_EPISODE"
+      ? await (state.researchEpisode ||= BKNOpdResearchContext.loadEpisode(state.context,state.arcusHeaders,request,cutoff,orderNumber).catch(()=>null))
+      : await (state.researchContext ||= BKNOpdResearchContext.load(state.context,state.arcusHeaders,request,cutoff).catch(()=>null));
+    if(!isCurrent(state)||readOrderNumber(orderHeading(panel))!==orderNumber)return {ok:false};
+    return {ok:!!data,data};
+  }
+  chrome.runtime.onMessage.addListener((message,sender,reply)=>{
+    if(!["BKN_RESEARCH_CONTEXT","BKN_RESEARCH_EPISODE"].includes(message?.type)||sender.id!==chrome.runtime.id)return false;
+    collectResearchContext(message).then(reply,()=>reply({ok:false}));
+    return true;
+  });
   async function loadLabs(state, headers) {
     try {
       const reports = await BKNOpdLabs.load(state.context, headers, message => requestArcus(state, message));
