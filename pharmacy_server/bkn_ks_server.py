@@ -109,6 +109,7 @@ import mobile_preparation_auto
 import hm_report_cache
 import hm_report_loading
 import report_sessions
+import med_image_thumbnails
 
 SERVER_VERSION = '3.64.4'
 import hm_meal_slots
@@ -161,12 +162,12 @@ AUTH_DIR      = DATA_DIR / 'auth'
 AUTH_FILE     = AUTH_DIR / 'users.json'
 MED_IMAGES_DIR = DATA_DIR / 'med-images'
 # Extensions probed (in order) by the /med-image/:code route before scanning.
-MED_IMAGE_EXTS = ('jpg', 'jpeg', 'png', 'jfif', 'webp', 'gif', 'jxl')
+MED_IMAGE_EXTS = ('jpg', 'jpeg', 'png', 'jfif', 'webp', 'gif', 'avif', 'jxl')
 # Explicit MIME types — Python's mimetypes returns None for webp/jxl/jfif.
 _IMAGE_MIME = {
     '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.jfif': 'image/jpeg',
     '.png': 'image/png', '.gif': 'image/gif',
-    '.webp': 'image/webp', '.jxl': 'image/jxl',
+    '.webp': 'image/webp', '.avif': 'image/avif', '.jxl': 'image/jxl',
 }
 KS_FILES_DIR  = DATA_DIR / 'ks' / 'files'
 SCHEDULE_DIR      = DATA_DIR / 'schedule'
@@ -4249,7 +4250,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header('Content-Type',   'application/json; charset=utf-8')
         if local_only or urllib.parse.urlsplit(self.path).path.startswith(('/api/report-sessions', '/api/medication-preparations',
-                '/api/mobile-preparation/auto', '/api/opd-medication-check')):
+                '/api/mobile-preparation/auto', '/api/opd-medication-check', '/med-image/')):
             self.send_header('Cache-Control', 'no-store')
         self.send_header('Content-Length', str(len(body)))
         if not local_only:
@@ -4564,7 +4565,7 @@ class Handler(BaseHTTPRequestHandler):
             content_type = mimetypes.guess_type(str(target))[0] or 'application/octet-stream'
         else:
             html = target.read_text(encoding='utf-8-sig').replace(
-                '../../shared/shared-data-client.js', '/static/hm-hosted.js?v=20261220-payload')
+                '../../shared/shared-data-client.js', '/static/hm-hosted.js?v=20261220-session')
             # Download scripts in parallel, execute in the existing dependency order.
             html = re.sub(r'<script(\s+src=)', r'<script defer\1', html)
             data = html.encode('utf-8')
@@ -4752,13 +4753,14 @@ class Handler(BaseHTTPRequestHandler):
             if match is None:
                 try:
                     for p in MED_IMAGES_DIR.iterdir():
-                        if p.is_file() and p.stem == code:
+                        if p.stem == code and p.is_file():
                             match = p; break
                 except OSError:
                     pass
             if match is None:
                 self.send_json(404, {'error': 'File not found'}); return
-            self._serve_file(match, None); return
+            params = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+            self._serve_med_photo(match, thumbnail=params.get('size') == ['512']); return
 
         # ── Med images ─────────────────────────────────────────
         if clean.startswith('/med-images/'):
@@ -5029,10 +5031,45 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(403, {'error': 'Forbidden'}); return
         self._serve_file(target, content_type)
 
-    def _serve_file(self, path, content_type, *, local_only=False):
+    def _image_not_modified(self, etag):
+        if self.headers.get('If-None-Match') != etag:
+            return False
+        self.send_response(304)
+        self.send_header('Cache-Control', 'private, no-cache')
+        self.send_header('ETag', etag)
+        self._cors()
+        self.end_headers()
+        return True
+
+    def _serve_med_photo(self, path, *, thumbnail=False):
+        try:
+            version = med_image_thumbnails.source_version(path)
+        except OSError:
+            self.send_json(404, {'error': 'File not found'}); return
+        if thumbnail:
+            etag = f'"{version}-{med_image_thumbnails.THUMB_VERSION}"'
+            if self._image_not_modified(etag):
+                return
+            encoded = med_image_thumbnails.thumbnail(path, version)
+            if encoded is not None:
+                data, mime = encoded
+                self.send_response(200)
+                self.send_header('Content-Type', mime)
+                self.send_header('Content-Length', str(len(data)))
+                self.send_header('Cache-Control', 'private, no-cache')
+                self.send_header('ETag', etag)
+                self._cors()
+                self.end_headers()
+                self.wfile.write(data)
+                return
+        self._serve_file(path, None, etag=f'"{version}-original"')
+
+    def _serve_file(self, path, content_type, *, local_only=False, etag=None):
         p = Path(path)
         if not p.exists() or not p.is_file():
             self.send_json(404, {'error': 'File not found'}); return
+        if etag and self._image_not_modified(etag):
+            return
         # Python's mimetypes doesn't know webp/jxl/jfif — map them explicitly so
         # the browser renders med images in <img> instead of downloading them.
         ct = (content_type
@@ -5046,6 +5083,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Cache-Control', 'private, max-age=3600')
             self.send_header('Cross-Origin-Resource-Policy', 'same-origin')
         else:
+            if etag:
+                self.send_header('Cache-Control', 'private, no-cache')
+                self.send_header('ETag', etag)
             self._cors()
         self.end_headers()
         with p.open('rb') as f:
@@ -6202,11 +6242,12 @@ def _load_home_med_report(ctx, force_live=False):
 
 
 def _build_session_report(request, context):
-    # New sessions use the shared cache; explicit refresh requests remain live.
+    # A hosted session persists its source for later editing and printing.
+    # Wait for the current orders (or an in-flight prebuild for this visit).
     body = {'context': context, 'forceLive': True}
     rtype = 'report-home-med-opd' if request['reportType'] == 'home-med-opd' else 'report-home-med-api'
     if rtype == 'report-home-med-api':
-        return _load_home_med_report(context, bool(context.get('_hmForceLive')))
+        return _load_home_med_report(context, force_live=True)
 
     # ── OPD Home Medication Sheet: DAILY ORDER meds via getallorderitem ──
     if rtype == 'report-home-med-opd':

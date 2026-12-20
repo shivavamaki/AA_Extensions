@@ -7,10 +7,11 @@ const code=fs.readFileSync(path.join(__dirname,'../../pharmacy_server/www/static
 const boundaryCode=fs.readFileSync(path.join(__dirname,'../src/shared/hm-report-boundary.js'),'utf8');
 const pageCode=fs.readFileSync(path.join(__dirname,'../src/features/home-med/page-home-med.js'),'utf8');
 const reconcileCode=pageCode.slice(pageCode.indexOf('async function _refreshReconContextFromArcus('),pageCode.indexOf('const PRINT_CONTROL_DEFAULTS'));
+const toolbarCode=pageCode.slice(pageCode.indexOf('function bindToolbar()'),pageCode.indexOf('function updatePageCounterTotal()'));
 const id='a'.repeat(32);
 let record={id,status:'ready',revision:2,request:{reportType:'home-med-ipd',identity:{patientUid:'p',visitUid:'v'}},source:{ok:true,patient:{},meds:[]},edits:{}};
 let conflict=false;
-function boot(resume=false, creationGate=null, handoff="") {
+function boot(resume=false, creationGate=null, handoff="", buildGate=null, renderGate=null) {
  const handlers={},calls=[];let button,received;
  function element(tag){return {tag,textContent:'',disabled:false,hidden:false,setAttribute(){},append(){},querySelector(){return this},addEventListener(n,f){this[n==='click'?'_click':n]=f},click(){if(this._click)return this._click({preventDefault(){}})}};}
  const revert={};
@@ -39,10 +40,14 @@ function boot(resume=false, creationGate=null, handoff="") {
    assert.equal(body.expectedRevision,record.revision);record={...record,revision:record.revision+1,edits:body.edits};
   }
   if(url.endsWith('/refresh'))record={...record,revision:record.revision+2,edits:{}};
+  if(buildGate && url==='/api/report-sessions' && opts.method==='POST') {
+   return {ok:true,json:async()=>({...structuredClone(record),status:'building',source:null})};
+  }
+  if(buildGate && url==='/api/report-sessions/'+id) await buildGate;
   return {ok:true,json:async()=>structuredClone(record)};
  };
  vm.createContext(sandbox);vm.runInContext(boundaryCode,sandbox);vm.runInContext(code,sandbox);
- sandbox.HMHosted.subscribe('LOAD_MED_TABLE','payload_sheet',m=>received=m);
+ sandbox.HMHosted.subscribe('LOAD_MED_TABLE','payload_sheet',m=>{received=m;return renderGate;});
  return {sandbox,calls,revert,button,handlers,get received(){return received}};
 }
 (async()=>{
@@ -65,8 +70,22 @@ function boot(resume=false, creationGate=null, handoff="") {
  await b.sandbox.fetchAndRenderReconcile();
  assert.equal(reconcileMeds.length,16);
  assert.equal(b.sandbox._context.incusToken,'arcus-secret','capture token must not replace report credentials');
- const liveRefresh=await b.sandbox.BKNData.serverFetch('/api/report/home-med-api',{body:JSON.stringify({forceLive:true})});
- assert.equal(liveRefresh.ok,true);
+ const toolbarElements={btnPrint:{},btnPdf:{},btnRevert:{}};
+ b.sandbox.document.getElementById=key=>toolbarElements[key];
+ b.sandbox._hostedSheetLoading=false;
+ b.sandbox._persistTimer=null;
+ b.sandbox.clearTimeout=clearTimeout;
+ b.sandbox.location.reload=()=>{throw new Error('Hosted Revert must not reload the page')};
+ b.sandbox.fetchAndRender=async(forceLive)=>{
+  assert.equal(forceLive,true);
+  const refreshed=await b.sandbox.BKNData.serverFetch('/api/report/home-med-api',{body:JSON.stringify({forceLive})});
+  assert.equal(refreshed.ok,true);
+ };
+ vm.runInContext(toolbarCode,b.sandbox);
+ b.sandbox.bindToolbar();
+ await toolbarElements.btnRevert.onclick();
+ assert(b.calls.some(call=>call.url==='/api/report-sessions/'+id+'/refresh'));
+ assert(b.sandbox.location.href.endsWith('?report='+id));
  await b.sandbox.BKNData.saveMedCache('p','v',{meds:[{code:'test',quantity:'2',instruction:'edited'}]});
  assert.equal(record.edits.medicines[0].quantity,'2');
  const r=boot(true);await r.button.click();await new Promise(resolve=>setTimeout(resolve,10));
@@ -81,9 +100,10 @@ function boot(resume=false, creationGate=null, handoff="") {
  const writes=r.calls.filter(c=>c.url.endsWith('/edits')).length;
  await r.sandbox.BKNData.saveMedCache('p','v',{meds:[]});assert.equal(r.calls.filter(c=>c.url.endsWith('/edits')).length,writes);
  conflict=false;
- let release;
+ let release, finishBuild;
  const creationGate=new Promise(resolve=>release=resolve);
- const staged=boot(false,creationGate);
+ const buildGate=new Promise(resolve=>finishBuild=resolve);
+ const staged=boot(false,creationGate,'',buildGate);
  staged.handlers.message({source:staged.sandbox.opener,origin:'https://arcusair.bdms.co.th',data:message});
  assert.equal(staged.received.context.patientuid,'p','patient shell receives context before report creation completes');
  let reportReturned=false;
@@ -91,7 +111,37 @@ function boot(resume=false, creationGate=null, handoff="") {
  await new Promise(resolve=>setTimeout(resolve,10));
  assert.equal(reportReturned,false,'medications wait for the source snapshot');
  release();
+ await new Promise(resolve=>setTimeout(resolve,10));
+ assert(staged.sandbox.location.href.endsWith('?report='+id),'URL must identify the accepted session during the build');
+ assert.equal(reportReturned,false,'the report ID must not expose incomplete medication data');
+ const reopenedWhileBuilding=boot(true,null,'',buildGate);
+ await new Promise(resolve=>setTimeout(resolve,10));
+ assert.equal(reopenedWhileBuilding.received,undefined,'reload of an unfinished session waits for its source');
+ finishBuild();
  assert.equal((await pending).json.ok,true);
+ await new Promise(resolve=>setTimeout(resolve,10));
+ assert.equal(reopenedWhileBuilding.received.context.patientuid,'p');
+ assert(!reopenedWhileBuilding.calls.some(c=>c.url==='/api/report-sessions'),'reopening during a build must not create a second session');
+ let finishRender;
+ const rendering=boot(false,null,'',null,new Promise(resolve=>finishRender=resolve));
+ rendering.handlers.message({source:rendering.sandbox.opener,origin:'https://arcusair.bdms.co.th',data:message});
+ await new Promise(resolve=>setTimeout(resolve,10));
+ assert(rendering.sandbox.location.href.endsWith('?report='+id));
+ assert.equal(rendering.button.hidden,false,'report stays in loading state until the renderer finishes');
+ finishRender(true);
+ await new Promise(resolve=>setTimeout(resolve,10));
+ assert.equal(rendering.button.hidden,true);
+ const readyRecord=record;
+ record={...record,status:'error',source:null,error:'Synthetic build failure'};
+ const retry=boot();
+ retry.handlers.message({source:retry.sandbox.opener,origin:'https://arcusair.bdms.co.th',data:message});
+ await new Promise(resolve=>setTimeout(resolve,10));
+ assert(retry.sandbox.location.href.endsWith('?report='+id));
+ assert.equal(retry.button.hidden,false);
+ record=readyRecord;
+ await retry.button.click();
+ assert.equal(retry.calls.filter(c=>c.url==='/api/report-sessions').length,1);
+ assert(retry.calls.some(c=>c.url==='/api/report-sessions/'+id+'/refresh'),'retry reuses the accepted session ID');
  const nonce='b'.repeat(32);
  const isolated=boot(false,null,nonce);
  isolated.handlers.message({source:null,origin:'https://arcusair.bdms.co.th',data:{...message,handoff:'c'.repeat(32)}});
@@ -112,5 +162,5 @@ function boot(resume=false, creationGate=null, handoff="") {
  assert(!debugText.includes(nonce),'debug log must not contain handoff token');
  assert(!debugText.includes(id),'debug log must redact report capability ID');
  assert(noNonce.sandbox.HMDebug.logs.some(row=>row.stage==='handoff.received' && row.accepted===false));
- console.log('PASS: hosted handoff, large-reconciliation build/refresh, full reconciliation panel, edit/save, reopen, refresh guard and conflict stop');
+ console.log('PASS: hosted handoff, early report URL, first-render readiness, in-place refresh, retry, reconciliation, saved edits and conflict guard');
 })().catch(e=>{console.error(e);process.exitCode=1});

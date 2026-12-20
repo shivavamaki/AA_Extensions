@@ -104,12 +104,16 @@ async function _loadMedicationDatabase() {
     try {
       if (window.BKNData && window.BKNData.serverFetch) {
         const r = await window.BKNData.serverFetch("/api/medication-db");
-        if (r && r.ok && r.json) { _medDbByCode = r.json; return _medDbByCode; }
+        if (r && r.ok && r.json) {
+          _medDbByCode = r.json;
+          _medNameIndex = null;
+          return _medDbByCode;
+        }
       }
     } catch (_) { /* server unavailable */ }
-    _medDbByCode = {};
-    return _medDbByCode;
-  })();
+    // A temporary database failure must not prevent a later POM lookup.
+    return {};
+  })().finally(() => { _medDbLoadPromise = null; });
 
   return _medDbLoadPromise;
 }
@@ -137,13 +141,48 @@ async function _loadPatternOverrides() {
  * The med DB is keyed by item code, but RT_COMMON_286 gives only drug names,
  * and user-added items are names too. Build a normalized name → entry index.
  */
-let _medNameIndex = null;   // [{ key, name, code, hasImage }]
+let _medNameIndex = null;   // [{ key, photoKey, name, code }]
 function _normName(s) {
   return norm(s || "").toLowerCase().replace(/[^a-z0-9ก-๙]+/g, " ").trim();
 }
+
+const _PHOTO_NAME_ALIASES = {
+  tab: "tablet", tabs: "tablet", tablets: "tablet",
+  cap: "capsule", caps: "capsule", capsules: "capsule",
+  sol: "solution", soln: "solution", solutions: "solution",
+  susp: "suspension", suspensions: "suspension",
+  syr: "syrup", syrups: "syrup",
+  inj: "injection", injections: "injection",
+  drops: "drop", nebules: "nebule", respules: "respule",
+  amp: "ampoule", ampule: "ampoule", ampoules: "ampoule",
+  bot: "bottle", bottles: "bottle",
+  ug: "mcg", microgram: "mcg", micrograms: "mcg",
+};
+
+function _photoNameKey(name) {
+  // Normalize formatting and equivalent dosage-form abbreviations, while
+  // retaining decimal strengths, ratios, units, forms and package sizes.
+  const text = norm(name || "").normalize("NFKC").toLowerCase().replace(/[µμ]g/g, "mcg");
+  const tokens = text.match(/\d+(?:\.\d+)?|\.\d+|[a-z]+|[ก-๙]+|[%/]/g) || [];
+  return tokens.map(token => {
+    if (token.includes(".")) {
+      if (token.startsWith(".")) token = "0" + token;
+      return token.replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
+    }
+    return Object.hasOwn(_PHOTO_NAME_ALIASES, token) ? _PHOTO_NAME_ALIASES[token] : token;
+  }).join(" ");
+}
+
+function _isGenericMedicineCode(code) {
+  return /^0*11001$/.test(code);
+}
+
+const _NO_PICTURE_CODE = "11001"; // existing pharmacy-server placeholder image
+
 function _buildNameIndex() {
   if (_medNameIndex) return _medNameIndex;
-  const db = _medDbByCode || {};
+  if (!_medDbByCode) return [];
+  const db = _medDbByCode;
   _medNameIndex = [];
   for (const code of Object.keys(db)) {
     const e = db[code] || {};
@@ -151,62 +190,20 @@ function _buildNameIndex() {
     if (!name) continue;
     _medNameIndex.push({
       key: _normName(name),
+      photoKey: _photoNameKey(name),
       name,
       code: norm(e.code || code),
-      hasImage: !!e.has_image,
     });
   }
   return _medNameIndex;
 }
 
-// Dosage-form / unit / noise words that should NOT drive a name match.
-const _NAME_STOPWORDS = new Set([
-  "tablet", "tablets", "tab", "tabs", "capsule", "capsules", "cap", "caps",
-  "injection", "inj", "vial", "amp", "ampoule", "syrup", "syr", "solution",
-  "susp", "suspension", "spray", "drop", "drops", "cream", "gel", "ointment",
-  "mg", "mcg", "ml", "g", "gm", "unit", "units", "iu", "bag", "bottle",
-  "sachet", "tube", "the", "of", "in", "and", "for",
-]);
-
-/** Significant tokens of a drug name (drop form/unit noise; keep dose numbers). */
-function _nameTokens(name) {
-  return _normName(name).split(" ").filter((t) => t && !_NAME_STOPWORDS.has(t));
-}
-
-/**
- * Best DB entry for a drug name. Exact normalized match first; otherwise score
- * candidates by shared significant tokens (brand/generic + dose number), so
- * "Sporal (100 Mg) Capsule" matches "Sporal 100 Mg Cap".
- */
+/** A photo may be selected by name only when the local product is unambiguous. */
 function _lookupByName(drugName) {
-  const idx = _buildNameIndex();
-  const q = _normName(drugName);
-  if (!q) return null;
-
-  // 1) exact / prefix on the fully-normalized string.
-  let hit = idx.find((e) => e.key === q);
-  if (hit) return hit;
-
-  const qTokens = _nameTokens(drugName);
-  if (!qTokens.length) return null;
-  const qSet = new Set(qTokens);
-  const qFirst = qTokens[0];
-
-  let best = null;
-  let bestScore = 0;
-  for (const e of idx) {
-    const eTokens = _nameTokens(e.name);
-    if (!eTokens.length) continue;
-    // Require the leading (brand/generic) token to match — avoids cross-drug hits.
-    if (eTokens[0] !== qFirst && !qSet.has(eTokens[0])) continue;
-    let shared = 0;
-    for (const t of eTokens) if (qSet.has(t)) shared += 1;
-    // Normalize by the larger token count so partial names still score well.
-    const score = shared / Math.max(qTokens.length, eTokens.length);
-    if (score > bestScore) { bestScore = score; best = e; }
-  }
-  // Require a reasonable overlap to avoid false positives.
-  return bestScore >= 0.5 ? best : null;
+  const key = _photoNameKey(drugName);
+  if (!key) return null;
+  const matches = _buildNameIndex().filter(e => e.photoKey === key && e.code && !_isGenericMedicineCode(e.code));
+  return new Set(matches.map(e => e.code)).size === 1 ? matches[0] : null;
 }
 
 /** Up to `limit` name suggestions for the add-item search box. */
@@ -231,18 +228,32 @@ function _medicineImageCandidates(med) {
   const candidates = [];
   if (!base) return candidates;
 
-  // 1) explicit code on the med (user-added items carry it)
+  // Reconciliation frequently supplies the shared non-formulary code instead
+  // of a hospital product code. Resolve the photo separately from the saved
+  // medication code, including POM rows saved before this change.
   let code = norm(med?.code || "");
-  // 2) otherwise resolve by drug name against the DB
-  if (!code && med?.drug) {
-    const hit = _lookupByName(med.drug);
-    if (hit && hit.hasImage) code = hit.code;
+  const generic = _isGenericMedicineCode(code);
+  const genericName = /^(?:non hospital formulary(?: item)?|ยานอกบัญชี)$/.test(_normName(med?.drug));
+  const noPicture = `${base}/med-image/${_NO_PICTURE_CODE}?size=512`;
+  if (genericName) return [noPicture];
+  const reconciled = med?.source === "pom" || med?.continuity === "pom";
+  const known = code && Object.prototype.hasOwnProperty.call(_medDbByCode || {}, code);
+  if (generic || !code || reconciled) {
+    const hit = _lookupByName(med?.drug);
+    // A reconciliation row whose actual formulary code contradicts a unique
+    // named product needs pharmacist review before attaching either photo.
+    if (reconciled && known && !generic && hit && hit.code !== code) return [];
+    if (hit) code = hit.code;
+    else if (generic) code = "";
   }
   if (code) {
     // The server resolves the extension for us (jpg/jpeg/png/jfif/webp/gif/jxl…),
     // so a single by-code URL is enough — no client-side extension guessing.
-    candidates.push(`${base}/med-image/${encodeURIComponent(code)}`);
+    candidates.push(`${base}/med-image/${encodeURIComponent(code)}?size=512`);
   }
+  // Keep a matched POM product photo first. If it is absent, show the
+  // hospital's actual non-formulary "NO IMAGE AVAILABLE" picture.
+  if (generic) candidates.push(noPicture);
   return [...new Set(candidates)];
 }
 
@@ -437,48 +448,182 @@ function _buildMedicinePhotoSlot(med, candidates) {
   const icon = _medicineIcon(med);
   if (candidates && candidates.length) {
     return `
-      <div class="med-photo-slot has-image" data-fallback-icon="${escapeHtml(icon)}">
-        <img class="med-photo" data-img-index="0" data-img-candidates="${escapeHtml(encodeURIComponent(JSON.stringify(candidates)))}" alt="Medicine picture" />
-      </div>`;
+      <div class="med-photo-slot has-image" data-photo-state="pending" data-fallback-icon="${escapeHtml(icon)}" data-img-candidates="${escapeHtml(encodeURIComponent(JSON.stringify(candidates)))}"></div>`;
   }
-  return `<div class="med-photo-slot no-image" aria-label="Medicine picture placeholder">${_renderNoImageSlot(icon)}</div>`;
+  return `<div class="med-photo-slot no-image" data-photo-state="unavailable" aria-label="Medicine picture placeholder">${_renderNoImageSlot(icon)}</div>`;
 }
 
-function _setMedicineImage(img, url) {
-  if (!window.HMEmbed) { img.src = url; return; }
-  // Embedded in HTTPS Arcus: use image bytes from the background worker,
-  // never a direct HTTP subresource request from the framed document.
-  window.HMEmbed.image(url).then(dataUrl => {
-    if (!img.isConnected) return;
-    if (dataUrl) img.src = dataUrl;
-    else img.dispatchEvent(new Event('error'));
-  }).catch(() => { if (img.isConnected) img.dispatchEvent(new Event('error')); });
+function _medicineImageSource(url) {
+  // The embedded HTTPS Arcus page needs the existing extension image proxy.
+  return window.HMEmbed ? window.HMEmbed.image(url) : Promise.resolve(url);
+}
+
+function _retryPhotoUrl(url) {
+  const retry = new URL(url);
+  retry.searchParams.set('photoRetry', String(Date.now()));
+  return retry.href;
+}
+
+function _originalMedicineImageUrl(url) {
+  const original = new URL(url);
+  original.searchParams.delete('size');
+  return original.href;
+}
+
+function _isNoPictureUrl(url) {
+  return new URL(url).pathname.endsWith(`/med-image/${_NO_PICTURE_CODE}`);
+}
+
+function _loadMedicineImage(img, url, signal) {
+  if (signal?.aborted) return Promise.resolve(false);
+  return new Promise(resolve => {
+    let settled = false;
+    const finish = success => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      img.removeEventListener('load', onLoad);
+      img.removeEventListener('error', onError);
+      signal?.removeEventListener('abort', onError);
+      if (!success) img.removeAttribute('src');
+      resolve(success);
+    };
+    const onLoad = async () => {
+      try {
+        if (img.decode) await img.decode();
+        finish(img.naturalWidth > 0);
+      } catch (_) { finish(false); }
+    };
+    const onError = () => finish(false);
+    const timer = setTimeout(onError, new URL(url).searchParams.get('size') === '512' ? 10000 : 20000);
+    img.addEventListener('load', onLoad);
+    img.addEventListener('error', onError);
+    signal?.addEventListener('abort', onError, {once:true});
+    Promise.resolve().then(() => settled ? null : _medicineImageSource(url)).then(src => {
+      if (settled) return;
+      if (!src) { finish(false); return; }
+      img.src = src;
+      if (img.complete && img.naturalWidth > 0) void onLoad();
+    }).catch(onError);
+  });
+}
+
+let _sheetDataReady = false;
+const _photoJobs = new WeakMap();
+const _photoQueue = [];
+const _photoControllers = new Map();
+let _activePhotoJobs = 0;
+
+function _photoCanRetry(slot) {
+  return (slot.dataset.photoState === 'unavailable' && !!slot.dataset.imgCandidates) ||
+    (slot.dataset.photoState === 'placeholder' && slot.dataset.productPhoto === '1');
+}
+
+function _updatePhotoProgress() {
+  const slots = [...document.querySelectorAll('#medTable tbody .med-photo-slot[data-photo-state]')];
+  const loaded = slots.filter(slot => slot.dataset.photoState === 'loaded').length;
+  const pending = slots.filter(slot => slot.dataset.photoState === 'pending').length;
+  const unavailable = slots.length - loaded - pending;
+  const retryable = slots.filter(_photoCanRetry).length;
+  const status = document.getElementById('hmPhotoStatus');
+  if (status) {
+    status.textContent = slots.length ? `Photos ${loaded}/${slots.length}` +
+      (pending ? ` · loading ${pending}` : '') + (unavailable ? ` · unavailable ${unavailable}` : '') : '';
+  }
+  const retry = document.getElementById('hmPhotoRetry');
+  if (retry) {
+    retry.hidden = !retryable;
+    retry.disabled = !!pending;
+    retry.textContent = `Retry photos (${retryable})`;
+  }
+  const ready = _sheetDataReady && !pending && (!window.HMHosted || _hostedSheetReady);
+  for (const id of ['btnPrint', 'btnPdf']) {
+    const button = document.getElementById(id);
+    if (button) button.disabled = !ready;
+  }
+  return { ready, pending, unavailable };
+}
+
+function _showUnavailablePhoto(slot) {
+  slot.dataset.photoState = 'unavailable';
+  slot.classList.remove('has-image');
+  slot.classList.add('no-image');
+  slot.innerHTML = _renderNoImageSlot(slot.dataset.fallbackIcon || '💊');
+}
+
+async function _loadMedicinePhotoSlot(slot, signal) {
+  const candidates = JSON.parse(decodeURIComponent(slot.dataset.imgCandidates));
+  slot.dataset.productPhoto = candidates.some(url => !_isNoPictureUrl(url)) ? '1' : '0';
+  slot.classList.remove('no-image');
+  slot.classList.add('has-image');
+  for (const url of candidates) {
+    // Retry with a fresh URL so a cached failure cannot suppress the attempt.
+    for (const src of [url, _retryPhotoUrl(url)]) {
+      if (!slot.isConnected || signal.aborted) return;
+      // Each attempt owns a fresh image element so late events from a failed
+      // request cannot affect its retry.
+      const img = document.createElement('img');
+      img.className = 'med-photo';
+      img.alt = 'Medicine picture';
+      img.dataset.originalImageUrl = _originalMedicineImageUrl(url);
+      slot.replaceChildren(img);
+      if (await _loadMedicineImage(img, src, signal)) {
+        slot.dataset.photoState = _isNoPictureUrl(url) ? 'placeholder' : 'loaded';
+        return;
+      }
+    }
+  }
+  if (slot.isConnected && !signal.aborted) _showUnavailablePhoto(slot);
+}
+
+function _drainPhotoQueue() {
+  // Start the timeout only when a photo is actually being requested. Large
+  // sheets cannot exhaust it while waiting for a LAN connection slot.
+  while (_activePhotoJobs < 6 && _photoQueue.length) {
+    const {slot, resolve} = _photoQueue.shift();
+    if (!slot.isConnected) {
+      _photoJobs.delete(slot);
+      resolve();
+      continue;
+    }
+    _activePhotoJobs++;
+    const controller = new AbortController();
+    _photoControllers.set(slot, controller);
+    _loadMedicinePhotoSlot(slot, controller.signal).catch(() => _showUnavailablePhoto(slot)).finally(() => {
+      _activePhotoJobs--;
+      _photoControllers.delete(slot);
+      _photoJobs.delete(slot);
+      resolve();
+      _updatePhotoProgress();
+      _drainPhotoQueue();
+    });
+  }
 }
 
 function _bindMedicineImageFallbacks(root) {
-  if (!root) return;
-  root.querySelectorAll("img.med-photo[data-img-candidates]").forEach((img) => {
-    let candidates = [];
-    try { candidates = JSON.parse(decodeURIComponent(img.dataset.imgCandidates || "%5B%5D")); }
-    catch (_e) { candidates = []; }
-    if (!candidates.length) return;
-
-    img.addEventListener("error", () => {
-      const nextIndex = Number(img.dataset.imgIndex || "0") + 1;
-      if (nextIndex < candidates.length) {
-        img.dataset.imgIndex = String(nextIndex);
-        _setMedicineImage(img, candidates[nextIndex]);
-        return;
-      }
-      const slot = img.closest(".med-photo-slot");
-      if (!slot) return;
-      const icon = slot.dataset.fallbackIcon || "💊";
-      slot.classList.remove("has-image");
-      slot.classList.add("no-image");
-      slot.innerHTML = _renderNoImageSlot(icon);
-    });
-    _setMedicineImage(img, candidates[0]);
+  if (!root) return Promise.resolve();
+  for (const [slot, controller] of _photoControllers) {
+    if (!slot.isConnected) controller.abort();
+  }
+  const jobs = [...root.querySelectorAll('.med-photo-slot[data-photo-state="pending"]')].map(slot => {
+    if (!_photoJobs.has(slot)) {
+      const job = new Promise(resolve => _photoQueue.push({slot, resolve}));
+      _photoJobs.set(slot, job);
+    }
+    return _photoJobs.get(slot);
   });
+  _updatePhotoProgress();
+  _drainPhotoQueue();
+  return Promise.all(jobs);
+}
+
+function _retryUnavailablePhotos() {
+  const table = document.getElementById('medTable');
+  if (!table) return;
+  table.querySelectorAll('.med-photo-slot[data-photo-state]').forEach(slot => {
+    if (_photoCanRetry(slot)) slot.dataset.photoState = 'pending';
+  });
+  return _bindMedicineImageFallbacks(table);
 }
 
 /* ───────────────────────── Instruction text ───────────────────────────── */
@@ -770,7 +915,7 @@ async function renderMeds() {
   // Always append the "add medicine" row at the bottom (hidden when printing).
   tbody.appendChild(_buildAddRow());
 
-  _bindMedicineImageFallbacks(tbody);
+  const photosReady = _bindMedicineImageFallbacks(tbody);
   _bindRowEditing(tbody);
 
   // Re-init the fully-offline translation engine on the freshly rendered table
@@ -784,6 +929,7 @@ async function renderMeds() {
   if (document.getElementById("histCurrent") && _histAllGroups.length) _renderHistView();
   // OPD review mode: keep the interactive med cards in sync too.
   renderReviewMeds();
+  await photosReady;
 }
 
 /* ─────────────────── OPD review-mode medicine cards ───────────────────────
@@ -828,11 +974,10 @@ function renderReviewMeds() {
     // Short labels so move + ลบ fit on one line.
     const btnLabel = group === "home" ? "STAT →" : "← บ้าน";
     const btnTitle = group === "home" ? "ย้ายไป ใช้ที่ รพ./STAT" : "ย้ายกลับ ยากลับบ้าน";
-    // Drug photo thumbnail (by code) — hides itself if the server has no image.
-    const imgUrl = (_medImagesBase && m.code)
-      ? `${_medImagesBase}/med-image/${encodeURIComponent(norm(m.code))}` : "";
+    // Use the same resolved product photo as the printable row.
+    const [imgUrl, fallbackUrl] = _medicineImageCandidates(m);
     const photo = imgUrl
-      ? `<img class="rev-photo" ${window.HMEmbed ? "data-image-url" : "src"}="${escapeHtml(imgUrl)}" alt="" loading="lazy">`
+      ? `<img class="rev-photo" data-image-url="${escapeHtml(imgUrl)}" data-original-image-url="${escapeHtml(_originalMedicineImageUrl(imgUrl))}"${fallbackUrl ? ` data-image-fallback="${escapeHtml(fallbackUrl)}"` : ''} alt="" loading="lazy">`
       : `<span class="rev-photo-ph">${_medicineIcon(m)}</span>`;
     return `<div class="rev-med" data-index="${i}" data-drugkey="${escapeHtml(k)}" data-medidx="${i}"
                  style="--hc-bar:${c.bar};--hc-dot:${c.dot};--hc-soft:${c.soft};--hc-edge:${c.edge};">
@@ -893,11 +1038,30 @@ function _bindReviewMeds(host) {
   // Photo fallback — bound here (not an inline onerror, which the extension CSP
   // forbids): a missing image flips the card to its 💊 placeholder.
   host.querySelectorAll("img.rev-photo").forEach((img) => {
+    const setSource = url => _medicineImageSource(url).then(src => {
+      if (!img.isConnected) return;
+      if (src) img.src = src;
+      else img.dispatchEvent(new Event('error'));
+    }).catch(() => { if (img.isConnected) img.dispatchEvent(new Event('error')); });
     img.addEventListener("error", () => {
+      if (!img.dataset.retried && img.dataset.imageUrl) {
+        img.dataset.retried = '1';
+        void setSource(_retryPhotoUrl(img.dataset.imageUrl));
+        return;
+      }
+      if (img.dataset.imageFallback) {
+        const fallback = img.dataset.imageFallback;
+        delete img.dataset.imageFallback;
+        delete img.dataset.retried;
+        img.dataset.imageUrl = fallback;
+        img.dataset.originalImageUrl = _originalMedicineImageUrl(fallback);
+        void setSource(fallback);
+        return;
+      }
       const card = img.closest(".rev-med");
       if (card) card.classList.add("no-photo");
-    }, { once: true });
-    if (img.dataset.imageUrl) _setMedicineImage(img, img.dataset.imageUrl);
+    });
+    if (img.dataset.imageUrl) void setSource(img.dataset.imageUrl);
   });
   host.querySelectorAll(".rev-med [contenteditable][data-field]").forEach((el) => {
     el.addEventListener("blur", () => {
@@ -1333,8 +1497,8 @@ function _removeMed(index) {
   renderMeds();
 }
 
-function _addMed(med) {
-  _meds.push({
+function _addMeds(meds) {
+  _meds.push(...meds.map(med => ({
     drug: norm(med.drug || ""), instruction: norm(med.instruction || ""),
     note: "", quantity: norm(med.quantity || ""), code: norm(med.code || ""),
     provider: "", source: norm(med.source || ""),
@@ -1348,9 +1512,13 @@ function _addMed(med) {
     continueEndDate: "",
     continueNote: "",
     continueTicks: {},
-  });
+  })));
   _persist();
   renderMeds();
+}
+
+function _addMed(med) {
+  _addMeds([med]);
 }
 
 /** Wire contenteditable commits, the − remove buttons, and the add box. */
@@ -1647,7 +1815,7 @@ function bindPharmNote() {
   });
 }
 
-/** Hover a review-card drug photo → floating enlarged image that follows the
+/** Hover a medicine photo → floating enlarged image that follows the
  * mouse. Delegated on document so it covers re-rendered cards. */
 function bindRevPhotoZoom() {
   if (document.getElementById("revZoom")) return;   // once
@@ -1656,6 +1824,7 @@ function bindRevPhotoZoom() {
   box.innerHTML = `<img alt="">`;
   document.body.appendChild(box);
   const img = box.firstChild;
+  let zoomVersion = 0;
   const move = (e) => {
     const pad = 16, w = 340, h = 340;
     let x = e.clientX + pad, y = e.clientY + pad;
@@ -1664,13 +1833,25 @@ function bindRevPhotoZoom() {
     box.style.left = x + "px"; box.style.top = y + "px";
   };
   document.addEventListener("mouseover", (e) => {
-    const el = e.target.closest && e.target.closest("img.rev-photo");
-    if (!el || !el.getAttribute("src")) return;
+    const el = e.target.closest && e.target.closest("img.rev-photo, img.med-photo");
+    if (!el || !el.getAttribute("src") || !el.naturalWidth) return;
+    const version = ++zoomVersion;
     img.src = el.src; box.style.display = "block"; move(e);
+    // Show the thumbnail immediately, then replace it with the decoded full
+    // resolution photo if it finishes while this card is still hovered.
+    if (el.dataset.originalImageUrl) {
+      const full = new Image();
+      void _loadMedicineImage(full, el.dataset.originalImageUrl).then(ok => {
+        if (ok && version === zoomVersion) img.src = full.src;
+      });
+    }
   });
   document.addEventListener("mousemove", (e) => { if (box.style.display === "block") move(e); });
   document.addEventListener("mouseout", (e) => {
-    if (e.target.closest && e.target.closest("img.rev-photo")) box.style.display = "none";
+    if (e.target.closest && e.target.closest("img.rev-photo, img.med-photo")) {
+      zoomVersion++;
+      box.style.display = "none";
+    }
   });
 }
 
@@ -1749,7 +1930,38 @@ function _setStatus(text) {
   if (el) el.textContent = text;
 }
 
-async function fetchAndRender() {
+let _hostedSheetReady = false;
+let _hostedSheetLoading = false;
+function _updateHostedSheetControls() {
+  if (!window.HMHosted) return;
+  for (const id of ["btnSendDispense", "pharmNote", "btnPharmMic"]) {
+    const control = document.getElementById(id);
+    if (control) control.disabled = !_hostedSheetReady;
+  }
+  const revert = document.getElementById("btnRevert");
+  if (revert) revert.disabled = _hostedSheetLoading || !_context?.incusToken;
+  _updateReconAddButton();
+  _updatePhotoProgress();
+}
+
+async function fetchAndRender(forceLive = false) {
+  if (!window.HMHosted) return fetchAndRenderData(forceLive);
+  if (_hostedSheetLoading) return false;
+  _hostedSheetLoading = true;
+  _hostedSheetReady = false;
+  _updateHostedSheetControls();
+  try {
+    _hostedSheetReady = await fetchAndRenderData(forceLive) === true;
+    return _hostedSheetReady;
+  } finally {
+    _hostedSheetLoading = false;
+    _updateHostedSheetControls();
+  }
+}
+
+async function fetchAndRenderData(forceLive) {
+  _sheetDataReady = false;
+  _updatePhotoProgress();
   _opdArcusOrderNumber = "";
   const tbody = document.querySelector("#medTable tbody");
   const _isOpd = _context && _context.mode === "opd";
@@ -1773,6 +1985,7 @@ async function fetchAndRender() {
   populateHeader(null, _context);
   renderDiagnosis(_context.diagnosis);
   if (tbody) { tbody.querySelectorAll("tr:not(.col-head-row)").forEach((tr) => tr.remove()); _appendNoData(tbody, _isOpd ? "กำลังโหลดรายการยา…" : "กำลังโหลดรายการยา — อาจใช้เวลาประมาณ 28 วินาที"); }
+  _updatePhotoProgress();
   const earlyHn = _context.hn || _context.patientId || "";
   if (!_isOpd) {
     if (earlyHn) void fetchAndRenderChecklist(earlyHn).catch(console.error);
@@ -1780,8 +1993,8 @@ async function fetchAndRender() {
   }
   const loadStarted = performance.now();
   const dependencies = Promise.all([_loadMedicationDatabase(), _loadPatternOverrides()]);
-  const revertFlag = sessionStorage.getItem('hm:revert');
-  if (revertFlag) sessionStorage.removeItem('hm:revert');
+  const revertFlag = forceLive || (!window.HMHosted && sessionStorage.getItem('hm:revert'));
+  sessionStorage.removeItem('hm:revert');
   const savedPromise = revertFlag ? Promise.resolve(null) : _loadSavedMeds();
 
   // Fetch meds from ArcusAir: IPD → getallorderitem; OPD → pharmacy/dispense/search.
@@ -1795,12 +2008,15 @@ async function fetchAndRender() {
     _setStatus(`⏳ กำลังโหลดรายการยาจาก ArcusAir… ${seconds} วินาที (หากไม่สำเร็จ กรุณาลองใหม่)`);
   }, 1000);
   try {
-    resp = await Promise.race([window.BKNData.serverFetch(_endpoint, {
+    const reportRequest = window.BKNData.serverFetch(_endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ context: HMReportBoundary.buildContext(requestContext), forceLive: !!revertFlag }),
-    }), new Promise((_, reject) => {
-      requestTimer = setTimeout(() => reject(new Error("ArcusAir request timed out. Please retry or reopen the patient in ArcusAir.")), _isOpd ? 180000 : window.HMHosted ? 60000 : 35000);
+    });
+    // Hosted sessions already have a bounded creation/polling budget. Wait for
+    // that same result so the renderer cannot time out before its report is ready.
+    resp = window.HMHosted ? await reportRequest : await Promise.race([reportRequest, new Promise((_, reject) => {
+      requestTimer = setTimeout(() => reject(new Error("ArcusAir request timed out. Please retry or reopen the patient in ArcusAir.")), _isOpd ? 180000 : 35000);
     })]);
   } catch (e) {
     resp = {ok: false, error: e.message};
@@ -1835,6 +2051,7 @@ async function fetchAndRender() {
   // fresh ArcusAir data is used unconditionally.
   const [saved] = await Promise.all([savedPromise, dependencies]);
   if (_context !== requestContext) return;
+  if (revertFlag) _pharmNote = "";
   if (_isOpd && /^[OE][0-9]+$/.test(data.arcusOrderNumber || "")) {
     _opdArcusOrderNumber = data.arcusOrderNumber;
   }
@@ -1924,7 +2141,11 @@ async function fetchAndRender() {
     document.getElementById("hmCacheNotice")?.remove();
   }
   await renderMeds();
+  if (_context !== requestContext) return;
+  _sheetDataReady = true;
+  _updatePhotoProgress();
   window.__HM_PERF__ = {reportMs:Math.round(reportReadyMs), readyMs:Math.round(performance.now()-loadStarted)};
+  return true;
 }
 
 /* ─────────────── OPD medical-history panel (last 5 visits) ────────────────
@@ -2312,6 +2533,7 @@ function _renderChecklist(rec) {
 let _reconMeds  = [];   // [{drug, code, status, statusRaw, instruction, frequency, route, note, addable, _id, _added}]
 let _reconFilter = "all";
 const _reconSelected = new Set();
+let _reconAdding = false;
 
 const _RECON_STATUS_LABEL = { continued: "CONTINUE", stopped: "STOP", changed: "CHANGE", new: "NEW" };
 const _RECON_FILTERS = ["all", "continued", "stopped", "changed", "new"];
@@ -2440,7 +2662,7 @@ function _updateReconAddButton() {
   if (!addBtn) return;
   const n = _reconMeds.filter((m) => m.addable && !m._added && _reconSelected.has(m._id)).length;
   addBtn.textContent = `+ Add Selected (${n}) as POM`;
-  addBtn.disabled = n === 0;
+  addBtn.disabled = _reconAdding || n === 0 || (window.HMHosted && !_hostedSheetReady);
 }
 
 function _bindReconPanel() {
@@ -2473,18 +2695,31 @@ function _bindReconPanel() {
     renderReconPanel();  // re-render so each row checkbox reflects the change
   });
 
-  document.getElementById("reconAddBtn").addEventListener("click", () => {
+  document.getElementById("reconAddBtn").addEventListener("click", async () => {
+    if (_reconAdding) return;
     const toAdd = _reconMeds.filter((m) => m.addable && !m._added && _reconSelected.has(m._id));
-    toAdd.forEach((m) => {
-      const built = _reconInstruction(m);
-      _addMed({
-        drug: m.drug, code: m.code, quantity: "", source: "pom", continuity: "pom",
-        instruction: built.instruction, frequencyTh: built.frequencyTh,
+    if (!toAdd.length) return;
+    const context = _context;
+    _reconAdding = true;
+    _updateReconAddButton();
+    try {
+      if (!_medDbByCode) await _loadMedicationDatabase();
+      if (_context !== context) return;
+      const meds = toAdd.filter(m => _reconMeds.includes(m)).map((m) => {
+        const built = _reconInstruction(m);
+        m._added = true;
+        _reconSelected.delete(m._id);
+        return {
+          drug: m.drug, code: m.code, quantity: "", source: "pom", continuity: "pom",
+          instruction: built.instruction, frequencyTh: built.frequencyTh,
+        };
       });
-      m._added = true;
-      _reconSelected.delete(m._id);
-    });
-    renderReconPanel();
+      if (meds.length) _addMeds(meds);
+      renderReconPanel();
+    } finally {
+      _reconAdding = false;
+      _updateReconAddButton();
+    }
   });
 
   document.getElementById("reconReloadBtn").addEventListener("click", async () => {
@@ -2824,18 +3059,31 @@ function bindToolbar() {
   // header (logo/title, patient info, diagnosis/allergy) now lives inside
   // <thead> and repeats with the column-header row on every printed page.
   const doPrint = () => {
+    const photos = _updatePhotoProgress();
+    if (!photos.ready) return;
     if (!_confirmEndDatesBeforePrint()) return;
+    if (photos.unavailable && !window.confirm(`${photos.unavailable} medicine photo(s) unavailable. Print with placeholders?`)) return;
     document.title = buildFileName(_context);
     applyPrintSettings(currentPrintSettingsFromControls());
     window.print();
   };
   if (btnPrint) btnPrint.onclick = doPrint;
-  if (btnRevert) btnRevert.onclick = () => {
+  if (btnRevert) btnRevert.onclick = async () => {
+    if (window.HMHosted) {
+      // Refresh the current report with the in-memory Arcus session. A page
+      // reload loses those credentials and can only reopen the saved source.
+      if (_hostedSheetLoading || !_context?.incusToken) return;
+      clearTimeout(_persistTimer);
+      await fetchAndRender(true);
+      return;
+    }
     // Signal the next load to skip the saved cache and use fresh ArcusAir data.
     sessionStorage.setItem('hm:revert', '1');
     location.reload();
   };
   if (btnPdf) btnPdf.onclick = doPrint;
+  const retryPhotos = document.getElementById('hmPhotoRetry');
+  if (retryPhotos) retryPhotos.onclick = () => void _retryUnavailablePhotos();
 }
 
 // Chrome has no CSS counter for total printed pages, so estimate it from the
@@ -2928,7 +3176,7 @@ function _applyContextAndRender(msg) {
   // retains responsibility for missing context and authentication errors.
   _context = boundary.context;
   populateHeader(null, _context);
-  fetchAndRender();
+  return fetchAndRender();
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -2941,6 +3189,8 @@ document.addEventListener("DOMContentLoaded", () => {
   bindRevPhotoZoom();
   bindLangControl();
   _bindReconPanel();
+  _updateHostedSheetControls();
+  _updatePhotoProgress();
 
   (window.HMEmbed || window.HMHosted || HMReportBoundary.extensionTransport(chrome)).subscribe(
     _MSG_TYPE, _PAYLOAD_KEY, _applyContextAndRender, () => {

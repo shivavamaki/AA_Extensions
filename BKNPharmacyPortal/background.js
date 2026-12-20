@@ -612,8 +612,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       // no way to retry — which is exactly how home-med-api appears stuck in
       // DevTools as (pending) with 0 B. 90s is well past the server's own 30s
       // upstream timeout plus retries, so this only fires when something is
-      // genuinely wedged, never on a merely slow-but-working request.
-      const PROXY_TIMEOUT_MS = 90000;
+      // genuinely wedged, never on a merely slow-but-working request. Photos
+      // use shorter budgets so a missing image can reach its retry promptly.
+      const photoThumbnail = msg.responseType === 'imageDataUrl' && new URL(msg.url).searchParams.get('size') === '512';
+      const PROXY_TIMEOUT_MS = msg.responseType === 'imageDataUrl' ? (photoThumbnail ? 8000 : 18000) : 90000;
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), PROXY_TIMEOUT_MS);
       try {
@@ -634,8 +636,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
             return;
           }
           const bytes = new Uint8Array(await res.arrayBuffer());
-          if (bytes.length > 5 * 1024 * 1024) {
-            sendResponse({ok:false,status:413,error:'Medicine image exceeds 5 MB'});
+          const limitMb = new URL(msg.url).searchParams.get('size') === '512' ? 5 : 8;
+          if (bytes.length > limitMb * 1024 * 1024) {
+            sendResponse({ok:false,status:413,error:`Medicine image exceeds ${limitMb} MB`});
             return;
           }
           let binary = '';

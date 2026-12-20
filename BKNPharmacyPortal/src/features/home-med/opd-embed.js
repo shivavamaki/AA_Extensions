@@ -37,12 +37,19 @@
   const imageRequests = new Map();
   window.HMEmbed = {
     image(url) {
-      if (!imageRequests.has(url)) imageRequests.set(url, new Promise(resolve => {
-        chrome.runtime.sendMessage({type:'BKN_SERVER_PROXY',url,method:'GET',responseType:'imageDataUrl'}, result => {
-          const error = chrome.runtime.lastError;
-          resolve(!error && result?.ok && /^data:image\//.test(result.dataUrl || '') ? result.dataUrl : '');
+      if (!imageRequests.has(url)) {
+        const request = new Promise(resolve => {
+          chrome.runtime.sendMessage({type:'BKN_SERVER_PROXY',url,method:'GET',responseType:'imageDataUrl'}, result => {
+            const error = chrome.runtime.lastError;
+            resolve(!error && result?.ok && /^data:image\//.test(result.dataUrl || '') ? result.dataUrl : '');
+          });
         });
-      }));
+        imageRequests.set(url, request);
+        // Coalesce simultaneous consumers. Later requests revalidate the
+        // original URL with the server's image ETag, including after failures.
+        const clear = () => { if (imageRequests.get(url) === request) imageRequests.delete(url); };
+        request.then(clear, clear);
+      }
       return imageRequests.get(url);
     },
     subscribe(type, key, callback) {

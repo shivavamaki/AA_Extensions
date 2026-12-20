@@ -29,8 +29,8 @@ twice within one second).
 `_applyContextAndRender` now dedupes on `_lastRenderKey` —
 `patientuid|patientvisituid` from the payload, not a bare "already rendered"
 flag — so re-opening the same tab for a **different patient or visit** still
-rebuilds. The Revert button uses `location.reload()`, which resets the module
-state, so a forced refresh is unaffected.
+rebuilds. In the extension page, Revert uses `location.reload()` to reset module
+state. In the hosted sheet, Revert rebuilds the current report in place using the live Arcus context.
 
 ## Data flow
 
@@ -39,7 +39,7 @@ state, so a forced refresh is unaffected.
    - IPD → **`POST /api/report/home-med-api`** → ArcusAir `getallorderitem` (DISCHARGE MEDICATION).
    - OPD → **`POST /api/report/home-med-opd`** → ArcusAir **`getallorderitem`** with `ordertype:"DAILYORDER"` / `ordertypeuid:"5796e65d1526f6ebabe3b4a4"` keyed by patientuid + patientvisituid (`fetch_arcus_opd_meds`). Same `orderitems[]` shape as IPD, so it flows through the **same** `_normalize_orderitems` / `_map_orderitem` pipeline with **no adapter** — parse / note-line / frequencyTh / images / translation / render are identical. OPD carries no discharge reconciliation (empty), but **does** show follow-up appointments (same `getfuturebookingforpatient` source as IPD) and adds `visitHistory` (see below).
    - Both return `{ patient, meds, allMeds, allergies, appointmentText, reconcileMeds }`; OPD adds `visitHistory`.
-3. Drug photos: **`GET /api/medication-db`** (name/code index) + **`GET /med-image/{code}`** (extension-agnostic).
+3. Drug photos: **`GET /api/medication-db`** (name/code index) + **`GET /med-image/{code}?size=512`** for print and review thumbnails. Photo hover loads the original `/med-image/{code}`. The toolbar tracks decoded photos, retries failed downloads once, and enables Print/Save PDF after pending photos settle. Unavailable photos have placeholders, a retry control when a code is available, and a print confirmation. Six print-photo jobs run concurrently.
 4. Renders an editable A4 table plus a follow-up appointment line. User edits persist per-visit via `BKNData.saveMedCache`.
 
 ### OPD last-5-visits history panel
@@ -69,7 +69,7 @@ The on-screen controls live in a fixed **left sidebar** (`.toolbar`, pastel-gree
 
 | Control | Effect |
 |---|---|
-| Print / Save PDF / Revert | `window.print()` (title = `buildFileName`) · reload |
+| Print / Save PDF / Revert | `window.print()` (title = `buildFileName`) · live report refresh (hosted) or reload (extension) |
 | Language | Re-translate instructions (offline engine; user pick allows Google fallback) |
 | Margin · Preview scale | `@page` margin · on-screen `--screen-scale` |
 | Font · Picture | `--base-font-size` · `--medicine-image-size` |
@@ -250,12 +250,20 @@ the patient's pre-admission/home medications into the sheet, tagged **POM**
 - **Status → action**: items are normalized to `continued`/`stopped`/
   `changed`/`new` (`_RECON_STATUS_LABEL`). Only `stopped` items are
   non-addable — a discontinued medication shouldn't become a home med.
-- **Add Selected** calls the sheet's existing `_addMed()` primitive per
-  checked item (same function the manual add-box already uses) with
+- **Add Selected** appends checked items in a single `_addMeds()` batch
+  (the manual add box uses the same row builder) with
   `source: "pom"`; the row then shows a small purple **POM** badge next to the
   drug name (`_buildMedRow`). `source` is preserved through the
   save/reload cache path (`_persist`/`fetchAndRender`'s saved-meds remap) so it
   survives edits and reloads.
+- **POM photos** resolve the actual product in the medication database when
+  reconciliation supplies a blank, external, or shared non-formulary code
+  (`011001`/`11001`). The lookup normalizes spacing and dosage-form synonyms,
+  requires a unique matching name, strength and pack size, and keeps the
+  original reconciliation code for the medication row. The generic
+  non-formulary entry and unmatched/missing POM product photos with that code
+  use the server's existing `11001.jpg` “NO IMAGE AVAILABLE” placeholder.
+  Placeholders still count as unavailable product photos in the print status.
 - Added items **stay in the list**, checkbox disabled, marked "✓ Added as
   POM" (not removed from the panel) — so the pharmacist can see what's already
   on the sheet without the list shifting under them.
@@ -439,6 +447,8 @@ Live browser acceptance is still required before production cutover: create a pi
 
 ## Hosted workflow verification
 
+The hosted sheet adds `?report=<opaque-id>` as soon as the create endpoint accepts the session. It waits for current Arcus medication data, allergies and appointments before displaying the ready state. A fresh launch uses the live report builder and can join an existing in-flight request for the same visit. The checklist and reconciliation panel load separately. Revert retains the same report URL and in-memory Arcus credentials and refreshes the source and edits in place.
+
 `node BKNPharmacyPortal/test/test-hm-hosted.js` exercises the hosted adapter with synthetic DOM/API fixtures: reject unrelated senders, public automatic build, save quantity and instructions, reopen from the opaque URL, retain an empty saved medicines list, disallow refresh without live context, and stop writes after conflicts. This is automated adapter integration coverage, not a real Chrome/Arcus acceptance test.
 
 Hosted saved edits now remain authoritative for their source snapshot: reopening does not merge removed medicines back from the original report, including when all rows were removed. The extension's live-data merge behavior is unchanged. `__HM_HOSTED_DEBUG__` now updates its revision after successful saves as well as builds.
@@ -481,7 +491,7 @@ Activation: reload the unpacked extension and refresh ArcusAir, then open an OPD
 
 ### Embedded summary and image correction (2026-11-15)
 
-The inline summary omits vitals because ArcusAir already displays them in its patient banner. Doctor notes and the current-visit summary remain. Embedded OPD photos now use the background server proxy's imageDataUrl response, with raster MIME/path validation and a 5 MB size limit. The renderer assigns only returned data URLs in embedded mode, including hidden A4 rows, review thumbnails and their zoom copies. This avoids mixed-content HTTP image requests from the HTTPS Arcus frame. Stand-alone/hosted sheet image loading is unchanged. Checks: test-med-image-proxy.cjs, test-opd-embed.cjs, JS syntax and the synthetic browser placement/lifecycle fixture (including no duplicate vitals). Reload the extension and refresh ArcusAir to activate; existing Chrome error entries remain until cleared.
+The inline summary omits vitals because ArcusAir already displays them in its patient banner. Doctor notes and the current-visit summary remain. Embedded OPD photos use the background server proxy's imageDataUrl response, with raster MIME/path validation and size limits of 5 MB for thumbnail requests and 8 MB for original-photo zoom. The renderer assigns only returned data URLs in embedded mode, including hidden A4 rows, review thumbnails and their zoom copies. This avoids mixed-content HTTP image requests from the HTTPS Arcus frame. Hosted and stand-alone sheets load the same thumbnail and original URLs directly. Checks: test-med-image-proxy.cjs, test-opd-embed.cjs, JS syntax and the synthetic browser placement/lifecycle fixture (including no duplicate vitals). Reload the extension and refresh ArcusAir to activate; existing Chrome error entries remain until cleared.
 
 ### Today's lab results in dispense Details (2026-11-15)
 

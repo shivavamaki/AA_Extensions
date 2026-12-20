@@ -134,7 +134,7 @@
    * Both adrtimeline-core.js and shared-data-client.js load
    * before this script (see manifest content_scripts order).
    * ───────────────────────────────────────────── */
-  async function extractContext() {
+  async function extractContext(includeReconciliation = false) {
     const NS = window.MedicationJourney;
     const ctx = NS && typeof NS.extractArcusPatientContext === "function"
       ? NS.extractArcusPatientContext()
@@ -201,7 +201,7 @@
         // medicationhistory/getdetails snapshot to the HMR record as soon as
         // it's captured, so any workstation can reuse it without re-running
         // the EMR navigation. Check there first.
-        if ((ctx.hn || ctx.patientId) && window.BKNData && window.BKNData.serverFetch) {
+        if (includeReconciliation && (ctx.hn || ctx.patientId) && window.BKNData && window.BKNData.serverFetch) {
           try {
             const hn = ctx.hn || ctx.patientId;
             const to = new Date().toISOString().slice(0, 10);
@@ -219,7 +219,7 @@
         // Fallback: this session's own live capture (keyed by visituid) —
         // only used if the server doesn't have a snapshot/uid yet for this visit.
         const mrMap = (pageCtx._raw && pageCtx._raw.medreconMap) || {};
-        if (!ctx.medreconcileSnapshot && !ctx.medreconcileuid && ctx.patientvisituid && mrMap[ctx.patientvisituid]) {
+        if (includeReconciliation && !ctx.medreconcileSnapshot && !ctx.medreconcileuid && ctx.patientvisituid && mrMap[ctx.patientvisituid]) {
           ctx.medreconcileuid = mrMap[ctx.patientvisituid];
         }
 
@@ -298,7 +298,9 @@
     let context = null;
     try {
       for (let attempt = 0; attempt < 8; attempt++) {
-        context = await extractContext();
+        // The sheet fetches reconciliation after handoff. Only Journey needs
+        // it here; reading the entire HMR list delays opening the sheet.
+        context = await extractContext(_msgType === MSG.OPEN_MED_JOURNEY);
         hmDebug('context.extracted',{attempt:attempt+1,hasPatient:!!context?.patientuid,hasVisit:!!context?.patientvisituid,hasToken:!!context?.incusToken,hasLogin:!!context?.loginuid});
         if (_ready(context)) break;
         await new Promise((r) => setTimeout(r, 400));

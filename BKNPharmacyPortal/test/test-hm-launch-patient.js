@@ -7,10 +7,15 @@ const code = fs.readFileSync(path.join(__dirname, '../src/features/home-med/cont
 const launchCode = code.slice(code.indexOf('  let _sending = false;'), code.indexOf('  function syncButton()'));
 const listeners = new Set(), timers = new Map(), children = [];
 let timerId = 0, resolveContext;
+const reconciliationRequests = [];
 const sandbox = {
-  URL, console, MSG: {LOAD_MED_TABLE:'LOAD_MED_TABLE', OPEN_MED_JOURNEY:'OPEN_MED_JOURNEY'},
+  URL, URLSearchParams, crypto: require('node:crypto').webcrypto, console,
+  hmDebug(){}, MSG: {LOAD_MED_TABLE:'LOAD_MED_TABLE', OPEN_MED_JOURNEY:'OPEN_MED_JOURNEY'},
   ensureXhrTap(){}, sheetMode:()=> 'ipd', readDiagnosis:()=>'',
-  extractContext:()=>new Promise(resolve=>{resolveContext=resolve;}),
+  extractContext:includeReconciliation=>{
+    reconciliationRequests.push(includeReconciliation);
+    return new Promise(resolve=>{resolveContext=resolve;});
+  },
   alert(){}, setTimeout(fn, delay){timers.set(++timerId,{fn,delay});return timerId;},
   clearTimeout(id){timers.delete(id);},
   BKNData:{getServerUrl:async()=> 'http://test.local'},
@@ -27,6 +32,7 @@ const patient=id=>({patientuid:id,patientvisituid:'visit-'+id,loginuid:'staff'})
 (async()=>{
   const first=sandbox.handleSheetClick();await flush();
   resolveContext(patient('A'));await first;
+  assert.equal(reconciliationRequests[0],false,'sheet launch can fetch reconciliation after handoff');
   const oldListener=[...listeners][0];
   const oldTimeout=[...timers.values()].find(t=>t.delay===120000).fn;
   const oldRetry=[...timers.values()].find(t=>t.delay===300).fn;

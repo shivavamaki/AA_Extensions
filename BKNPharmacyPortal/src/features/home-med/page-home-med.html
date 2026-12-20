@@ -114,6 +114,11 @@
     .toolbar button:hover { background: #16a34a; }
     .toolbar button.secondary { background: #d4ecdc; color: #166534; }
     .toolbar button.secondary:hover { background: #c2e3cd; }
+    .toolbar button:disabled { opacity: .55; cursor: not-allowed; }
+    #revZoom { position: fixed; z-index: 3000; display: none; pointer-events: none; }
+    #revZoom img { max-width: 340px; max-height: 340px; border: 3px solid #fff; border-radius: 12px; box-shadow: 0 10px 30px rgba(15,23,42,.35); background: #fff; display: block; }
+    @media screen { .med-photo { cursor: zoom-in; } }
+    @media print { #revZoom { display: none !important; } }
 
     .toolbar label {
       display: flex;
@@ -1251,6 +1256,8 @@
 
     <div class="toolbar-group" aria-label="Status">
       <span class="print-status" id="fetchStatus"></span>
+      <span class="print-status" id="hmPhotoStatus" role="status"></span>
+      <button type="button" class="secondary" id="hmPhotoRetry" hidden>Retry photos</button>
     </div>
 
     <div class="toolbar-group" aria-label="Optional second language for instructions">

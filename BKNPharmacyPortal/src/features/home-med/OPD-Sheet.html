@@ -167,6 +167,8 @@
     .toolbar button:hover { background: #16a34a; }
     .toolbar button.secondary { background: #d4ecdc; color: #166534; }
     .toolbar button.secondary:hover { background: #c2e3cd; }
+    .toolbar button:disabled { opacity: .55; cursor: not-allowed; }
+    @media screen { .med-photo { cursor: zoom-in; } }
 
     .toolbar label {
       display: flex;
@@ -1652,6 +1654,8 @@
 
     <div class="toolbar-group" aria-label="Status">
       <span class="print-status" id="fetchStatus"></span>
+      <span class="print-status" id="hmPhotoStatus" role="status"></span>
+      <button type="button" class="secondary" id="hmPhotoRetry" hidden>Retry photos</button>
     </div>
 
     <div class="toolbar-group" aria-label="Optional second language for instructions">

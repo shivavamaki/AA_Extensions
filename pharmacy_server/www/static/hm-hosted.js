@@ -19,7 +19,7 @@
     console.info('[HM debug]', entry);
   }
   window.HMDebug = {logs:debugLines, export:()=>JSON.stringify(debugLines,null,2)};
-  debug('page.loaded', {version:'hm-loading-2', hasOpener:!!window.opener, hasHandoff:!!handoff, hasSavedReport:!!resumeId});
+  debug('page.loaded', {version:'hm-session-3', hasOpener:!!window.opener, hasHandoff:!!handoff, hasSavedReport:!!resumeId});
 
   async function api(path, opts={}) {
     const route=path.replace(/\/[a-f0-9]{32}(?=\/|$)/g,'/:report');
@@ -48,6 +48,12 @@
     if(session.status!=='ready') throw new Error(session.error || 'Report is still building; reopen the pilot to retry');
     window.__HM_HOSTED_DEBUG__={status:session.status,revision:session.revision,reportType:session.request.reportType};
     return session.source;
+  }
+  function linkSession(doc) {
+    const url=new URL(location.href);
+    url.searchParams.set('report',doc.id);
+    history.replaceState(null,'',url);
+    return waitReady(doc);
   }
   window.addEventListener('message', event => {
     const trustedOrigin = event.origin.startsWith('chrome-extension://') || event.origin === 'https://arcusair.bdms.co.th' || event.origin === 'http://arcusair.bdms.co.th';
@@ -89,7 +95,8 @@
           if(resumeId) {
             if(!/^[a-f0-9]{32}$/.test(resumeId)) throw new Error('Invalid report link');
             say('Opening saved report…');
-            await waitReady(await api('/api/report-sessions/'+resumeId));
+            initialReady = api('/api/report-sessions/'+resumeId).then(waitReady);
+            await initialReady;
             const expected=messageType==='LOAD_MED_TABLE_OPD'?'home-med-opd':'home-med-ipd';
             if(session.request.reportType!==expected) throw new Error('Report type does not match this page');
             const identity=session.request.identity;
@@ -102,15 +109,23 @@
           } else {
             const boundary=HMReportBoundary.fromLegacy({type:messageType,context});
             say('Building report…');
-            initialReady = api('/api/report-sessions',{method:'POST',body:JSON.stringify({request:boundary.request,context:HMReportBoundary.buildContext(context)})}).then(waitReady);
-            receive({type:messageType,context,renderAttempt:++renderAttempt});
-            await initialReady;
-            const url=new URL(location.href);url.searchParams.set('report',session.id);history.replaceState(null,'',url);
+            const reportContext=HMReportBoundary.buildContext(context);
+            // A previous attempt may still be building or may have failed after
+            // receiving an ID. Retry that report rather than creating a duplicate.
+            if (session?.id && ['error','interrupted'].includes(session.status)) {
+              initialReady=api('/api/report-sessions/'+session.id+'/refresh',{method:'POST',body:JSON.stringify({expectedRevision:session.revision,context:reportContext})}).then(linkSession);
+            } else if (session?.id) {
+              initialReady=api('/api/report-sessions/'+session.id).then(linkSession);
+            } else {
+              initialReady=api('/api/report-sessions',{method:'POST',body:JSON.stringify({request:boundary.request,context:reportContext})}).then(linkSession);
+            }
+            const [,rendered]=await Promise.all([initialReady,receive({type:messageType,context,renderAttempt:++renderAttempt})]);
+            if (rendered === false) throw new Error('Report could not be displayed. Retry opening the report.');
           }
-          if (resumeId) receive({type:messageType,context,renderAttempt:++renderAttempt});
+          if (resumeId && await receive({type:messageType,context,renderAttempt:++renderAttempt}) === false) throw new Error('Report could not be displayed. Retry opening the report.');
           say('Report ready. Edits save to this server session.');
           button.hidden=true;
-        } catch(e) { debug('report.failed',{errorType:e.name,hasContext:!!context,serverState:session?.status||'not-created'}); started=false; say(e.message); } finally {button.disabled=false;}
+        } catch(e) { debug('report.failed',{errorType:e.name,hasContext:!!context,serverState:session?.status||'not-created'}); started=false; button.hidden=false; say(e.message); } finally {button.disabled=false;}
       };
       button.addEventListener('click', () => void beginReport());
       debug('handoff.ready-sent',{hasOpener:!!window.opener});

@@ -67,6 +67,33 @@ class LoadingTests(unittest.TestCase):
         self.assertIsNone(cache.load(self.directory.name, dict(self.ctx, organisationuid='other')))
         self.assertIsNone(cache.load(self.directory.name, dict(self.ctx, patientvisituid='other')))
 
+    def test_new_hosted_session_uses_current_orders_and_supplements(self):
+        import bkn_ks_server as app
+        request = {'reportType': 'home-med-ipd'}
+        for cache_age in (5, 120):
+            with self.subTest(cache_age=cache_age):
+                context = dict(self.ctx, patientvisituid=f'synthetic-{cache_age}')
+                cache.save(self.directory.name, context, {'old': True},
+                           {'ok': True, 'meds': [{'dose': 1}], 'appointmentText': 'Old'},
+                           now=time.time()-cache_age)
+                with (
+                    patch.object(app, 'HM_PREBUILT_DIR', self.directory.name),
+                    patch.object(app, 'fetch_arcus_discharge_meds', return_value={'orderitems': []}) as fetch,
+                    patch.object(app, 'build_home_med_from_arcus', return_value={'meds': [{'dose': 2}]}),
+                    patch.object(app, 'fetch_arcus_allergies', return_value={}),
+                    patch.object(app, 'build_allergies_from_arcus', return_value={'items': [{'name': 'Synthetic'}]}),
+                    patch.object(app, 'fetch_arcus_future_appointments', return_value={}),
+                    patch.object(app, 'format_appointments_th', return_value='Current appointment'),
+                    patch.object(app.hm_meal_slots, 'annotate'),
+                    patch.object(app, '_log_home_med_fetch'),
+                ):
+                    result = app._build_session_report(request, context)
+                fetch.assert_called_once()
+                self.assertEqual(result['meds'], [{'dose': 2}])
+                self.assertEqual(result['appointmentText'], 'Current appointment')
+                self.assertEqual(result['allergies']['items'], [{'name': 'Synthetic'}])
+                self.assertEqual(result['cacheStatus'], 'live')
+
     def test_wait_is_bounded_and_failure_releases_key(self):
         release, done = threading.Event(), threading.Event()
         def slow():

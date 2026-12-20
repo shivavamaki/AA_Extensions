@@ -17,6 +17,9 @@ async function run(mime,bytes,url='http://10.134.110.81:8765/med-image/SYNTHETIC
  assert.equal(good.dataUrl,'data:image/png;base64,AAF/gP8=');
  assert.equal((await run('text/html',bytes)).ok,false);
  assert.equal((await run('image/png',bytes,'http://10.134.110.81:8765/api/auth')).ok,false);
- assert.equal((await run('image/png',new Uint8Array(5*1024*1024+1))).status,413);
+ const large=new Uint8Array(5*1024*1024+1);
+ assert.equal((await run('image/png',large,'http://10.134.110.81:8765/med-image/SYNTHETIC?size=512')).status,413);
+ assert.equal((await run('image/png',large)).ok,true);
+ assert.equal((await run('image/png',new Uint8Array(8*1024*1024+1))).status,413);
  console.log('PASS: medicine image binary transport, MIME/path validation and size limit');
 })().catch(e=>{console.error(e);process.exitCode=1});

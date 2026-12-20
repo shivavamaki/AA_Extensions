@@ -109,6 +109,7 @@ The root monitoring dashboard includes an **API fetch summary** with two groups:
 > (`RX_ADMIN_WRITE_COLS`). Editing is done in the extension's **Pattern Editor →
 > IV Sticker DB** tab; the sticker page only reads them.
 | `GET` | `/api/medication-db` | BKN medication database keyed by item code |
+| `GET` | `/med-image/{code}?size=512` | On-demand 512-pixel medication thumbnail with source-version ETag |
 | `POST` | `/api/medication-db/recheck` | Recompute each entry's `has_image` flag against `data/med-images/` |
 | `GET`/`PUT` | `/api/pattern-overrides` | Pharmacist-curated EN→TH phrase overrides (see [`pattern-editor`](../BKNPharmacyPortal/src/features/pattern-editor/README.md)) |
 | `POST` | `/api/local-ai/chat` | Local Typhoon 2 chat for trusted extension clients |
@@ -116,6 +117,8 @@ The root monitoring dashboard includes an **API fetch summary** with two groups:
 | `POST` | `/api/rx-note/{code}` | Persist a client-translated note back into `medication-db.json` |
 
 All `GET`s on these are public; `PUT`/`POST` requires `editor`/`admin`/`super_admin` **unless** the request comes from a `chrome-extension://` origin on a trusted subnet (see *Trusted clients for login-less writes* below).
+
+Medication thumbnails are generated on demand, preserve aspect ratio and alpha, and never overwrite the source photo. The server caches 256 recent encodings and sends versioned ETags for both thumbnail and original URLs. Windows uses the built-in GDI+ encoder when Pillow is unavailable. Optional Pillow support (`python -m pip install -r requirements.txt` from `pharmacy_server`) produces WebP thumbnails and supports additional formats. If a source cannot be converted, the endpoint serves the original image. Restart the server after installing the optional dependency or deploying the image handler.
 
 ### Auth & Users (`data/auth/`)
 
