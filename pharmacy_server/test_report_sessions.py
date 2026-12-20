@@ -1,9 +1,12 @@
 import json
+import io
 import tempfile
 import time
 import unittest
 import threading
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 from report_sessions import ReportSessions, SessionError
 
 class SessionsTest(unittest.TestCase):
@@ -14,9 +17,9 @@ class SessionsTest(unittest.TestCase):
         self.store=ReportSessions(self.tmp.name,lambda r,c:dict(ok=True,meds=[dict(code='test',quantity='1')]),self.write)
     def tearDown(self): self.tmp.cleanup()
     def write(self,p,d): p.write_text(json.dumps(d),encoding='utf-8')
-    def ready(self,doc):
+    def ready(self,doc,owner='alice'):
         for _ in range(200):
-            doc=self.store.get('alice',doc['id'])
+            doc=self.store.get(owner,doc['id'])
             if doc['status']!='building':return doc
             time.sleep(.01)
         self.fail('worker did not finish')
@@ -40,6 +43,51 @@ class SessionsTest(unittest.TestCase):
         self.assertEqual(self.store.get('alice',doc['id'])['edits'],edits)
         with self.assertRaises(SessionError):
             self.store.save('alice',doc['id'],saved['revision'],{'medicines':[{'incusToken':'secret'}]})
+
+    def session_request(self, method, path, body, declared_length=None):
+        import bkn_ks_server as app
+        stream = io.BytesIO(body)
+        responses = []
+        length = len(body) if declared_length is None else declared_length
+        handler = SimpleNamespace(path=path, command=method, rfile=stream,
+                                  headers={'Content-Length': str(length)},
+                                  send_json=lambda status, result: responses.append((status, result)))
+        handler._read_json_body = lambda: app.Handler._read_json_body(handler)
+        with patch.object(app, '_report_sessions', return_value=self.store):
+            self.assertTrue(app.Handler._handle_report_session(handler))
+        status, result = responses[0]
+        return status, result, stream.tell()
+
+    def test_large_legacy_reconcile_context_build_and_refresh(self):
+        snapshot = {'medreconcile': {'medicationitems': [
+            {'orderitemname': f'Synthetic medicine {i}', 'unusedMetadata': 'x' * (80*1024)}
+            for i in range(16)]}}
+        context = dict(self.ctx, medreconcileSnapshot=snapshot)
+        body = json.dumps({'request': self.req, 'context': context}).encode()
+        self.assertGreater(len(body), 1024*1024)
+        status, created, consumed = self.session_request('POST', '/api/report-sessions', body)
+        self.assertEqual(status, 202)
+        self.assertEqual(consumed, len(body))
+        doc = self.ready(created, 'public')
+        self.assertEqual(doc['status'], 'ready')
+        refresh_body = json.dumps({'expectedRevision': doc['revision'], 'context': context}).encode()
+        status, refreshed, consumed = self.session_request('POST', f'/api/report-sessions/{doc["id"]}/refresh', refresh_body)
+        self.assertEqual(status, 202)
+        self.assertEqual(consumed, len(refresh_body))
+        self.assertEqual(self.ready(refreshed, 'public')['status'], 'ready')
+
+    def test_request_body_limits_reject_before_reading(self):
+        for method, path, length, limit in (
+            ('POST', '/api/report-sessions', 8*1024*1024+1, 8),
+            ('POST', '/api/report-sessions/'+'a'*32+'/refresh', 8*1024*1024+1, 8),
+            ('PUT', '/api/report-sessions/'+'a'*32+'/edits', 1024*1024+1, 1),
+            ('POST', '/api/report-sessions', 0, 8),
+        ):
+            with self.subTest(method=method, path=path, length=length):
+                status, result, consumed = self.session_request(method, path, b'{}', length)
+                self.assertEqual(status, 413)
+                self.assertIn(f'{limit} MB', result['error'])
+                self.assertEqual(consumed, 0)
 
     def test_calendar_retention(self):
         from datetime import datetime

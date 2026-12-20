@@ -13,6 +13,12 @@
     };
     return { request, context };
   }
+  function buildContext(context) {
+    // The reconciliation panel uses its own API request. Report builds do not
+    // consume reconciliation data, and raw Arcus snapshots can be megabytes.
+    const { medreconcileuid, medreconcileSnapshot, ...reportContext } = context;
+    return reportContext;
+  }
   function validate(request) {
     const errors = [];
     if (request?.schemaVersion !== 1) errors.push('Unsupported schema version');
@@ -52,5 +58,5 @@
       },
     };
   }
-  globalThis.HMReportBoundary = { fromLegacy, validate, diagnose, extensionTransport };
+  globalThis.HMReportBoundary = { fromLegacy, buildContext, validate, diagnose, extensionTransport };
 })();

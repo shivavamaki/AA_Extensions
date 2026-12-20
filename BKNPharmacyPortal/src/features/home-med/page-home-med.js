@@ -1798,7 +1798,7 @@ async function fetchAndRender() {
     resp = await Promise.race([window.BKNData.serverFetch(_endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ context: _context, forceLive: !!revertFlag }),
+      body: JSON.stringify({ context: HMReportBoundary.buildContext(requestContext), forceLive: !!revertFlag }),
     }), new Promise((_, reject) => {
       requestTimer = setTimeout(() => reject(new Error("ArcusAir request timed out. Please retry or reopen the patient in ArcusAir.")), _isOpd ? 180000 : window.HMHosted ? 60000 : 35000);
     })]);
@@ -2495,23 +2495,18 @@ function _bindReconPanel() {
   });
 }
 
-/** Enrich _context with the medreconcileuid / snapshot / incus-token for this
- * visit. Two sources, in order:
- *   1) The pharmacy server's per-visit capture bag (shared cross-workstation,
- *      24h TTL, written by capture-persist.js on ANY PC that opened Med
- *      Reconcile). This is the durable source — works with no ArcusAir tab open.
- *   2) A live, currently-open ArcusAir tab (best-effort), which may carry a
- *      fresher incus-token than the stored one — layered on top.
- * Best-effort; leaves _context unchanged if neither source has anything. */
-async function _refreshReconContextFromArcus() {
-  if (!_context?.patientuid || !_context?.patientvisituid) return false;
+/** Load the uid, snapshot and optional token from the pharmacy server's capture
+ * bag for this visit. The capture works across workstations without an open ArcusAir tab.
+ * The report build retains its original ArcusAir session credentials. */
+async function _refreshReconContextFromArcus(context) {
+  if (!context?.patientuid || !context?.patientvisituid) return false;
   // Reconciliation uses only the server capture for this exact patient/visit.
   // Never substitute a token from an unrelated open ArcusAir tab.
-  const cap = await window.BKNData.loadCapture(_context.patientuid, _context.patientvisituid);
+  const cap = await window.BKNData.loadCapture(context.patientuid, context.patientvisituid);
   if (!cap?.medreconcileuid && !cap?.medreconcileSnapshot) return false;
-  if (cap.incusToken) _context.incusToken = cap.incusToken;
-  _context.medreconcileuid = cap.medreconcileuid || null;
-  _context.medreconcileSnapshot = cap.medreconcileSnapshot || null;
+  if (cap.incusToken) context.incusToken = cap.incusToken;
+  context.medreconcileuid = cap.medreconcileuid || null;
+  context.medreconcileSnapshot = cap.medreconcileSnapshot || null;
   return true;
 }
 async function fetchAndRenderReconcile() {
@@ -2519,10 +2514,14 @@ async function fetchAndRenderReconcile() {
     _setReconMeds([]);
     return;
   }
-  // Pull the latest reconcile id / snapshot / token from the ArcusAir tab first,
+  const activeContext = _context;
+  const reconContext = { ...activeContext };
+  // Read the latest capture from the server first,
   // so a reload picks up a medreconcileuid captured after the sheet was opened.
   try {
-    if (!await _refreshReconContextFromArcus()) {
+    const found = await _refreshReconContextFromArcus(reconContext);
+    if (_context !== activeContext) return;
+    if (!found) {
       _setReconMeds([]);
 
       const list = document.getElementById("reconList");
@@ -2530,6 +2529,7 @@ async function fetchAndRenderReconcile() {
       return;
     }
   } catch (_) {
+    if (_context !== activeContext) return;
     _setReconMeds([]);
     const list = document.getElementById("reconList");
     if (list) list.textContent = "Cannot read reconciliation capture from the pharmacy server. Please retry ↻.";
@@ -2539,12 +2539,13 @@ async function fetchAndRenderReconcile() {
     const r = await window.BKNData.serverFetch("/api/report/reconcile-api", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ context: _context }),
+      body: JSON.stringify({ context: reconContext }),
     });
+    if (_context !== activeContext) return;
     _setReconMeds((r && r.ok && r.json && Array.isArray(r.json.reconcileMeds)) ? r.json.reconcileMeds : []);
     if (r && r.ok && r.json) window.__HM_RECON_RESP__ = r.json;  // console-inspectable
   } catch (_e) {
-    _setReconMeds([]);
+    if (_context === activeContext) _setReconMeds([]);
   }
 }
 

@@ -28,7 +28,7 @@ class HostedAssetTests(unittest.TestCase):
             self.assertEqual(response.headers['Content-Encoding'], 'gzip')
             self.assertEqual(response.headers['Cache-Control'], 'no-store')
         html = gzip.decompress(compressed).decode()
-        self.assertIn('<script defer src="/static/hm-hosted.js?v=20261014-loading"', html)
+        self.assertIn('<script defer src="/static/hm-hosted.js?v=20261220-payload"', html)
         self.assertNotIn('<script src=', html)
         self.assertLess(html.index('core/dom.js'), html.index('/static/hm-hosted.js'))
         self.assertLess(html.index('medical-glossary.js'), html.index('src="page-home-med.js"'))

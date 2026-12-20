@@ -4564,7 +4564,7 @@ class Handler(BaseHTTPRequestHandler):
             content_type = mimetypes.guess_type(str(target))[0] or 'application/octet-stream'
         else:
             html = target.read_text(encoding='utf-8-sig').replace(
-                '../../shared/shared-data-client.js', '/static/hm-hosted.js?v=20261014-loading')
+                '../../shared/shared-data-client.js', '/static/hm-hosted.js?v=20261220-payload')
             # Download scripts in parallel, execute in the existing dependency order.
             html = re.sub(r'<script(\s+src=)', r'<script defer\1', html)
             data = html.encode('utf-8')
@@ -4603,8 +4603,11 @@ class Handler(BaseHTTPRequestHandler):
                 status = 200
             elif self.command in ('POST', 'PUT'):
                 length = int(self.headers.get('Content-Length', 0))
-                if not 0 < length <= 1024 * 1024:
-                    raise report_sessions.SessionError(413, 'Body must be between 1 byte and 1 MB')
+                # Older HM clients may still include raw reconciliation snapshots
+                # in create/refresh requests. Edits retain their smaller limit.
+                max_mb = 8 if self.command == 'POST' else 1
+                if not 0 < length <= max_mb * 1024 * 1024:
+                    raise report_sessions.SessionError(413, f'Body must be between 1 byte and {max_mb} MB')
                 body = self._read_json_body()
                 if not isinstance(body, dict):
                     raise report_sessions.SessionError(400, 'JSON object required')

@@ -102,7 +102,7 @@
           } else {
             const boundary=HMReportBoundary.fromLegacy({type:messageType,context});
             say('Building report…');
-            initialReady = api('/api/report-sessions',{method:'POST',body:JSON.stringify({request:boundary.request,context})}).then(waitReady);
+            initialReady = api('/api/report-sessions',{method:'POST',body:JSON.stringify({request:boundary.request,context:HMReportBoundary.buildContext(context)})}).then(waitReady);
             receive({type:messageType,context,renderAttempt:++renderAttempt});
             await initialReady;
             const url=new URL(location.href);url.searchParams.set('report',session.id);history.replaceState(null,'',url);
@@ -148,7 +148,7 @@
             await saves;
             if(failedSave) throw new Error('Resolve the save error before refreshing.');
             say('Refreshing live report…');
-            await waitReady(await api('/api/report-sessions/'+session.id+'/refresh',{method:'POST',body:JSON.stringify({expectedRevision:session.revision,context})}));
+            await waitReady(await api('/api/report-sessions/'+session.id+'/refresh',{method:'POST',body:JSON.stringify({expectedRevision:session.revision,context:HMReportBoundary.buildContext(context)})}));
             say('Live report refreshed.');
           }
           return {ok:true,status:200,json:session.source};

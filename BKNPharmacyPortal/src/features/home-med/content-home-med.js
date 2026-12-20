@@ -504,9 +504,10 @@
     prebuildJobs.add(key);
     try {
       // Speculative only: the server checks live orders again before cache reuse.
+      const { medreconcileuid, medreconcileSnapshot, ...reportContext } = context;
       await window.BKNData.serverFetch('/api/report/home-med-api', {
         method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({context, prebuild:true}),
+        body:JSON.stringify({context:reportContext, prebuild:true}),
       });
     } catch (_) { /* Opening the sheet still uses the normal live fallback. */ }
     finally { prebuildJobs.delete(key); }
