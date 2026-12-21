@@ -2,6 +2,7 @@
 
 (() => {
   const {LEGACY_STORE, PRESET_MEDICINES} = window.BKNInventoryConfig;
+  const binCollator = new Intl.Collator('en', {numeric: true, sensitivity: 'base'});
   async function request(action, fields = {}) {
     const response = await BKNData.serverFetch('/api/inventory-control', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
@@ -60,6 +61,110 @@
   function matchesAssignment(row, assignment) {
     return (assignment.storeUid || LEGACY_STORE.uid) === (row.storeUid || LEGACY_STORE.uid) &&
       ['itemMasterUid', 'drugCode', 'orderNumber', 'quantity', 'movementType', 'recordedAt'].every(key => assignment[key] === row[key]);
+  }
+
+  async function getStockBalance({itemMasterUid, date, store}) {
+    const response = await chrome.runtime.sendMessage({type: 'INVENTORY_BALANCE_FETCH', itemMasterUid, from: date, to: date, store});
+    if (!response?.ok) throw Error(response?.error || 'Unable to load stock balance.');
+    if (!Number.isFinite(response.balance?.closingStock)) throw Error('ArcusAir did not return a closing stock quantity.');
+    return response.balance.closingStock;
+  }
+
+  async function getStoreBins({store, drugs, onProgress}) {
+    const records = Object.create(null);
+    let warning = '';
+    try {
+      const saved = await request('read-store-bins', {storeCode: store.code, drugCodes: drugs.map(drug => drug.code)});
+      Object.assign(records, saved.records || {});
+    } catch (error) {
+      warning = 'Store bin database unavailable. ' + error.message;
+    }
+    const oneDay = 24 * 60 * 60 * 1000;
+    const pending = drugs.filter(drug => {
+      const record = records[drug.code];
+      if (record?.source === 'ArcusAir' && (record.storeUid !== store.uid || (drug.itemMasterUid && record.itemMasterUid !== drug.itemMasterUid))) {
+        delete records[drug.code];
+      }
+      const current = records[drug.code];
+      return drug.itemMasterUid && !(current?.source === 'ArcusAir' && Date.now() - Date.parse(current.observedAt) < oneDay);
+    });
+    const updated = [];
+    let unavailable = 0;
+    for (let offset = 0; offset < pending.length; offset += 4) {
+      await Promise.all(pending.slice(offset, offset + 4).map(async drug => {
+        try {
+          const result = await chrome.runtime.sendMessage({type: 'INVENTORY_BIN_FETCH', itemMasterUid: drug.itemMasterUid, store});
+          if (!result?.ok || !Array.isArray(result.bins)) throw Error('Store bin lookup unavailable.');
+          updated.push({drugCode: drug.code, itemMasterUid: drug.itemMasterUid, bins: result.bins});
+          records[drug.code] = {bins: result.bins, source: 'ArcusAir', observedAt: new Date().toISOString(), itemMasterUid: drug.itemMasterUid, storeUid: store.uid};
+        } catch (_) { unavailable++; }
+      }));
+      onProgress?.(Math.min(offset + 4, pending.length), pending.length);
+    }
+    if (updated.length) {
+      try {
+        const saved = await request('save-store-bins', {storeCode: store.code, storeUid: store.uid, lines: updated});
+        Object.assign(records, saved.records || {});
+      } catch (error) {
+        warning = 'Unable to save store bin updates. ' + error.message;
+      }
+    }
+    if (unavailable) warning = [warning, `${unavailable} live bin lookup(s) unavailable.`].filter(Boolean).join(' ');
+    return {records, warning};
+  }
+
+  function orderedBins(record) {
+    return Array.isArray(record?.bins) ? [...record.bins].sort(binCollator.compare) : [];
+  }
+
+  function compareStoreBins(left, right) {
+    const first = orderedBins(left)[0];
+    const second = orderedBins(right)[0];
+    if (!first || !second) return Number(!first) - Number(!second);
+    return binCollator.compare(first, second);
+  }
+
+  function storeBinLabel(record) {
+    if (!Array.isArray(record?.bins)) return {text: 'Store bin —', title: 'No bin record for this medicine in the selected store.'};
+    const reported = record.source !== 'ArcusAir';
+    const names = record.bins.length ? orderedBins(record).join(' / ') : 'Unassigned';
+    return {text: `Store bin ${names}${reported ? ' · report' : ''}`,
+      title: [record.source, record.observedAt].filter(Boolean).join(' · ')};
+  }
+
+  async function submitBalance(snapshot) {
+    const result = await request('submit-balance', snapshot);
+    if (result.snapshot?.snapshotId !== snapshot.snapshotId || !['pending', 'approved'].includes(result.snapshot.status)) {
+      throw Error('The pharmacy server did not confirm the balance snapshot. Retry submission.');
+    }
+    return result.snapshot;
+  }
+
+  async function balanceHistory(filters) {
+    const result = await request('balance-history', filters);
+    if (!Array.isArray(result.snapshots)) throw Error('Unable to load balance records.');
+    return result.snapshots;
+  }
+
+  async function balanceSnapshot(snapshotId, balanceDate) {
+    const result = await request('balance-snapshot', {snapshotId, balanceDate});
+    if (result.snapshot?.snapshotId !== snapshotId || !Array.isArray(result.snapshot.lines)) throw Error('Unable to load the balance snapshot.');
+    return result.snapshot;
+  }
+
+  async function approveBalance(snapshotId, balanceDate, pharmacistName) {
+    const result = await request('approve-balance', {snapshotId, balanceDate, pharmacistName});
+    if (result.snapshot?.snapshotId !== snapshotId || result.snapshot.status !== 'approved' || result.snapshot.approvedBy !== pharmacistName) {
+      throw Error('The pharmacy server did not confirm approval. Refresh and retry.');
+    }
+    return result.snapshot;
+  }
+
+  async function listPharmacists() {
+    const response = await BKNData.serverFetch('/api/iv-staff');
+    if (!response.ok || !Array.isArray(response.json)) throw Error('Unable to load the pharmacy staff directory.');
+    return [...new Set(response.json.filter(person => typeof person?.name === 'string' && String(person.role || '').trim().toLowerCase() === 'pharmacist')
+      .map(person => person.name))].sort((a, b) => a.localeCompare(b));
   }
 
   async function getLedger({drugs, from, to, store = LEGACY_STORE, onProgress}) {
@@ -126,5 +231,6 @@
     return result.assignments;
   }
 
-  window.BKNInventoryData = {listDrugs, readState, readHistory, listStores, linkDrug, getLedger, signOff};
+  window.BKNInventoryData = {listDrugs, readState, readHistory, listStores, linkDrug, getStockBalance, getStoreBins, storeBinLabel, compareStoreBins, submitBalance, balanceHistory,
+    balanceSnapshot, approveBalance, listPharmacists, getLedger, signOff};
 })();

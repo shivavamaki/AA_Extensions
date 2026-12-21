@@ -149,3 +149,197 @@ def sign(path, body, writer, now=None, require_store=False, allow_movements=Fals
             state['assignments'].update(requested)
             writer(path, state)
     return {'assignments': requested}
+
+
+SNAPSHOT_ID = re.compile(r'^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$')
+
+
+def _snapshot_path(root, balance_date, ident):
+    day = _day(balance_date)
+    if not isinstance(ident, str) or not SNAPSHOT_ID.fullmatch(ident):
+        raise ValueError('Invalid balance snapshot ID')
+    return Path(root) / day.isoformat() / (ident + '.json')
+
+
+def _snapshot_time(value):
+    _record_day(value)
+    return datetime.fromisoformat(value.replace('Z', '+00:00')).astimezone(timezone.utc)
+
+
+def _snapshot_stamp(value):
+    return value.astimezone(timezone.utc).isoformat().replace('+00:00', 'Z')
+
+
+def _snapshot_person(value):
+    if not isinstance(value, str) or not value.strip() or len(value.strip()) > 100:
+        raise ValueError('Enter your name or 6-digit staff ID')
+    person = value.strip()
+    if person.isascii() and person.isdigit() and len(person) != 6:
+        raise ValueError('Staff ID must contain exactly 6 digits')
+    return person
+
+
+def submit_balance(root, links_path, body, writer, now=None):
+    now = now or datetime.now(timezone.utc)
+    ident, balance_date = body.get('snapshotId'), body.get('balanceDate')
+    target = _snapshot_path(root, balance_date, ident)
+    if _day(balance_date) > now.astimezone(BANGKOK).date():
+        raise ValueError('Choose today or an earlier balance date')
+    checker = _snapshot_person(body.get('checkedBy'))
+    store_code, store_uid = body.get('storeCode'), _uid(body.get('storeUid'))
+    if store_code not in STORE_NAMES or (store_uid == STORE_UID and store_code != '48PH4'):
+        raise ValueError('Choose a valid pharmacy store')
+    lines = body.get('lines')
+    if not isinstance(lines, list) or not lines or len(lines) > 2000:
+        raise ValueError('Select and confirm at least one medicine')
+    checked_lines = []
+    codes = set()
+    item_uids = set()
+    for line in lines:
+        if not isinstance(line, dict):
+            raise ValueError('Invalid balance confirmation')
+        code, item_uid = line.get('drugCode'), _uid(line.get('itemMasterUid'))
+        name, unit = line.get('drugName'), line.get('unit', '')
+        quantity, counted = line.get('closingStock'), line.get('countedQuantity')
+        if (not isinstance(code, str) or not code or len(code) > 160 or code in codes or item_uid in item_uids
+                or not isinstance(name, str) or not name.strip() or len(name) > 300
+                or not isinstance(unit, str) or len(unit) > 100
+                or type(quantity) not in (int, float) or not isfinite(quantity)
+                or type(counted) not in (int, float) or not isfinite(counted) or counted < 0
+                or line.get('confirmed') is not True):
+            raise ValueError('Each medicine must have a distinct, confirmed non-negative physical count and a valid closing stock')
+        fetched, confirmed = _snapshot_time(line.get('fetchedAt')), _snapshot_time(line.get('confirmedAt'))
+        if confirmed < fetched:
+            raise ValueError('Confirm counts after loading their balances')
+        codes.add(code)
+        item_uids.add(item_uid)
+        checked_lines.append({'drugCode': code, 'itemMasterUid': item_uid, 'drugName': name.strip(), 'unit': unit.strip(),
+                              'closingStock': quantity, 'countedQuantity': counted, 'confirmed': True,
+                              'fetchedAt': _snapshot_stamp(fetched), 'confirmedAt': _snapshot_stamp(confirmed)})
+    record = {'snapshotId': ident, 'balanceDate': balance_date, 'storeCode': store_code,
+              'storeUid': store_uid, 'storeName': STORE_NAMES[store_code], 'checkedBy': checker,
+              'lines': sorted(checked_lines, key=lambda line: line['drugCode'])}
+    with LOCK:
+        if target.exists():
+            saved = _load_balance(target)
+            if any(saved.get(key) != value for key, value in record.items()):
+                raise Conflict('Snapshot already exists with different checks. Start a new balance check.')
+            return {'snapshot': saved}
+        mappings = _load(links_path)['mappings']
+        if any(mappings.get(line['drugCode']) != line['itemMasterUid'] for line in checked_lines):
+            raise Conflict('A medicine UID link changed. Refresh balances and confirm the counts again.')
+        record.update(status='pending', submittedAt=_snapshot_stamp(now), approvedBy=None, approvedAt=None)
+        writer(target, record)
+        return {'snapshot': record}
+
+
+def _load_balance(path):
+    return json.loads(Path(path).read_text(encoding='utf-8'))
+
+
+def balance_snapshot(root, body):
+    target = _snapshot_path(root, body.get('balanceDate'), body.get('snapshotId'))
+    with LOCK:
+        if not target.is_file():
+            raise ValueError('Balance snapshot was not found')
+        return {'snapshot': _load_balance(target)}
+
+
+def balance_history(root, body):
+    start, end = _day(body.get('from')), _day(body.get('to'))
+    if start > end or (end - start).days > 365:
+        raise ValueError('Choose a date range of at most 366 days')
+    store_code = body.get('storeCode', '')
+    state = body.get('status', '')
+    if (store_code and store_code not in STORE_NAMES) or state not in ('', 'pending', 'approved'):
+        raise ValueError('Invalid balance record filter')
+    records = []
+    current = start
+    while current <= end:
+        for path in (Path(root) / current.isoformat()).glob('*.json'):
+            record = _load_balance(path)
+            if (store_code and record['storeCode'] != store_code) or (state and record['status'] != state):
+                continue
+            summary = {key: value for key, value in record.items() if key != 'lines'}
+            summary['medicineCount'] = len(record['lines'])
+            summary['differenceCount'] = sum(line['closingStock'] != line['countedQuantity'] for line in record['lines'])
+            records.append(summary)
+        current += timedelta(days=1)
+    records.sort(key=lambda row: (row['submittedAt'], row['snapshotId']), reverse=True)
+    return {'snapshots': records}
+
+
+def approve_balance(root, body, staff, writer, now=None):
+    target = _snapshot_path(root, body.get('balanceDate'), body.get('snapshotId'))
+    pharmacist = _snapshot_person(body.get('pharmacistName'))
+    with LOCK:
+        if not target.is_file():
+            raise ValueError('Balance snapshot was not found')
+        record = _load_balance(target)
+        if record['status'] == 'approved':
+            if record['approvedBy'] != pharmacist:
+                raise Conflict('This balance snapshot has already been approved')
+            return {'snapshot': record}
+        if not any(isinstance(person, dict) and person.get('name') == pharmacist and
+                   str(person.get('role', '')).strip().lower() == 'pharmacist' for person in staff):
+            raise ValueError('Select a pharmacist from the pharmacy staff directory')
+        if record['checkedBy'].casefold() == pharmacist.casefold():
+            raise ValueError('A different pharmacist must approve this count')
+        record.update(status='approved', approvedBy=pharmacist,
+                      approvedAt=_snapshot_stamp(now or datetime.now(timezone.utc)), approvalIdentityMethod='staff-selection')
+        writer(target, record)
+        return {'snapshot': record}
+
+
+def _bin_database(path):
+    if not Path(path).exists():
+        return {'stores': {}}
+    return json.loads(Path(path).read_text(encoding='utf-8'))
+
+
+def _bin_records(seed_path, live_path, code):
+    seed = _bin_database(seed_path).get('stores', {}).get(code, {})
+    live = _bin_database(live_path).get('stores', {}).get(code, {})
+    return {**seed, **live}
+
+
+def read_store_bins(seed_path, live_path, body):
+    code = body.get('storeCode')
+    if code not in STORE_NAMES:
+        raise ValueError('Choose a valid pharmacy store')
+    drug_codes = body.get('drugCodes')
+    if drug_codes is not None and (not isinstance(drug_codes, list) or any(not isinstance(item, str) for item in drug_codes)):
+        raise ValueError('Invalid medicine codes')
+    with LOCK:
+        records = _bin_records(seed_path, live_path, code)
+    if drug_codes is not None:
+        records = {item: records[item] for item in drug_codes if item in records}
+    return {'storeCode': code, 'records': records}
+
+
+def save_store_bins(live_path, links_path, body, writer, now=None):
+    store_code, store_uid = body.get('storeCode'), _uid(body.get('storeUid'))
+    if store_code not in STORE_NAMES or (store_uid == STORE_UID and store_code != '48PH4'):
+        raise ValueError('Choose a valid pharmacy store')
+    lines = body.get('lines')
+    if not isinstance(lines, list) or not lines or len(lines) > 2000:
+        raise ValueError('Choose medicines whose bins were returned by ArcusAir')
+    observed = _snapshot_stamp(now or datetime.now(timezone.utc))
+    requested = {}
+    with LOCK:
+        mappings = _load(links_path)['mappings']
+        for line in lines:
+            if not isinstance(line, dict):
+                raise ValueError('Invalid store bin record')
+            code, item_uid, bins = line.get('drugCode'), _uid(line.get('itemMasterUid')), line.get('bins')
+            if (not isinstance(code, str) or code in requested or not isinstance(bins, list) or len(bins) > 100
+                    or any(not isinstance(value, str) or not value.strip() or len(value.strip()) > 100 for value in bins)):
+                raise ValueError('Invalid medicine or store bin')
+            if mappings.get(code) != item_uid:
+                raise Conflict('Medicine UID link changed. Reload before updating store bins.')
+            requested[code] = {'bins': sorted({value.strip() for value in bins}), 'source': 'ArcusAir',
+                               'observedAt': observed, 'itemMasterUid': item_uid, 'storeUid': store_uid}
+        live = _bin_database(live_path)
+        live.setdefault('stores', {}).setdefault(store_code, {}).update(requested)
+        writer(live_path, live)
+    return {'storeCode': store_code, 'records': requested}

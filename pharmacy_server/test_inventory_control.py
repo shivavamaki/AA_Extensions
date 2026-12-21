@@ -19,6 +19,7 @@ ORDER = 'I2612200001'
 
 
 def writer(path, state):
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
     Path(path).write_text(json.dumps(state), encoding='utf-8')
 
 
@@ -28,7 +29,88 @@ def movement(ident='b' * 24, **changes):
                  'movementType': 'INVENTORIES.STOCKDISPENSE'}, **changes)
 
 
+def balance_body(**changes):
+    return dict({'snapshotId': '12345678-1234-4321-9234-123456789abc', 'balanceDate': '2026-12-20',
+                 'storeCode': '48PH4', 'storeUid': inventory.STORE_UID, 'checkedBy': '001234',
+                 'lines': [{'drugCode': 'TEST', 'itemMasterUid': ITEM, 'drugName': 'Synthetic medicine', 'unit': 'tab',
+                            'closingStock': 0, 'countedQuantity': 0, 'confirmed': True,
+                            'fetchedAt': '2026-12-20T03:00:00Z', 'confirmedAt': '2026-12-20T03:01:00Z'}]}, **changes)
+
+
 class InventoryControlTests(unittest.TestCase):
+    def test_store_bins_are_store_specific_and_live_records_override_report_seed(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            links, seed, live = root / 'records.json', root / 'store-bins-reports.json', root / 'store-bins.json'
+            writer(seed, {'stores': {'48PH4': {'TEST': {'bins': ['G-1'], 'source': 'RT_COMMON_917'}},
+                                     '48PHO': {'TEST': {'bins': ['O-2'], 'source': 'RT_COMMON_917'}}}})
+            inventory.link(links, {'drugCode': 'TEST', 'itemMasterUid': ITEM}, CATALOG, writer)
+            self.assertEqual(inventory.read_store_bins(seed, live, {'storeCode': '48PH4'})['records']['TEST']['bins'], ['G-1'])
+            body = {'storeCode': '48PH4', 'storeUid': inventory.STORE_UID,
+                    'lines': [{'drugCode': 'TEST', 'itemMasterUid': ITEM, 'bins': ['G-3', 'G-3']}]}
+            inventory.save_store_bins(live, links, body, writer)
+            self.assertEqual(inventory.read_store_bins(seed, live, {'storeCode': '48PH4'})['records']['TEST']['bins'], ['G-3'])
+            self.assertEqual(inventory.read_store_bins(seed, live, {'storeCode': '48PHO'})['records']['TEST']['bins'], ['O-2'])
+            with self.assertRaises(inventory.Conflict):
+                inventory.save_store_bins(live, links, dict(body, lines=[{'drugCode': 'TEST', 'itemMasterUid': 'c' * 24, 'bins': ['WRONG']}]), writer)
+            inventory.save_store_bins(live, links, dict(body, lines=[{'drugCode': 'TEST', 'itemMasterUid': ITEM, 'bins': []}]), writer)
+            self.assertEqual(inventory.read_store_bins(seed, live, {'storeCode': '48PH4', 'drugCodes': ['TEST']})['records']['TEST']['bins'], [])
+            self.assertEqual(inventory.read_store_bins(seed, live, {'storeCode': '48PHF'})['records'], {})
+
+    def test_balance_snapshot_is_immutable_and_approval_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            links = Path(temporary) / 'records.json'
+            root = Path(temporary) / 'balance-snapshots'
+            body = balance_body()
+            now = datetime(2026, 12, 20, 3, 2, tzinfo=timezone.utc)
+            staff = [{'name': 'Synthetic Pharmacist', 'role': 'Pharmacist'}, {'name': 'Assistant', 'role': 'Phar.Assist'}]
+            with self.assertRaises(inventory.Conflict):
+                inventory.submit_balance(root, links, body, writer, now)
+            inventory.link(links, {'drugCode': 'TEST', 'itemMasterUid': ITEM}, CATALOG, writer)
+            for change in ({'confirmed': False}, {'countedQuantity': None}, {'countedQuantity': -1}, {'closingStock': -1, 'countedQuantity': -1}):
+                with self.assertRaises(ValueError):
+                    inventory.submit_balance(root, links, dict(body, lines=[dict(body['lines'][0], **change)]), writer, now)
+            with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+                submitted = list(pool.map(lambda _: inventory.submit_balance(root, links, body, writer, now), range(4)))
+            self.assertTrue(all(record == submitted[0] for record in submitted))
+            saved = submitted[0]['snapshot']
+            self.assertEqual(saved['status'], 'pending')
+            self.assertEqual(saved['lines'][0]['closingStock'], 0)
+            query = {'from': '2026-12-20', 'to': '2026-12-20', 'status': 'pending'}
+            self.assertEqual(inventory.balance_history(root, query)['snapshots'][0]['medicineCount'], 1)
+            ref = {'snapshotId': body['snapshotId'], 'balanceDate': body['balanceDate']}
+            with self.assertRaises(ValueError):
+                inventory.approve_balance(root, dict(ref, pharmacistName='Assistant'), staff, writer, now)
+            approved = inventory.approve_balance(root, dict(ref, pharmacistName='Synthetic Pharmacist'), staff, writer, now)['snapshot']
+            self.assertEqual(approved['status'], 'approved')
+            self.assertEqual(approved['lines'], saved['lines'])
+            self.assertEqual(inventory.balance_snapshot(root, ref)['snapshot'], approved)
+            self.assertEqual(inventory.submit_balance(root, links, body, writer, now)['snapshot'], approved)
+            self.assertEqual(inventory.approve_balance(root, dict(ref, pharmacistName='Synthetic Pharmacist'), staff, writer, now)['snapshot'], approved)
+            self.assertEqual(inventory.balance_history(root, query)['snapshots'], [])
+            self.assertEqual(inventory.balance_history(root, dict(query, status='approved'))['snapshots'][0]['approvedBy'], 'Synthetic Pharmacist')
+            with self.assertRaises(inventory.Conflict):
+                inventory.submit_balance(root, links, dict(body, checkedBy='Other Technician'), writer, now)
+            with self.assertRaises(inventory.Conflict):
+                inventory.approve_balance(root, dict(ref, pharmacistName='Other Pharmacist'), staff, writer, now)
+
+    def test_balance_snapshot_preserves_a_real_count_difference_for_pharmacist_review(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            links = Path(temporary) / 'records.json'
+            root = Path(temporary) / 'balance-snapshots'
+            inventory.link(links, {'drugCode': 'TEST', 'itemMasterUid': ITEM}, CATALOG, writer)
+            body = balance_body()
+            body['lines'][0].update(closingStock=-1, countedQuantity=2)
+            now = datetime(2026, 12, 20, 3, 2, tzinfo=timezone.utc)
+            pending = inventory.submit_balance(root, links, body, writer, now)['snapshot']
+            self.assertEqual(pending['lines'][0]['closingStock'], -1)
+            self.assertEqual(pending['lines'][0]['countedQuantity'], 2)
+            query = {'from': '2026-12-20', 'to': '2026-12-20'}
+            self.assertEqual(inventory.balance_history(root, query)['snapshots'][0]['differenceCount'], 1)
+            approval = {'snapshotId': body['snapshotId'], 'balanceDate': body['balanceDate'], 'pharmacistName': 'Synthetic Pharmacist'}
+            approved = inventory.approve_balance(root, approval, [{'name': 'Synthetic Pharmacist', 'role': 'Pharmacist'}], writer, now)['snapshot']
+            self.assertEqual(approved['lines'], pending['lines'])
+
     def test_shared_sign_off_is_idempotent_and_rejects_conflicting_staff(self):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / 'records.json'
@@ -110,7 +192,10 @@ class InventoryControlTests(unittest.TestCase):
         import bkn_ks_server as app
         with tempfile.TemporaryDirectory() as temporary, \
                 patch.object(app, 'INVENTORY_CONTROL_FILE', Path(temporary) / 'records.json'), \
-                patch.object(app, 'load_rx', return_value=CATALOG), \
+                patch.object(app, 'INVENTORY_BALANCE_DIR', Path(temporary) / 'balance-snapshots'), \
+                patch.object(app, 'INVENTORY_BIN_SEED', Path(temporary) / 'store-bins-reports.json'), \
+                patch.object(app, 'INVENTORY_BIN_FILE', Path(temporary) / 'store-bins.json'), \
+                patch.object(app, 'load_rx', side_effect=lambda col: [{'name': 'Synthetic Pharmacist', 'role': 'Pharmacist'}] if col == 'iv-staff' else CATALOG), \
                 patch.object(app, '_record_workstation'), patch.object(app, '_FETCH_SUMMARY'), \
                 patch.object(app, '_log_untrusted_write'):
             server = app.ThreadingHTTPServer(('127.0.0.1', 0), app.Handler)
@@ -132,6 +217,10 @@ class InventoryControlTests(unittest.TestCase):
                 self.assertEqual(denied.exception.code, 401)
                 self.assertEqual(post(query)['mappings'], {})
                 self.assertEqual(post({'action': 'link', 'drugCode': 'TEST', 'itemMasterUid': ITEM})['mappings']['TEST'], ITEM)
+                bins = {'action': 'save-store-bins', 'storeCode': '48PH4', 'storeUid': inventory.STORE_UID,
+                        'lines': [{'drugCode': 'TEST', 'itemMasterUid': ITEM, 'bins': ['BIN-1']}]}
+                self.assertEqual(post(bins)['records']['TEST']['bins'], ['BIN-1'])
+                self.assertEqual(post({'action': 'read-store-bins', 'storeCode': '48PH4'})['records']['TEST']['bins'], ['BIN-1'])
                 body = {'action': 'sign', 'staffName': 'Synthetic Technician', 'orderNumber': ORDER, 'lines': [movement()]}
                 result = post(body)
                 self.assertEqual(result, post(body))
@@ -140,6 +229,14 @@ class InventoryControlTests(unittest.TestCase):
                 with self.assertRaises(urllib.error.HTTPError) as conflict:
                     post(dict(body, staffName='Other Technician'))
                 self.assertEqual(conflict.exception.code, 409)
+                snapshot = balance_body(balanceDate=app._bangkok_today())
+                pending = post(dict(snapshot, action='submit-balance'))['snapshot']
+                self.assertEqual(pending['status'], 'pending')
+                reference = {'snapshotId': snapshot['snapshotId'], 'balanceDate': snapshot['balanceDate']}
+                self.assertEqual(post(dict(reference, action='balance-snapshot'))['snapshot'], pending)
+                approved = post(dict(reference, action='approve-balance', pharmacistName='Synthetic Pharmacist'))['snapshot']
+                self.assertEqual(approved['status'], 'approved')
+                self.assertEqual(post({'action': 'balance-history', 'from': snapshot['balanceDate'], 'to': snapshot['balanceDate']})['snapshots'][0]['approvedBy'], 'Synthetic Pharmacist')
             finally:
                 server.shutdown()
                 server.server_close()

@@ -180,6 +180,9 @@ HMR_DIR           = DATA_DIR / 'hmr'
 HMQ_DIR           = DATA_DIR / 'hmq'
 MED_PREPARATION_DIR = DATA_DIR / 'medication-preparation'
 INVENTORY_CONTROL_FILE = DATA_DIR / 'inventory-control' / 'records.json'
+INVENTORY_BALANCE_DIR = DATA_DIR / 'inventory-control' / 'balance-snapshots'
+INVENTORY_BIN_SEED = DATA_DIR / 'inventory-control' / 'store-bins-reports.json'
+INVENTORY_BIN_FILE = DATA_DIR / 'inventory-control' / 'store-bins.json'
 MOBILE_AUTO_DIR = DATA_DIR / 'mobile-preparation-auto'
 IV_WORKLIST_DIR   = DATA_DIR / 'iv-worklist'
 OPD_QUEUE_DIR     = DATA_DIR / 'opd-queue'
@@ -4726,6 +4729,18 @@ class Handler(BaseHTTPRequestHandler):
             elif action in ('sign', 'sign-store', 'sign-movement'):
                 result = inventory_control.sign(INVENTORY_CONTROL_FILE, body, _atomic_write_json,
                                                 require_store=action != 'sign', allow_movements=action == 'sign-movement')
+            elif action == 'submit-balance':
+                result = inventory_control.submit_balance(INVENTORY_BALANCE_DIR, INVENTORY_CONTROL_FILE, body, _atomic_write_json)
+            elif action == 'balance-history':
+                result = inventory_control.balance_history(INVENTORY_BALANCE_DIR, body)
+            elif action == 'balance-snapshot':
+                result = inventory_control.balance_snapshot(INVENTORY_BALANCE_DIR, body)
+            elif action == 'approve-balance':
+                result = inventory_control.approve_balance(INVENTORY_BALANCE_DIR, body, load_rx('iv-staff'), _atomic_write_json)
+            elif action == 'read-store-bins':
+                result = inventory_control.read_store_bins(INVENTORY_BIN_SEED, INVENTORY_BIN_FILE, body)
+            elif action == 'save-store-bins':
+                result = inventory_control.save_store_bins(INVENTORY_BIN_FILE, INVENTORY_CONTROL_FILE, body, _atomic_write_json)
             else:
                 raise ValueError('Unknown inventory action')
             self.send_json(200, {'ok': True, **result})

@@ -21,6 +21,7 @@
         <h1>Inventory Control</h1>
       </div>
       <a class="inventory-button small" href="page-inventory-dashboard.html" target="_blank" rel="noopener"><span class="pixel-glyph" data-icon="chart" aria-hidden="true"></span> Preparation log</a>
+      <a class="inventory-button small" id="balance-checker-link" href="page-inventory-balance.html" target="_blank" rel="noopener"><span class="pixel-glyph" data-icon="box" aria-hidden="true"></span> Balance checker</a>
       <button class="theme-toggle" id="inventory-theme" type="button" aria-label="Dark mode" aria-pressed="true"><span aria-hidden="true">☾</span></button>
     </div>
   </header>
@@ -45,6 +46,7 @@
             </div>
           </div>
           <div class="medicine-picker">
+            <div class="medicine-picker-search">
             <form id="drug-search-form" role="search">
               <label for="catalog-search">Add medicine <span lang="th">ค้นหายา</span></label>
               <div class="medicine-search-row">
@@ -54,6 +56,11 @@
             </form>
             <p id="link-feedback" class="scan-hint" role="status">Search the pharmacy database and select a medicine. Its ArcusAir item UID is retrieved automatically.</p>
             <div id="catalog-results" class="catalog-results" aria-label="Matching medicines" hidden></div>
+            </div>
+            <div class="medicine-picker-top">
+              <h3>Top picks</h3>
+              <div id="top-picks" class="top-picks" aria-label="Frequently selected medicines"></div>
+            </div>
           </div>
           <div id="drug-list" class="drug-list"></div>
         </section>

@@ -1,0 +1,74 @@
+.balance-page .inventory-frame { width: min(1500px, calc(100% - 24px)); }
+.balance-page .header-content { padding-block: 10px; gap: 10px; }
+.balance-page .inventory-brand h1 { font-size: clamp(21px, 2vw, 28px); }
+.balance-page .inventory-main { padding-block: 12px 30px; }
+.balance-timezone { font-size: 12px; color: var(--text-soft); }
+.balance-control-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; padding: 12px; background: var(--pixel-section); }
+.balance-filter-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(125px, 155px) auto; align-items: end; gap: 8px; }
+.balance-filter-form label, .balance-search label { display: grid; gap: 5px; font-size: 12px; font-weight: 600; min-width: 0; }
+.balance-filter-form .inventory-button { min-height: 36px; padding: 6px 10px; }
+.balance-group-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+.balance-group-actions [aria-pressed="mixed"] { border-color: var(--amber); color: var(--amber); background: var(--amber-pale); }
+.balance-search { min-width: 0; border-left: 1px solid var(--border-soft); padding-left: 16px; }
+.balance-search label { display: block; margin-bottom: 5px; }
+.balance-search label span { color: var(--text-soft); font-weight: 400; margin-left: 4px; }
+.balance-page #balance-search { height: 36px; font-size: 13px; }
+.balance-search .catalog-results { max-height: 180px; margin-top: 6px; }
+.balance-search .catalog-result { grid-template-columns: minmax(0, 1fr) auto; padding: 7px; }
+.balance-search .catalog-result button { min-height: 28px; }
+.balance-status { display: flex; gap: 12px; align-items: center; justify-content: space-between; color: var(--text-soft); padding: 12px 2px 8px; font-size: 12px; flex-wrap: wrap; min-height: 40px; }
+.balance-status .error { color: var(--red); }
+.balance-progress { display: flex; gap: 8px; align-items: center; font-family: 'IBM Plex Mono', Consolas, monospace; }
+.balance-progress progress { width: 130px; height: 10px; accent-color: var(--pixel-mint); }
+.balance-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.balance-summary > div { border: 1px solid var(--border); background: var(--surface); box-shadow: 2px 2px var(--pixel-shadow); padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.balance-summary span { color: var(--text-mid); font-size: 12px; }
+.balance-summary strong { font: 700 23px/1.1 'IBM Plex Mono', Consolas, monospace; }
+.balance-summary .balance-zero strong { color: var(--amber); }
+.balance-summary .balance-unavailable strong { color: var(--red); }
+.balance-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
+.balance-group[data-group="selected"] { grid-column: 1 / -1; }
+.balance-group .panel-heading { padding: 8px 10px; }
+.balance-group .panel-heading h2 { font-size: 14px; }
+.balance-group .ledger-table { min-width: 0; }
+.balance-group .ledger-table th, .balance-group .ledger-table td { padding: 7px 9px; vertical-align: middle; }
+.balance-group .ledger-table td:first-child { width: 70%; }
+.balance-drug { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.balance-drug .medicine-image { width: 32px; height: 32px; }
+.balance-drug .pixel-glyph { --glyph-size: 24px; flex: none; }
+.balance-quantity { font: 700 19px/1.25 'IBM Plex Mono', Consolas, monospace; display: block; }
+.balance-quantity.zero { color: var(--amber); }
+.balance-quantity.negative { color: var(--red); }
+.balance-result-cell { min-width: 95px; text-align: right; }
+.balance-result-cell .cell-detail { margin-top: 2px; }
+.balance-real-cell { width: 90px; min-width: 78px; text-align: right; }
+.balance-real-count { width: 100%; min-width: 0; height: 32px; border: 1px solid var(--border); border-radius: 0; padding: 4px 6px; text-align: right; background: var(--pixel-input); color: var(--text-main); font: 700 14px/1.2 'IBM Plex Mono', Consolas, monospace; }
+.balance-real-count::-webkit-inner-spin-button, .balance-real-count::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.balance-real-count[aria-invalid="true"] { border-color: var(--red); }
+.balance-variance { color: var(--amber) !important; margin-top: 3px !important; font-weight: 600; }
+.balance-group .ledger-table tr.count-discrepancy .balance-real-count { border-color: var(--amber); background: var(--amber-pale); color: var(--amber); }
+.balance-row-error { color: var(--red); font-size: 11px; overflow-wrap: anywhere; display: block; }
+.balance-remove { min-height: 28px !important; width: 28px; padding: 2px !important; font-size: 16px !important; }
+.balance-remove:hover:not(:disabled) { color: var(--red); }
+.balance-confirmation { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 16px; align-items: center; padding: 10px 12px; margin-bottom: 12px; position: sticky; top: 0; z-index: 5; }
+.balance-confirmation-progress { display: grid; gap: 4px; min-width: 0; }
+.balance-confirmation-progress strong { color: var(--green); font-size: 14px; }
+.balance-confirmation-progress progress { width: 100%; height: 10px; accent-color: var(--green); }
+.balance-confirmation-progress span { color: var(--text-soft); font-size: 11px; }
+.balance-confirmation-progress strong span { color: inherit; font-size: inherit; }
+.balance-submit-form { display: flex; align-items: end; gap: 8px; }
+.balance-submit-form label { display: grid; flex: 1; gap: 4px; font-size: 12px; font-weight: 600; }
+.balance-submit-form input { height: 36px !important; }
+.balance-submit-form button { min-height: 36px; padding: 7px 10px; }
+.balance-confirmation .feedback { grid-column: 1 / -1; padding: 7px 10px; }
+.balance-group .ledger-table td:first-child { width: auto; }
+.balance-check { white-space: nowrap; min-height: 30px !important; }
+.balance-check[aria-pressed="true"] { background: var(--green-pale); color: var(--green); border-color: var(--green); box-shadow: inset 0 -2px var(--green); }
+.balance-group .ledger-table tr.count-confirmed td { background: var(--green-pale); }
+.balance-group .ledger-table tr.count-discrepancy td { background: var(--amber-pale); }
+.balance-group .ledger-table tr.count-discrepancy .balance-check[aria-pressed="true"] { color: var(--amber); border-color: var(--amber); background: var(--amber-pale); box-shadow: inset 0 -2px var(--amber); }
+@media (max-width: 760px) { .balance-confirmation { grid-template-columns: 1fr; position: static; } }
+@media (max-width: 480px) { .balance-submit-form { flex-wrap: wrap; } .balance-submit-form button { width: 100%; } }
+@media (max-width: 1020px) { .balance-control-grid { grid-template-columns: 1fr; gap: 10px; } .balance-search { border-left: 0; border-top: 1px solid var(--border-soft); padding: 10px 0 0; } }
+@media (max-width: 760px) { .balance-groups { grid-template-columns: 1fr; } .balance-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .balance-filter-form { grid-template-columns: 1fr 1fr; } .balance-filter-form label:first-child { grid-column: 1 / -1; } .balance-summary > div { padding: 7px; } }

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Balance records | BKN Pharmacy</title>
+  <link rel="stylesheet" href="../../../styles.css">
+  <link rel="stylesheet" href="../../../popup-pixel.css">
+  <link rel="stylesheet" href="page-inventory-control.css">
+  <link rel="stylesheet" href="page-inventory-balance.css">
+  <link rel="stylesheet" href="page-inventory-balance-records.css">
+  <script defer src="../../shared/shared-data-client.js"></script>
+  <script defer src="inventory-config.js"></script>
+  <script defer src="inventory-data.js"></script>
+  <script defer src="page-inventory-balance-records.js"></script>
+</head>
+<body class="pixel-popup inventory-page balance-page" data-theme="dark">
+  <header class="inventory-header">
+    <div class="inventory-frame header-content">
+      <img src="../../../images/maprang-icon-48.png" width="36" height="36" alt="">
+      <div class="inventory-brand"><span>BKN Pharmacy / Inventory Control</span><h1>Balance records</h1></div>
+      <a class="inventory-button small" href="page-inventory-balance.html"><span class="pixel-glyph" data-icon="box" aria-hidden="true"></span> Balance checker</a>
+      <button class="theme-toggle" id="records-theme" type="button" aria-label="Dark mode" aria-pressed="true"><span aria-hidden="true">☾</span></button>
+    </div>
+  </header>
+  <main class="inventory-frame inventory-main">
+    <section class="inventory-panel">
+      <div class="panel-heading"><h2><span class="pixel-glyph" data-icon="clipboard" aria-hidden="true"></span> Pharmacist approval queue</h2><span class="balance-timezone">Bangkok time</span></div>
+      <form id="records-filter" class="records-filter">
+        <label>From <input type="date" id="records-from" required></label>
+        <label>To <input type="date" id="records-to" required></label>
+        <label>Pharmacy store <select id="records-store"></select></label>
+        <label>Status <select id="records-status"><option value="">All records</option><option value="pending">Pending approval</option><option value="approved">Approved</option></select></label>
+        <button type="submit" id="records-refresh" class="inventory-button primary">Refresh records</button>
+      </form>
+    </section>
+    <p class="balance-status" id="records-message" role="status">Loading balance records…</p>
+    <div class="records-workspace">
+      <section class="inventory-panel records-list-panel" aria-label="Balance snapshots">
+        <div class="panel-heading"><h2>Snapshots <span class="inline-count" id="records-count">0</span></h2><span class="pending-summary" id="records-pending"></span></div>
+        <div id="records-list" class="records-list"></div>
+      </section>
+      <section class="inventory-panel records-detail" aria-label="Snapshot review">
+        <div class="panel-heading"><h2><span class="pixel-glyph" data-icon="book" aria-hidden="true"></span> Count snapshot</h2><span id="snapshot-state" class="line-status" hidden></span></div>
+        <div id="snapshot-empty" class="signoff-empty"><span class="pixel-glyph" data-icon="clipboard" aria-hidden="true"></span><h3>Select a snapshot</h3><p>Review the confirmed physical counts and recorded ArcusAir balances.</p></div>
+        <div id="snapshot-detail" hidden>
+          <dl class="snapshot-meta" id="snapshot-meta"></dl>
+          <div class="ledger-table-wrap">
+            <table class="ledger-table snapshot-table">
+              <thead><tr><th scope="col">Medicine</th><th scope="col" class="qty-cell">Closing stock</th><th scope="col" class="qty-cell">Real count</th><th scope="col" class="qty-cell">Difference</th><th scope="col">Confirmed (Bangkok)</th></tr></thead>
+              <tbody id="snapshot-lines"></tbody>
+            </table>
+          </div>
+          <form id="snapshot-approval" class="snapshot-approval" hidden>
+            <label for="snapshot-pharmacist">Approving pharmacist <select id="snapshot-pharmacist" required><option value="">Select your name</option></select></label>
+            <button id="snapshot-approve" class="inventory-button primary" type="submit" disabled>Sign and approve</button>
+          </form>
+          <div id="snapshot-feedback" class="feedback" role="status" hidden></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -560,7 +560,7 @@ function _inventoryClientSession() {
 }
 
 async function _inventoryClientPost(path, payload, expected) {
-  const allowed = ['/inventories/stores/byuser/', '/inventories/items/search/', '/inventories/stockledger/getdetail',
+  const allowed = ['/inventories/stores/byuser/', '/inventories/items/search/', '/inventories/items/binsearch', '/inventories/stockledger/getdetail',
     '/inventories/stockledger/openingandclosingstock'];
   if (location.origin !== 'https://arcusair.bdms.co.th' || !allowed.includes(path)) throw Error('Invalid ArcusAir inventory endpoint.');
   const injector = window.angular?.element(document.documentElement).injector() ||
@@ -606,8 +606,9 @@ chrome.runtime.onMessageExternal.addListener((msg,sender,sendResponse)=>{
 });
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (['INVENTORY_LEDGER_FETCH', 'INVENTORY_ITEM_RESOLVE', 'INVENTORY_STORE_LIST'].includes(msg?.type)) {
-    if (sender.url !== chrome.runtime.getURL('src/features/inventory-control/page-inventory-control.html')) {
+  if (['INVENTORY_LEDGER_FETCH', 'INVENTORY_BALANCE_FETCH', 'INVENTORY_BIN_FETCH', 'INVENTORY_ITEM_RESOLVE', 'INVENTORY_STORE_LIST'].includes(msg?.type)) {
+    const inventoryPages = ['page-inventory-control.html', 'page-inventory-balance.html'].map(page => chrome.runtime.getURL('src/features/inventory-control/' + page));
+    if (!inventoryPages.includes(sender.url?.split(/[?#]/)[0])) {
       sendResponse({ok: false, error: 'Inventory Control page required'}); return false;
     }
     (async () => {
@@ -625,6 +626,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       } else if (msg.type === 'INVENTORY_ITEM_RESOLVE') {
         const item = await BKNInventoryLedger.resolveItemMaster(msg.drugCode, context.user, clientFetch);
         sendResponse({ok: true, item});
+      } else if (msg.type === 'INVENTORY_BALANCE_FETCH') {
+        const balance = await BKNInventoryLedger.fetchStockBalance(msg, context.user, clientFetch);
+        sendResponse({ok: true, balance});
+      } else if (msg.type === 'INVENTORY_BIN_FETCH') {
+        const bins = await BKNInventoryLedger.fetchStoreBins(msg, context.user, clientFetch);
+        sendResponse({ok: true, bins});
       } else {
         const rows = await BKNInventoryLedger.fetchLedger(msg, context.user, clientFetch);
         sendResponse({ok: true, rows});

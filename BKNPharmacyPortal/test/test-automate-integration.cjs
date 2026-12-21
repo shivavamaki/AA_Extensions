@@ -31,7 +31,7 @@ test("combined worker boots and each message protocol has exactly one response o
    if(spec.func.name==='_inventoryClientPost'){
      inventoryRequests.push({tabId:spec.target.tabId,args:spec.args});
      const [endpoint]=spec.args;
-     const data=endpoint.includes('stockledger')?{ledgerdetails:[],patientorderdetails:[]}:endpoint.includes('items/search')?{items:[{code:'TEST',_id:'a'.repeat(24),name:'Synthetic Medicine'}]}:{stores:[{code:'48PHO',_id:'b'.repeat(24)}]};
+     const data=endpoint.endsWith('/binsearch')?{binlocation:[{storebinsdetails:{name:'B-2'}}]}:endpoint.endsWith('/openingandclosingstock')?{openingstock:5,closingstock:0}:endpoint.includes('stockledger')?{ledgerdetails:[],patientorderdetails:[]}:endpoint.includes('items/search')?{items:[{code:'TEST',_id:'a'.repeat(24),name:'Synthetic Medicine'}]}:{stores:[{code:'48PHO',_id:'b'.repeat(24)}]};
      return [{result:{ok:true,status:200,data}}];
    }
    return [{result:{}}];
@@ -67,6 +67,16 @@ test("combined worker boots and each message protocol has exactly one response o
    {url:'chrome-extension://test/src/features/inventory-control/page-inventory-control.html',frameId:0});
  assert.equal(storeReply.ok,true);assert.equal(storeReply.stores[0].code,'48PHO');
  assert.equal(inventoryRequests[2].args[1].useruid,'client-user');
+ const balanceReply=await request({type:'INVENTORY_BALANCE_FETCH',itemMasterUid:'a'.repeat(24),from:'2026-12-20',to:'2026-12-20',store:storeReply.stores[0]},
+   {url:'chrome-extension://test/src/features/inventory-control/page-inventory-balance.html?store=48PHO',frameId:0});
+ assert.equal(balanceReply.ok,true);assert.equal(balanceReply.balance.closingStock,0);
+ assert.equal(inventoryRequests[3].args[0],'/inventories/stockledger/openingandclosingstock');
+ assert.equal(inventoryRequests[3].args[1].storeuid,'b'.repeat(24));
+ const binReply=await request({type:'INVENTORY_BIN_FETCH',itemMasterUid:'a'.repeat(24),store:storeReply.stores[0]},
+   {url:'chrome-extension://test/src/features/inventory-control/page-inventory-balance.html?store=48PHO',frameId:0});
+ assert.equal(binReply.ok,true);assert.equal(binReply.bins[0],'B-2');
+ assert.equal(inventoryRequests[4].args[0],'/inventories/items/binsearch');
+ assert.equal(inventoryRequests[4].args[1].fromstoreuid,'b'.repeat(24));
  const nativeCalls=[];
  const rootUser={SessionToken:'synthetic-native-session',UserUID:'client-user',DepartmentUID:'client-dept',RoleUID:'client-role',OrgUID:'client-org'};
  const injector={get:name=>name==='$rootScope'?{UserContext:rootUser}:{post:async(path,body)=>{

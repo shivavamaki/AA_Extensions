@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 require('../src/features/inventory-control/inventory-config.js');
 require('../src/features/inventory-control/ledger-core.js');
-const {normalizeLedger, fetchLedger, resolveItemMaster, listStores, STORE_UID} = globalThis.BKNInventoryLedger;
+const {normalizeLedger, fetchLedger, fetchStockBalance, fetchStoreBins, resolveItemMaster, listStores, STORE_UID} = globalThis.BKNInventoryLedger;
 const config = globalThis.BKNInventoryConfig;
 
 const itemMasterUid = 'a'.repeat(24);
@@ -126,6 +126,71 @@ test('missing opening stock leaves balances unknown while retaining movements', 
   });
   assert.equal(rows[0].stockInHand, null);
   assert.equal(rows[0].signable, true);
+});
+
+test('closing stock is available without a movement ledger and preserves zero or unknown balances', async () => {
+  const store = {...config.STORES[1], uid: 'c'.repeat(24)};
+  const options = {itemMasterUid, from: '2026-12-21', to: '2026-12-21', store};
+  const fetchBalance = payload => async (url, request) => {
+    assert.equal(url, 'https://arcusair.bdms.co.th/inventories/stockledger/openingandclosingstock');
+    assert.deepEqual(JSON.parse(request.body), {storeuid: store.uid, itemmasteruid: itemMasterUid,
+      fromdate: '2026-12-20T17:00:00.000Z', todate: '2026-12-21T16:59:59.999Z'});
+    return {ok: true, json: async () => payload};
+  };
+  assert.deepEqual(await fetchStockBalance(options, {}, fetchBalance({openingstock: 5, closingstock: 5})), {openingStock: 5, closingStock: 5});
+  assert.equal((await fetchStockBalance(options, {}, fetchBalance({openingstock: 0, closingstock: 0}))).closingStock, 0);
+  assert.equal((await fetchStockBalance(options, {}, fetchBalance({openingstock: 0}))).closingStock, null);
+  await assert.rejects(fetchStockBalance(options, {}, async () => ({ok: false, status: 401})), /401/);
+});
+
+test('store bin lookup uses the selected store and preserves an explicitly empty bin list', async () => {
+  const store = {...config.STORES[1], uid: 'c'.repeat(24)};
+  const lookup = payload => async (url, options) => {
+    assert.equal(url, 'https://arcusair.bdms.co.th/inventories/items/binsearch');
+    assert.deepEqual(JSON.parse(options.body), {fromstoreuid: store.uid, itemmasteruid: itemMasterUid});
+    return {ok: true, json: async () => payload};
+  };
+  assert.deepEqual(await fetchStoreBins({store, itemMasterUid}, {}, lookup({binlocation: [
+    {storebinsdetails: {name:'A-10'}}, {storebinsdetails: {name:'A-2'}}, {storebinsdetails: {name:'A-10'}}]})), ['A-2', 'A-10']);
+  assert.deepEqual(await fetchStoreBins({store, itemMasterUid}, {}, lookup({binlocation: []})), []);
+  await assert.rejects(fetchStoreBins({store, itemMasterUid}, {}, lookup({})), /Unexpected/);
+});
+
+test('bin lookup caches successful live records and keeps report bins when a lookup fails', async () => {
+  const store = config.LEGACY_STORE;
+  const known = {bins: ['G-1'], source: 'ArcusAir', observedAt: new Date().toISOString(), storeUid: store.uid, itemMasterUid};
+  const reported = {bins: ['R-2'], source: 'RT_COMMON_917', observedAt: '2026-12-10T00:00:00Z'};
+  const requests = [];
+  const calls = [];
+  const context = {window: {BKNInventoryConfig: config}, BKNData: {serverFetch: async (_, options) => {
+    const body = JSON.parse(options.body);
+    requests.push(body);
+    return {ok: true, json: {ok: true, records: body.action === 'read-store-bins' ? {KNOWN: known, REPORT: reported} : {NEW: {bins: [], source: 'ArcusAir'}}}};
+  }}, chrome: {runtime: {sendMessage: async msg => {
+    calls.push(msg);
+    return msg.itemMasterUid === 'c'.repeat(24) ? {ok:false} : {ok:true,bins:[]};
+  }}}};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/features/inventory-control/inventory-data.js'), 'utf8'), context);
+  const drugs = [{code:'KNOWN',itemMasterUid}, {code:'REPORT',itemMasterUid:'c'.repeat(24)}, {code:'NEW',itemMasterUid:'d'.repeat(24)}];
+  const result = await context.window.BKNInventoryData.getStoreBins({store,drugs});
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].store.code, '48PH4');
+  assert.deepEqual(result.records.REPORT, reported);
+  assert.deepEqual(result.records.NEW.bins, []);
+  assert.deepEqual(requests[1].lines.map(line => line.drugCode), ['NEW']);
+  assert.match(context.window.BKNInventoryData.storeBinLabel(result.records.NEW).text, /Unassigned/);
+});
+
+test('bin ordering follows natural shelf numbers and puts unassigned medicines last', () => {
+  const context = {window: {BKNInventoryConfig: config}};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/features/inventory-control/inventory-data.js'), 'utf8'), context);
+  const {compareStoreBins, storeBinLabel} = context.window.BKNInventoryData;
+  const labels = ['CS-A-10', '16-C-1', 'CS-A-2', '16-B-7', 'CS-A-1'];
+  const records = [{bins: []}, ...labels.map(bin => ({bins: [bin]})), {bins: ['CS-A-10', 'CS-A-3']}];
+  records.sort(compareStoreBins);
+  assert.deepEqual(records.map(record => record.bins.join('/')), ['16-B-7', '16-C-1', 'CS-A-1', 'CS-A-2', 'CS-A-10/CS-A-3', 'CS-A-10', '']);
+  assert.match(storeBinLabel({bins: ['CS-A-10', 'CS-A-3']}).text, /CS-A-3 \/ CS-A-10/);
+  assert.ok(compareStoreBins(undefined, {bins: ['CS-A-1']}) > 0);
 });
 
 test('Item Master matches only the exact pharmacy code and returns the Arcus UID', async () => {

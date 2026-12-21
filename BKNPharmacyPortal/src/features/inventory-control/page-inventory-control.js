@@ -3,7 +3,7 @@
 (() => {
   const data = window.BKNInventoryData;
   const $ = id => document.getElementById(id);
-  const {STORES, LEGACY_STORE, NARCOTIC_CODES, PSYCHOTROPIC_CODES} = window.BKNInventoryConfig;
+  const {STORES, LEGACY_STORE, NARCOTIC_CODES, PSYCHOTROPIC_CODES, TOP_PICKS} = window.BKNInventoryConfig;
   const presetCodes = new Set([...NARCOTIC_CODES, ...PSYCHOTROPIC_CODES]);
   const drugGroups = [
     {id: 'narcotic', name: 'Narcotic', codes: new Set(NARCOTIC_CODES)},
@@ -27,6 +27,7 @@
   let serverSupportsStores = false;
   let loaded = false;
   let loadedStore = null;
+  let storeBins = {};
   let loadError = '';
   let orderTimer, staffTimer;
   const scanDelay = 220;
@@ -158,6 +159,14 @@
       : 'A 6-digit technician ID saves automatically. For a typed name, select Sign off.';
     $('catalog-search').disabled = busy || !ready;
     $('clear-drug-search').disabled = busy || !ready;
+    for (const button of $('top-picks').querySelectorAll('button')) {
+      const selected = selectedDrugs.has(button.dataset.code);
+      button.setAttribute('aria-pressed', String(selected));
+      button.disabled = busy || !ready || !catalog.some(drug => drug.code === button.dataset.code);
+    }
+    const balanceParams = new URLSearchParams({store: $('store-select').value});
+    for (const code of selectedDrugs) balanceParams.append('drug', code);
+    $('balance-checker-link').href = 'page-inventory-balance.html?' + balanceParams.toString();
     document.querySelectorAll('#drug-list input, #drug-list button, #signoff-lines input, .order-link, #catalog-results button').forEach(control => { control.disabled = busy; });
     document.querySelector('.ledger-panel').setAttribute('aria-busy', String(busy));
   }
@@ -238,6 +247,31 @@
       if (!term) searchFeedback('Search by medicine name or code, then select Add.');
       else if (!visible.length) searchFeedback('No medicine found. Try a different name or item code.');
       else searchFeedback(catalogMatches.length > visible.length ? `Showing ${visible.length} of ${catalogMatches.length} matches. Refine your search for more.` : `${catalogMatches.length} ${catalogMatches.length === 1 ? 'match' : 'matches'}. Select Add or press Enter on an exact code.`);
+    }
+  }
+
+  function initTopPicks() {
+    for (const pick of TOP_PICKS) {
+      const button = element('button', 'top-pick');
+      button.type = 'button';
+      button.dataset.code = pick.code;
+      button.setAttribute('aria-pressed', 'false');
+      button.append(element('span', 'top-pick-mark', '✓'));
+      const info = element('span', 'top-pick-info');
+      info.append(element('strong', '', pick.name), element('span', 'drug-code', pick.code));
+      button.append(info);
+      button.addEventListener('click', () => {
+        const drug = catalog.find(item => item.code === pick.code);
+        if (!drug || busy || !ready) return;
+        if (selectedDrugs.has(drug.code)) {
+          selectedDrugs.delete(drug.code);
+          renderDrugs();
+          renderCatalog(false);
+          invalidateLedger();
+          searchFeedback(drug.name + ' deselected.');
+        } else addMedicine(drug);
+      });
+      $('top-picks').append(button);
     }
   }
 
@@ -348,6 +382,10 @@
       const info = element('div', 'line-info');
       info.append(element('span', 'medicine-name', row.drugName), element('span', 'drug-code', row.drugCode));
       if (row.batchId) info.append(element('span', 'cell-detail', 'Batch ' + row.batchId));
+      const bin = data.storeBinLabel(storeBins[row.drugCode]);
+      const binTag = element('span', 'store-bin-tag', bin.text);
+      binTag.title = bin.title;
+      info.append(binTag);
       detail.append(medicineImage(row), info);
       drug.append(detail);
 
@@ -435,6 +473,7 @@
     ledger = [];
     loaded = false;
     loadedStore = null;
+    storeBins = {};
     loadError = '';
     clearOrder();
     feedback();
@@ -479,6 +518,10 @@
       ledger = await data.getLedger({drugs: selected, from, to, store, onProgress: (done, total) => {
         connection('Loading ledger', `${store.code} · ${done}/${total} medicines loaded`);
       }});
+      const bins = await data.getStoreBins({store, drugs: selected, onProgress: (done, total) => {
+        connection('Loading store bins', `${store.code} · ${done}/${total} medicine locations checked`);
+      }});
+      storeBins = bins.records;
       loadedStore = store;
       loaded = true;
       openGroups.clear();
@@ -486,7 +529,7 @@
       currentOrder = order;
       $('order-number').value = order;
       if (order) for (const row of ledger) if (row.orderNumber === order && row.signable && !row.assignment) selectedLines.add(row.id);
-      connection('Connected', `${store.code} · ${store.name}. Sign-offs are shared on the pharmacy server.`, 'connected');
+      connection('Connected', `${store.code} · ${store.name}. Sign-offs are shared on the pharmacy server.${bins.warning ? ' ' + bins.warning : ''}`, 'connected');
     } catch (error) {
       loadError = error.message;
       connection('Ledger unavailable', error.message, 'error');
@@ -722,6 +765,7 @@
 
   async function init() {
     initTheme();
+    initTopPicks();
     const today = dateFormat.format(new Date());
     $('date-from').value = $('date-to').value = today;
     $('store-select').replaceChildren(...STORES.map(store => new Option(`${store.code} · ${store.name}`, store.code)));

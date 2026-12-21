@@ -25,5 +25,11 @@
   ];
   // This report item is not yet present in the shared medicine database.
   const PRESET_MEDICINES = [{code: '51142933150000', name: 'Etomidate 20 mg/10mL solution INJECTION', unit: '', image: ''}];
-  globalThis.BKNInventoryConfig = {STORES, LEGACY_STORE, NARCOTIC_CODES, PSYCHOTROPIC_CODES, PRESET_MEDICINES};
+  const TOP_PICKS = [
+    {code: '51142206000018', name: 'Morphine Inj (3 Mg/3 Ml)Prefilled Syringe'},
+    {code: '51142219000016', name: 'Fentanyl INJ (50 mcg/5 mL)PFS'},
+    {code: '51151743000002', name: 'Pseudoephedrine 30 mg TABLET'},
+    {code: '51141502000003', name: 'Rivotril (0.5 Mg) Tab'},
+  ];
+  globalThis.BKNInventoryConfig = {STORES, LEGACY_STORE, NARCOTIC_CODES, PSYCHOTROPIC_CODES, PRESET_MEDICINES, TOP_PICKS};
 })();

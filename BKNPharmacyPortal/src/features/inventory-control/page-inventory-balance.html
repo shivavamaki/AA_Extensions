@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Balance checker | BKN Pharmacy</title>
+  <link rel="stylesheet" href="../../../styles.css">
+  <link rel="stylesheet" href="../../../popup-pixel.css">
+  <link rel="stylesheet" href="page-inventory-control.css">
+  <link rel="stylesheet" href="page-inventory-balance.css">
+  <script defer src="../../shared/shared-data-client.js"></script>
+  <script defer src="inventory-config.js"></script>
+  <script defer src="inventory-data.js"></script>
+  <script defer src="page-inventory-balance.js"></script>
+</head>
+<body class="pixel-popup inventory-page balance-page" data-theme="dark">
+  <header class="inventory-header">
+    <div class="inventory-frame header-content">
+      <img src="../../../images/maprang-icon-48.png" width="36" height="36" alt="">
+      <div class="inventory-brand">
+        <span>BKN Pharmacy / Inventory Control</span>
+        <h1>Balance checker</h1>
+      </div>
+      <a class="inventory-button small" id="balance-records-link" href="page-inventory-balance-records.html" target="_blank" rel="noopener"><span class="pixel-glyph" data-icon="clipboard" aria-hidden="true"></span> Balance records / approvals</a>
+      <a class="inventory-button small" href="page-inventory-control.html"><span class="pixel-glyph" data-icon="book" aria-hidden="true"></span> Inventory Control</a>
+      <button class="theme-toggle" id="balance-theme" type="button" aria-label="Dark mode" aria-pressed="true"><span aria-hidden="true">☾</span></button>
+    </div>
+  </header>
+  <main class="inventory-frame inventory-main">
+    <section class="inventory-panel balance-controls" aria-label="Balance filters">
+      <div class="panel-heading">
+        <h2><span class="pixel-glyph" data-icon="box" aria-hidden="true"></span> Closing stock</h2>
+        <span class="balance-timezone">Bangkok time</span>
+      </div>
+      <div class="balance-control-grid">
+        <div class="balance-scope">
+          <form id="balance-form" class="balance-filter-form">
+            <label>Pharmacy store <select id="balance-store" required></select></label>
+            <label>Balance date <input id="balance-date" type="date" required></label>
+            <button id="balance-refresh" class="inventory-button primary" type="submit" disabled>Load balances</button>
+          </form>
+          <div class="balance-group-actions" aria-label="Medicine groups">
+            <button id="balance-narcotic" class="inventory-button small" type="button" aria-pressed="true">Narcotic</button>
+            <button id="balance-psychotropic" class="inventory-button small" type="button" aria-pressed="true">Psychotropic</button>
+            <button id="balance-clear" class="inventory-button small" type="button">Clear selection</button>
+          </div>
+        </div>
+        <div class="balance-search">
+          <form id="balance-search-form" role="search">
+            <label for="balance-search">Add medicine <span lang="th">ค้นหายา</span></label>
+            <input id="balance-search" type="search" placeholder="Type drug name or scan item code" autocomplete="off" spellcheck="false">
+          </form>
+          <p id="balance-search-hint" class="scan-hint" role="status">Add medicines to the balance list.</p>
+          <div id="balance-search-results" class="catalog-results" hidden></div>
+        </div>
+      </div>
+    </section>
+    <div class="balance-status" role="status" aria-live="polite">
+      <p id="balance-status-text">Loading the pharmacy medicine database…</p>
+      <div class="balance-progress" id="balance-progress" hidden><progress id="balance-progress-bar" value="0" max="1"></progress><span id="balance-progress-text"></span></div>
+    </div>
+    <div class="balance-summary" aria-label="Balance summary">
+      <div><span>Medicines selected</span><strong id="balance-selected">0</strong></div>
+      <div><span>Balances loaded</span><strong id="balance-loaded">0</strong></div>
+      <div class="balance-zero"><span>Zero stock</span><strong id="balance-zero">0</strong></div>
+      <div class="balance-unavailable"><span>Unavailable</span><strong id="balance-unavailable">0</strong></div>
+    </div>
+    <section class="inventory-panel balance-confirmation" aria-label="Count confirmation">
+      <div class="balance-confirmation-progress">
+        <strong><span id="balance-confirmed">0</span>/<span id="balance-confirm-total">0</span> counts confirmed</strong>
+        <progress id="balance-confirm-progress" value="0" max="1"></progress>
+        <span id="balance-confirm-hint">Enter the real count and confirm each medicine. Differences are sent for pharmacist review.</span>
+      </div>
+      <form id="balance-submit-form" class="balance-submit-form">
+        <label for="balance-checked-by">Checked by <input id="balance-checked-by" type="text" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Name or scan 6-digit ID" required></label>
+        <button id="balance-submit" class="inventory-button primary" type="submit" disabled>Send for pharmacist approval</button>
+      </form>
+      <p id="balance-submit-feedback" class="feedback" role="status" hidden></p>
+    </section>
+    <div id="balance-groups" class="balance-groups"></div>
+  </main>
+</body>
+</html>

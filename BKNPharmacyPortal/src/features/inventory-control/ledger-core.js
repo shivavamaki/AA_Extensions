@@ -125,13 +125,53 @@
     }));
   }
 
-  async function fetchLedger({ itemMasterUid, from, to, store = LEGACY_STORE }, headers, fetcher = fetch) {
+  function stockScope({ itemMasterUid, from, to, store = LEGACY_STORE }) {
     if (!UID.test(itemMasterUid || '') || !/^\d{4}-\d{2}-\d{2}$/.test(from || '') ||
         !/^\d{4}-\d{2}-\d{2}$/.test(to || '') || from > to) throw Error('Invalid medicine UID or date range.');
     if (!UID.test(store?.uid || '') || !STORES.some(option => option.code === store.code)) throw Error('Choose a valid ArcusAir pharmacy store.');
     const fromdate = new Date(`${from}T00:00:00+07:00`).toISOString();
     const todate = new Date(`${to}T23:59:59.999+07:00`).toISOString();
-    const scope = {storeuid: store.uid, itemmasteruid: itemMasterUid, fromdate, todate};
+    return {storeuid: store.uid, itemmasteruid: itemMasterUid, fromdate, todate};
+  }
+
+  async function fetchStockBalance(options, headers, fetcher = fetch) {
+    const response = await fetcher('https://arcusair.bdms.co.th/inventories/stockledger/openingandclosingstock', {
+      method: 'POST', headers, credentials: 'omit', cache: 'no-store', redirect: 'error',
+      signal: AbortSignal.timeout(30000), body: JSON.stringify(stockScope(options)),
+    });
+    if (!response.ok) throw Error(`ArcusAir balance request failed (HTTP ${response.status}). Check your signed-in session.`);
+    const balance = await response.json();
+    return {
+      openingStock: Number.isFinite(balance?.openingstock) ? balance.openingstock : null,
+      closingStock: Number.isFinite(balance?.closingstock) ? balance.closingstock : null,
+    };
+  }
+
+  async function fetchStoreBins({itemMasterUid, store}, headers, fetcher = fetch) {
+    if (!UID.test(itemMasterUid || '') || !UID.test(store?.uid || '') || !STORES.some(option => option.code === store.code)) {
+      throw Error('Choose a valid medicine and pharmacy store.');
+    }
+    // The Stock Transfer screen requests the Item Master bin for its source store.
+    const response = await fetcher('https://arcusair.bdms.co.th/inventories/items/binsearch', {
+      method: 'POST', headers, credentials: 'omit', cache: 'no-store', redirect: 'error',
+      signal: AbortSignal.timeout(30000), body: JSON.stringify({fromstoreuid: store.uid, itemmasteruid: itemMasterUid}),
+    });
+    if (!response.ok) throw Error(`ArcusAir bin lookup failed (HTTP ${response.status}).`);
+    const payload = await response.json();
+    if (!Array.isArray(payload?.binlocation)) throw Error('Unexpected ArcusAir store bin response.');
+    const bins = new Set();
+    for (const location of payload.binlocation) {
+      if (!location || typeof location !== 'object' || !Object.hasOwn(location, 'storebinsdetails')) throw Error('Unexpected ArcusAir bin location.');
+      const detail = location.storebinsdetails;
+      if (!detail) continue;
+      if (typeof detail.name !== 'string' || !detail.name.trim()) throw Error('ArcusAir returned an invalid store bin.');
+      bins.add(detail.name.trim());
+    }
+    return [...bins].sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
+  }
+
+  async function fetchLedger({itemMasterUid, from, to, store = LEGACY_STORE}, headers, fetcher = fetch) {
+    const scope = stockScope({itemMasterUid, from, to, store});
     const rows = [];
     const pages = new Set();
     const limit = 30;
@@ -153,14 +193,8 @@
     if (rows.length) {
       let stockInHand = null;
       try {
-        const response = await fetcher('https://arcusair.bdms.co.th/inventories/stockledger/openingandclosingstock', {
-          method: 'POST', headers, credentials: 'omit', cache: 'no-store', redirect: 'error',
-          signal: AbortSignal.timeout(30000), body: JSON.stringify(scope),
-        });
-        if (response.ok) {
-          const balance = await response.json();
-          if (Number.isFinite(balance?.openingstock)) stockInHand = balance.openingstock;
-        }
+        const balance = await fetchStockBalance({itemMasterUid, from, to, store}, headers, fetcher);
+        stockInHand = balance.openingStock;
       } catch (_) { /* Keep movements available if the balance endpoint fails. */ }
       // ArcusAir accumulates movements in API order, including same-time batches.
       // Calculate before medicines are merged and orders are filtered.
@@ -182,5 +216,5 @@
     return rows;
   }
 
-  globalThis.BKNInventoryLedger = { STORE_UID, MOVEMENTS, normalizeLedger, fetchLedger, resolveItemMaster, listStores };
+  globalThis.BKNInventoryLedger = { STORE_UID, MOVEMENTS, normalizeLedger, fetchLedger, fetchStockBalance, fetchStoreBins, resolveItemMaster, listStores };
 })();
