@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory Control | BKN Pharmacy</title>
+  <link rel="stylesheet" href="../../../styles.css">
+  <link rel="stylesheet" href="../../../popup-pixel.css">
+  <link rel="stylesheet" href="page-inventory-control.css">
+  <script defer src="../../shared/shared-data-client.js"></script>
+  <script defer src="inventory-config.js"></script>
+  <script defer src="inventory-data.js"></script>
+  <script defer src="page-inventory-control.js"></script>
+</head>
+<body class="pixel-popup inventory-page inventory-control-page" data-theme="dark">
+  <header class="inventory-header">
+    <div class="inventory-frame header-content">
+      <img src="../../../images/maprang-icon-48.png" width="42" height="42" alt="">
+      <div class="inventory-brand">
+        <span>BKN Pharmacy / Report</span>
+        <h1>Inventory Control</h1>
+      </div>
+      <a class="inventory-button small" href="page-inventory-dashboard.html" target="_blank" rel="noopener"><span class="pixel-glyph" data-icon="chart" aria-hidden="true"></span> Preparation log</a>
+      <button class="theme-toggle" id="inventory-theme" type="button" aria-label="Dark mode" aria-pressed="true"><span aria-hidden="true">☾</span></button>
+    </div>
+  </header>
+
+  <main class="inventory-frame inventory-main">
+    <div class="demo-notice" id="connection-status" role="status">
+      <span class="pixel-glyph" data-icon="box" aria-hidden="true"></span>
+      <strong id="connection-title">Connecting</strong>
+      <span id="connection-message">Loading the pharmacy medicine database and shared drug links…</span>
+      <button id="retry-connection" class="inventory-button small" type="button" hidden>Retry connection</button>
+    </div>
+
+    <div class="inventory-workspace">
+      <div class="inventory-ledger">
+        <section class="inventory-panel drug-panel" aria-labelledby="drugs-title">
+          <div class="panel-heading">
+            <h2 id="drugs-title"><span class="pixel-glyph" data-icon="pill" aria-hidden="true"></span> Selected drugs <span id="drug-count" class="inline-count"></span></h2>
+            <div class="drug-actions">
+              <button id="select-narcotic" type="button" class="inventory-button small" aria-pressed="false">Narcotic group (17)</button>
+              <button id="select-psychotropic" type="button" class="inventory-button small" aria-pressed="false">Psychotropic group (27)</button>
+              <button id="toggle-drugs" type="button" class="inventory-button small">Clear selection</button>
+            </div>
+          </div>
+          <div class="medicine-picker">
+            <form id="drug-search-form" role="search">
+              <label for="catalog-search">Add medicine <span lang="th">ค้นหายา</span></label>
+              <div class="medicine-search-row">
+                <input type="search" id="catalog-search" placeholder="Type drug name or scan item code" autocomplete="off" spellcheck="false" aria-describedby="link-feedback">
+                <button type="button" id="clear-drug-search" class="inventory-button small" hidden>Clear</button>
+              </div>
+            </form>
+            <p id="link-feedback" class="scan-hint" role="status">Search the pharmacy database and select a medicine. Its ArcusAir item UID is retrieved automatically.</p>
+            <div id="catalog-results" class="catalog-results" aria-label="Matching medicines" hidden></div>
+          </div>
+          <div id="drug-list" class="drug-list"></div>
+        </section>
+
+        <section class="inventory-panel ledger-panel" aria-labelledby="ledger-title">
+          <div class="panel-heading ledger-heading">
+            <div>
+              <h2 id="ledger-title"><span class="pixel-glyph" data-icon="book" aria-hidden="true"></span> Medication ledger</h2>
+              <p id="ledger-scope">All orders</p>
+            </div>
+            <button type="button" class="inventory-button small primary" id="refresh-ledger">Load ledger</button>
+          </div>
+          <div class="date-filters">
+            <label>From <input id="date-from" type="date" required></label>
+            <label>To <input id="date-to" type="date" required></label>
+            <span>Bangkok time</span>
+          </div>
+          <div class="ledger-summary" aria-live="polite">
+            <span><strong id="entry-count">0</strong> entries</span>
+            <span class="pending-summary"><span class="status-square" aria-hidden="true"></span><strong id="pending-count">0</strong> pending</span>
+            <span class="signed-summary"><span class="status-square" aria-hidden="true"></span><strong id="signed-count">0</strong> signed</span>
+          </div>
+          <div class="ledger-table-wrap">
+            <table class="ledger-table">
+              <thead><tr><th scope="col">Order / Reference</th><th scope="col">Medicine / Batch</th><th scope="col">Movement</th><th scope="col" class="qty-cell">Qty</th><th scope="col" class="qty-cell">Stock In Hand</th><th scope="col">Responsibility</th></tr></thead>
+              <tbody id="ledger-rows"></tbody>
+            </table>
+            <p id="ledger-empty" class="ledger-empty" role="status">Add medicines and load their stock ledger.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="inventory-sidebar">
+        <section class="scan-station" aria-labelledby="scan-title">
+          <div class="panel-heading"><h2><span class="pixel-glyph" data-icon="tag" aria-hidden="true"></span> Order scanner</h2></div>
+          <div class="scanner-controls">
+            <div class="store-picker">
+              <label for="store-select">Pharmacy store <span lang="th">คลังยา</span></label>
+              <select id="store-select" required></select>
+            </div>
+            <form id="order-form" class="order-form">
+              <label id="scan-title" for="order-number">Order number <span lang="th">เลขที่ใบสั่งยา</span></label>
+              <div class="scan-input-row">
+                <input type="text" id="order-number" placeholder="Scan prescription number" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" aria-describedby="scan-hint">
+                <button type="submit" class="inventory-button primary" id="find-order">Find order</button>
+                <button type="button" class="inventory-button" id="all-orders">All orders</button>
+              </div>
+              <p id="scan-hint" class="scan-hint">11+ characters open automatically. Enter also works.</p>
+            </form>
+          </div>
+        </section>
+      <aside class="inventory-panel signoff-panel" aria-labelledby="signoff-title">
+        <div class="panel-heading">
+          <h2 id="signoff-title"><span class="pixel-glyph" data-icon="clipboard" aria-hidden="true"></span> Preparation sign-off</h2>
+        </div>
+        <div id="signoff-empty" class="signoff-empty">
+          <span class="pixel-glyph" data-icon="clipboard" aria-hidden="true"></span>
+          <h3>Select a movement</h3>
+          <p>Click a ledger row to sign that movement, or scan an order barcode to select its pending medicines.</p>
+          <button type="button" class="inventory-button" id="focus-scanner">Focus scanner</button>
+        </div>
+        <form id="signoff-form" hidden>
+          <div class="active-order">
+            <span id="active-order-label">Order number</span>
+            <strong id="active-order-number"></strong>
+            <button id="next-order" type="button" class="inventory-button small">Scan next</button>
+            <span id="active-store"></span>
+          </div>
+          <div class="signoff-body">
+            <div class="signoff-list-heading">
+              <h3>Medicines to prepare</h3>
+              <button id="toggle-lines" type="button" class="text-button">Clear selection</button>
+            </div>
+            <div id="signoff-lines" class="signoff-lines"></div>
+            <label for="staff-name" class="staff-label">Prepared by <span lang="th">ผู้รับผิดชอบจัดยา</span></label>
+            <input id="staff-name" type="text" placeholder="Scan 6-digit ID or enter your name" maxlength="100" autocomplete="off" spellcheck="false" aria-describedby="staff-hint" required>
+            <p class="signoff-hint" id="staff-hint">A 6-digit technician ID saves automatically. For a typed name, select Sign off.</p>
+            <button type="submit" id="sign-off" class="inventory-button primary sign-button" disabled>Sign off (0 medicines)</button>
+          </div>
+        </form>
+        <div id="signoff-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+      </aside>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

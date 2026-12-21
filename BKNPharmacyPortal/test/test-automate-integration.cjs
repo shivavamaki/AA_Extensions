@@ -23,10 +23,23 @@ test("manifest resources and popup controls are complete, with no duplicate IDs 
 });
 function area(){const values={};return {async get(keys){if(keys==null)return {...values};if(typeof keys==="string")keys=[keys];return Object.fromEntries(keys.map(k=>[k,values[k]]))},async set(p){Object.assign(values,p)},async remove(k){delete values[k]}};}
 test("combined worker boots and each message protocol has exactly one response owner",async()=>{
- const listeners=event(),downloads=[],alarms=[];
- const chrome={runtime:{onMessage:listeners,onStartup:event(),onInstalled:event(),lastError:null,getURL:f=>"chrome-extension://test/"+f},
- tabs:{onRemoved:event(),onUpdated:event()},debugger:{onEvent:event(),onDetach:event()},storage:{local:area(),session:area()},alarms:{onAlarm:event(),create:(...a)=>alarms.push(a)}};
- const context=vm.createContext({chrome,console,URL,URLSearchParams,TextEncoder,AbortController,AbortSignal,setTimeout,clearTimeout,crypto:{randomUUID},fetch:async()=>({ok:true,status:200,text:async()=>'{"synthetic":true}',json:async()=>({ok:true,queue:[]})})});
+ const listeners=event(),downloads=[],alarms=[],inventoryRequests=[];
+ const chrome={runtime:{onMessage:listeners,onMessageExternal:event(),onStartup:event(),onInstalled:event(),lastError:null,getURL:f=>"chrome-extension://test/"+f},
+ tabs:{onRemoved:event(),onUpdated:event(),query:async()=>[{id:12,active:true}]},debugger:{onEvent:event(),onDetach:event()},storage:{local:area(),session:area()},alarms:{onAlarm:event(),create:(...a)=>alarms.push(a)},
+ scripting:{executeScript:async spec=>{
+   if(spec.func.name==='_inventoryClientSession')return [{result:{useruid:'client-user',departmentuid:'client-dept',roleuid:'client-role',orguid:'client-org'}}];
+   if(spec.func.name==='_inventoryClientPost'){
+     inventoryRequests.push({tabId:spec.target.tabId,args:spec.args});
+     const [endpoint]=spec.args;
+     const data=endpoint.includes('stockledger')?{ledgerdetails:[],patientorderdetails:[]}:endpoint.includes('items/search')?{items:[{code:'TEST',_id:'a'.repeat(24),name:'Synthetic Medicine'}]}:{stores:[{code:'48PHO',_id:'b'.repeat(24)}]};
+     return [{result:{ok:true,status:200,data}}];
+   }
+   return [{result:{}}];
+ }}};
+ const context=vm.createContext({chrome,console,URL,URLSearchParams,TextEncoder,AbortController,AbortSignal,setTimeout,clearTimeout,crypto:{randomUUID},fetch:async(url,options)=>{
+   if(url.includes('arcusair.bdms.co.th/inventories/')) throw Error('Inventory must use the client ArcusAir tab');
+   return {ok:true,status:200,text:async()=>'{"synthetic":true}',json:async()=>({ok:true,queue:[]})};
+ }});
  context.self=context;context.importScripts=(...files)=>files.forEach(f=>vm.runInContext(read(f),context,{filename:f}));
  chrome.downloads={download:(options,callback)=>{downloads.push(options);callback(downloads.length)}};
  vm.runInContext(read("background.js"),context,{filename:"background.js"});
@@ -41,6 +54,32 @@ test("combined worker boots and each message protocol has exactly one response o
  const queueReply=await request({type:"OPD_DISPENSING_LIST",server:"http://10.134.110.81:8765",from:"2026-12-15",to:"2026-12-15"},
    {url:workbench,tab:{id:14,url:workbench},frameId:0});
  assert.equal(queueReply.queue.length,0);
+ const ledgerReply=await request({type:'INVENTORY_LEDGER_FETCH',itemMasterUid:'a'.repeat(24),from:'2026-12-20',to:'2026-12-20'},
+   {url:'chrome-extension://test/src/features/inventory-control/page-inventory-control.html',frameId:0});
+ assert.equal(ledgerReply.ok,true);assert.equal(ledgerReply.rows.length,0);
+ assert.equal(inventoryRequests[0].tabId,12);
+ assert.equal(inventoryRequests[0].args[2].departmentuid,'client-dept');
+ const itemReply=await request({type:'INVENTORY_ITEM_RESOLVE',drugCode:'TEST'},
+   {url:'chrome-extension://test/src/features/inventory-control/page-inventory-control.html',frameId:0});
+ assert.equal(itemReply.ok,true);assert.equal(itemReply.item.itemMasterUid,'a'.repeat(24));
+ assert.equal(inventoryRequests[1].args[2].useruid,'client-user');
+ const storeReply=await request({type:'INVENTORY_STORE_LIST'},
+   {url:'chrome-extension://test/src/features/inventory-control/page-inventory-control.html',frameId:0});
+ assert.equal(storeReply.ok,true);assert.equal(storeReply.stores[0].code,'48PHO');
+ assert.equal(inventoryRequests[2].args[1].useruid,'client-user');
+ const nativeCalls=[];
+ const rootUser={SessionToken:'synthetic-native-session',UserUID:'client-user',DepartmentUID:'client-dept',RoleUID:'client-role',OrgUID:'client-org'};
+ const injector={get:name=>name==='$rootScope'?{UserContext:rootUser}:{post:async(path,body)=>{
+   nativeCalls.push({path,body,token:rootUser.SessionToken});return {status:200,data:{items:[]}};
+ }}};
+ context.window={angular:{element:()=>({injector:()=>injector})}};
+ context.document={documentElement:{},body:{}};
+ context.location={origin:'https://arcusair.bdms.co.th'};
+ const clientSession=vm.runInContext('_inventoryClientSession()',context);
+ assert.equal(clientSession.useruid,'client-user');assert.equal('SessionToken' in clientSession,false);
+ const nativeReply=await vm.runInContext("_inventoryClientPost('/inventories/items/search/',{code:'TEST'},_inventoryClientSession())",context);
+ assert.equal(nativeReply.ok,true);assert.equal(nativeCalls[0].token,'synthetic-native-session');
+ assert.equal(nativeCalls[0].body.code,'TEST');
  for(const fn of listeners.listeners)assert.notEqual(fn({type:"unknown-protocol"},{},()=>assert.fail("unknown response")),true);
  assert.equal(downloads.length,2);
 });

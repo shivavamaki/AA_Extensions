@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preparation Log | BKN Pharmacy</title>
+  <link rel="stylesheet" href="../../../styles.css">
+  <link rel="stylesheet" href="../../../popup-pixel.css">
+  <link rel="stylesheet" href="page-inventory-control.css">
+  <link rel="stylesheet" href="page-inventory-dashboard.css">
+  <script defer src="../../shared/shared-data-client.js"></script>
+  <script defer src="inventory-config.js"></script>
+  <script defer src="inventory-data.js"></script>
+  <script defer src="page-inventory-dashboard.js"></script>
+</head>
+<body class="pixel-popup inventory-page" data-theme="dark">
+  <header class="inventory-header">
+    <div class="inventory-frame header-content">
+      <img src="../../../images/maprang-icon-48.png" width="42" height="42" alt="">
+      <div class="inventory-brand">
+        <span>BKN Pharmacy / Inventory Control</span>
+        <h1>Preparation log</h1>
+      </div>
+      <a class="inventory-button small" href="page-inventory-control.html"><span class="pixel-glyph" data-icon="box" aria-hidden="true"></span> Inventory Control</a>
+      <button class="theme-toggle" id="dashboard-theme" type="button" aria-label="Dark mode" aria-pressed="true"><span aria-hidden="true">☾</span></button>
+    </div>
+  </header>
+
+  <main class="inventory-frame inventory-main dashboard-main">
+    <form class="inventory-panel dashboard-filters" id="history-form">
+      <label>Pharmacy store<select id="history-store"></select></label>
+      <label>Sign-off from<input id="history-from" type="date" required></label>
+      <label>To<input id="history-to" type="date" required></label>
+      <label class="history-search">Search log<input id="history-search" type="search" placeholder="Technician ID, order, medicine, batch…" autocomplete="off"></label>
+      <button type="submit" class="inventory-button primary" id="history-refresh">Refresh</button>
+    </form>
+    <p class="history-status" id="history-status" role="status">Loading preparation history…</p>
+
+    <div class="dashboard-metrics" aria-live="polite">
+      <div class="inventory-panel dashboard-metric"><span class="pixel-glyph" data-icon="clipboard" aria-hidden="true"></span><div><span>Signed movements</span><strong id="metric-movements">0</strong></div></div>
+      <div class="inventory-panel dashboard-metric"><span class="pixel-glyph" data-icon="tag" aria-hidden="true"></span><div><span>Orders</span><strong id="metric-orders">0</strong></div></div>
+      <div class="inventory-panel dashboard-metric"><span class="pixel-glyph" data-icon="chart" aria-hidden="true"></span><div><span>Technicians</span><strong id="metric-staff">0</strong></div></div>
+    </div>
+
+    <section class="inventory-panel history-panel" aria-labelledby="activity-title">
+      <div class="panel-heading"><h2 id="activity-title"><span class="pixel-glyph" data-icon="chart" aria-hidden="true"></span> Technician activity</h2><span class="inline-count">By signed movements</span></div>
+      <div id="technician-activity" class="technician-activity"></div>
+    </section>
+
+    <section class="inventory-panel history-panel" aria-labelledby="history-title">
+      <div class="panel-heading"><h2 id="history-title"><span class="pixel-glyph" data-icon="book" aria-hidden="true"></span> Sign-off records</h2><span class="inline-count" id="history-count">0 records</span></div>
+      <div class="ledger-table-wrap">
+        <table class="ledger-table history-table">
+          <thead><tr><th scope="col">Signed at</th><th scope="col">Technician / ID</th><th scope="col">Store</th><th scope="col">Order / Reference</th><th scope="col">Medicine / Batch</th><th scope="col" class="qty-cell">Movement qty</th><th scope="col">Movement time</th></tr></thead>
+          <tbody id="history-rows"></tbody>
+        </table>
+        <p class="ledger-empty" id="history-empty">No sign-offs in this date range.</p>
+      </div>
+      <div class="history-pagination"><button class="inventory-button small" id="history-prev" type="button" disabled>Previous</button><span id="history-page">0 records</span><button class="inventory-button small" id="history-next" type="button" disabled>Next</button></div>
+    </section>
+  </main>
+</body>
+</html>

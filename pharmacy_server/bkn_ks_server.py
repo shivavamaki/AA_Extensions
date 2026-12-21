@@ -31,6 +31,7 @@ API:
   PUT    /api/iv-drugs                      — replace IV drug master list
   GET    /api/medication-preparations      — preparation log (?from=&to=&orderNumber=&staffName=&limit=&offset=)
   POST   /api/medication-preparations      — staff preparation acknowledgement {staffName,orderNumber,scanDate}
+  POST   /api/inventory-control            — shared stock ledger medicine links and movement sign-offs
   GET    /api/iv-staff                      — pharmacy staff list (array)
   PUT    /api/iv-staff                      — replace pharmacy staff list
   GET    /api/medication-db                 — BKN medication DB keyed by item code
@@ -105,6 +106,7 @@ Data layout:
 """
 
 import medication_preparation
+import inventory_control
 import mobile_preparation_auto
 import hm_report_cache
 import hm_report_loading
@@ -177,6 +179,7 @@ PATIENTS_DIR      = DATA_DIR / 'patients'
 HMR_DIR           = DATA_DIR / 'hmr'
 HMQ_DIR           = DATA_DIR / 'hmq'
 MED_PREPARATION_DIR = DATA_DIR / 'medication-preparation'
+INVENTORY_CONTROL_FILE = DATA_DIR / 'inventory-control' / 'records.json'
 MOBILE_AUTO_DIR = DATA_DIR / 'mobile-preparation-auto'
 IV_WORKLIST_DIR   = DATA_DIR / 'iv-worklist'
 OPD_QUEUE_DIR     = DATA_DIR / 'opd-queue'
@@ -4249,7 +4252,7 @@ class Handler(BaseHTTPRequestHandler):
         body = json.dumps(obj, ensure_ascii=False).encode('utf-8')
         self.send_response(code)
         self.send_header('Content-Type',   'application/json; charset=utf-8')
-        if local_only or urllib.parse.urlsplit(self.path).path.startswith(('/api/report-sessions', '/api/medication-preparations',
+        if local_only or urllib.parse.urlsplit(self.path).path.startswith(('/api/report-sessions', '/api/medication-preparations', '/api/inventory-control',
                 '/api/mobile-preparation/auto', '/api/opd-medication-check', '/med-image/')):
             self.send_header('Cache-Control', 'no-store')
         self.send_header('Content-Length', str(len(body)))
@@ -4699,6 +4702,39 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(400, {'error': str(exc)})
         except OSError:
             self.send_json(503, {'error': 'Preparation log storage unavailable; retry the same scan'})
+        return True
+
+    def _handle_inventory_control(self):
+        if urllib.parse.urlsplit(self.path).path != '/api/inventory-control':
+            return False
+        if not self._allow_write(self._is_trusted_extension()):
+            return True
+        try:
+            length = int(self.headers.get('Content-Length', '0'))
+            if not 0 < length <= 1048576:
+                raise ValueError('Invalid inventory request size')
+            body = self._read_json_body()
+            if not isinstance(body, dict):
+                raise ValueError('Expected an inventory request object')
+            action = body.get('action')
+            if action == 'read':
+                result = inventory_control.read(INVENTORY_CONTROL_FILE, body)
+            elif action == 'history':
+                result = inventory_control.read(INVENTORY_CONTROL_FILE, body, date_field='signedAt')
+            elif action == 'link':
+                result = inventory_control.link(INVENTORY_CONTROL_FILE, body, load_rx('medication-db'), _atomic_write_json)
+            elif action in ('sign', 'sign-store', 'sign-movement'):
+                result = inventory_control.sign(INVENTORY_CONTROL_FILE, body, _atomic_write_json,
+                                                require_store=action != 'sign', allow_movements=action == 'sign-movement')
+            else:
+                raise ValueError('Unknown inventory action')
+            self.send_json(200, {'ok': True, **result})
+        except inventory_control.Conflict as exc:
+            self.send_json(409, {'error': str(exc)})
+        except (ValueError, TypeError) as exc:
+            self.send_json(400, {'error': str(exc)})
+        except OSError:
+            self.send_json(503, {'error': 'Inventory records unavailable. Retry after checking the pharmacy server.'})
         return True
 
     @_iv_queue_read_errors
@@ -5570,6 +5606,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if self._handle_mobile_preparation_auto(): return
         if self._handle_medication_preparation(): return
+        if self._handle_inventory_control(): return
         if self._handle_report_session(): return
         rtype, key, _ = self.parse_route()
         if rtype == 'local-ai-chat':

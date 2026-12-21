@@ -160,6 +160,20 @@ document.addEventListener('DOMContentLoaded', () => {
     else await chrome.tabs.create({ url });
   });
 
+  document.getElementById('btnInventoryControl')?.addEventListener('click', async () => {
+    const url = chrome.runtime.getURL('src/features/inventory-control/page-inventory-control.html');
+    const [tab] = await chrome.tabs.query({ url, currentWindow: true });
+    if (tab) await chrome.tabs.update(tab.id, { active: true });
+    else await chrome.tabs.create({ url });
+  });
+
+  document.getElementById('btnInventoryDashboard')?.addEventListener('click', async () => {
+    const url = chrome.runtime.getURL('src/features/inventory-control/page-inventory-dashboard.html');
+    const [tab] = await chrome.tabs.query({ url, currentWindow: true });
+    if (tab) await chrome.tabs.update(tab.id, { active: true });
+    else await chrome.tabs.create({ url });
+  });
+
   const _opdServerBase = () => new Promise((res) => {
     try {
       chrome.storage.local.get(['bknks.serverUrl'], (r) => {

@@ -13,6 +13,9 @@
 // Automate feature handlers share the single MV3 worker.
 importScripts('src/features/automate/background.js');
 
+importScripts('src/features/inventory-control/inventory-config.js');
+importScripts('src/features/inventory-control/ledger-core.js');
+
 const DRUGDELIVERY_URL_PART = '10.134.10.91:8809/drugdelivery/web/ipfill';
 
 /* Allowlist for BKN_SERVER_PROXY and extFetch — prevents SSRF from a
@@ -545,6 +548,49 @@ function _arcusSetupXhrTap() {
 /* ─────────────────────────────────────────────────────────────────────────
    Unified message listener
 ───────────────────────────────────────────────────────────────────────── */
+// Inventory uses the client's native Angular $http interceptor. It reads the
+// current SessionToken from UserContext itself, including when the extension
+// was reloaded after ArcusAir login and has no captured request headers yet.
+function _inventoryClientSession() {
+  const injector = window.angular?.element(document.documentElement).injector() ||
+    window.angular?.element(document.body).injector();
+  const user = injector?.get('$rootScope')?.UserContext;
+  if (!user?.SessionToken || !user.UserUID || !user.DepartmentUID || !user.RoleUID || !user.OrgUID) return null;
+  return {useruid: String(user.UserUID), departmentuid: String(user.DepartmentUID), roleuid: String(user.RoleUID), orguid: String(user.OrgUID)};
+}
+
+async function _inventoryClientPost(path, payload, expected) {
+  const allowed = ['/inventories/stores/byuser/', '/inventories/items/search/', '/inventories/stockledger/getdetail',
+    '/inventories/stockledger/openingandclosingstock'];
+  if (location.origin !== 'https://arcusair.bdms.co.th' || !allowed.includes(path)) throw Error('Invalid ArcusAir inventory endpoint.');
+  const injector = window.angular?.element(document.documentElement).injector() ||
+    window.angular?.element(document.body).injector();
+  const user = injector?.get('$rootScope')?.UserContext;
+  if (!user?.SessionToken || String(user.UserUID) !== expected.useruid || String(user.DepartmentUID) !== expected.departmentuid ||
+      String(user.RoleUID) !== expected.roleuid || String(user.OrgUID) !== expected.orguid) {
+    throw Error('Your ArcusAir login or department changed. Reload the ledger.');
+  }
+  try {
+    const response = await injector.get('$http').post(path, payload, {timeout: 30000});
+    return {ok: true, status: response.status, data: response.data};
+  } catch (error) {
+    return {ok: false, status: error?.status || 0};
+  }
+}
+
+async function _liveArcusInventoryContext(windowId) {
+  const tabs = await chrome.tabs.query({url: 'https://arcusair.bdms.co.th/*'});
+  tabs.sort((a, b) => Number(b.windowId === windowId) - Number(a.windowId === windowId) ||
+    Number(b.active) - Number(a.active) || (b.lastAccessed || 0) - (a.lastAccessed || 0));
+  for (const tab of tabs) {
+    try {
+      const [frame] = await chrome.scripting.executeScript({target: {tabId: tab.id}, world: 'MAIN', func: _inventoryClientSession});
+      if (frame?.result?.useruid) return {tabId: tab.id, user: frame.result};
+    } catch (_) { /* ArcusAir is still loading or the tab has closed. */ }
+  }
+  throw Error('No signed-in ArcusAir session found on this client browser. Open ArcusAir in the same Chrome profile and retry.');
+}
+
 // Research requests are accepted only from the pinned Arcus Scraper extension
 // in the active Arcus workbench tab. The portal content script verifies the
 // selected order/visit before doing any clinical retrieval.
@@ -560,6 +606,32 @@ chrome.runtime.onMessageExternal.addListener((msg,sender,sendResponse)=>{
 });
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (['INVENTORY_LEDGER_FETCH', 'INVENTORY_ITEM_RESOLVE', 'INVENTORY_STORE_LIST'].includes(msg?.type)) {
+    if (sender.url !== chrome.runtime.getURL('src/features/inventory-control/page-inventory-control.html')) {
+      sendResponse({ok: false, error: 'Inventory Control page required'}); return false;
+    }
+    (async () => {
+      const context = await _liveArcusInventoryContext(sender.tab?.windowId);
+      const clientFetch = async (url, options) => {
+        const [frame] = await chrome.scripting.executeScript({target: {tabId: context.tabId}, world: 'MAIN',
+          func: _inventoryClientPost, args: [new URL(url).pathname, JSON.parse(options.body), context.user]});
+        const result = frame?.result;
+        if (!result) throw Error('The client ArcusAir tab did not respond. Refresh it and retry.');
+        return {ok: result.ok, status: result.status, json: async () => result.data};
+      };
+      if (msg.type === 'INVENTORY_STORE_LIST') {
+        const stores = await BKNInventoryLedger.listStores(context.user, clientFetch);
+        sendResponse({ok: true, stores});
+      } else if (msg.type === 'INVENTORY_ITEM_RESOLVE') {
+        const item = await BKNInventoryLedger.resolveItemMaster(msg.drugCode, context.user, clientFetch);
+        sendResponse({ok: true, item});
+      } else {
+        const rows = await BKNInventoryLedger.fetchLedger(msg, context.user, clientFetch);
+        sendResponse({ok: true, rows});
+      }
+    })().catch(error => sendResponse({ok: false, error: error.message}));
+    return true;
+  }
   if (msg?.type === 'IV_ATB_SCAN_CONTEXT') {
     if (!sender.url?.startsWith(chrome.runtime.getURL('src/features/iv-worklist/page-iv-worklist.html'))) {
       sendResponse({ok: false, error: 'Only the IV worklist can request a scan'}); return false;

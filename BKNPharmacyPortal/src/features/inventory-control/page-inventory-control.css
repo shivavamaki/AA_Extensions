@@ -1,0 +1,323 @@
+.inventory-page {
+  width: 100%;
+  min-height: 100vh;
+  height: auto;
+  max-height: none;
+  overflow: auto;
+  font-family: 'IBM Plex Sans Thai', 'Segoe UI', Tahoma, sans-serif;
+  font-size: 14px;
+}
+
+.inventory-frame { width: min(1320px, 100% - 48px); margin-inline: auto; }
+.inventory-header { background: var(--pixel-header); border-bottom: 3px solid var(--border-soft); }
+.header-content { display: flex; align-items: center; gap: 14px; padding-block: 18px; }
+.header-content img { image-rendering: pixelated; }
+.inventory-brand { flex: 1; }
+.inventory-brand > span { font-size: 12px; color: var(--text-soft); }
+.inventory-brand h1 {
+  font: 700 clamp(23px, 3vw, 32px)/1.2 'IBM Plex Mono', Consolas, monospace;
+  letter-spacing: -1px;
+  color: var(--text-main);
+  text-shadow: 2px 2px var(--pixel-shadow);
+}
+.inventory-page .theme-toggle { width: 36px; height: 36px; }
+.header-content a.inventory-button { gap: 6px; text-decoration: none; flex-shrink: 0; }
+.inventory-main { padding-block: 20px 36px; }
+
+.demo-notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 10px;
+  padding: 10px 14px;
+  color: var(--amber);
+  background: var(--amber-pale);
+  border: 1px solid var(--amber);
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+.demo-notice strong { font-size: 13px; }
+.demo-notice.connected { color: var(--green); background: var(--green-pale); border-color: var(--green); }
+.demo-notice.error { color: var(--red); background: var(--red-pale); border-color: var(--red); }
+
+.scan-station {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+  border: 2px solid var(--blue);
+  background: var(--surface);
+  box-shadow: 4px 4px var(--pixel-shadow);
+  margin-bottom: 24px;
+}
+.scanner-art {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 68px;
+  flex: none;
+  border: 4px solid var(--pixel-mint);
+  background: var(--pixel-section);
+  box-shadow: inset 4px 4px var(--pixel-shadow), 4px 4px var(--pixel-shadow);
+  clip-path: polygon(0 12px, 4px 12px, 4px 4px, 12px 4px, 12px 0, calc(100% - 12px) 0, calc(100% - 12px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 12px, 100% 12px, 100% calc(100% - 12px), calc(100% - 4px) calc(100% - 12px), calc(100% - 4px) calc(100% - 4px), calc(100% - 12px) calc(100% - 4px), calc(100% - 12px) 100%, 12px 100%, 12px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 12px), 0 calc(100% - 12px));
+}
+.scanner-art span {
+  width: 46px;
+  height: 30px;
+  position: relative;
+  background: linear-gradient(90deg, var(--text-main) 0 4px, transparent 4px 8px, var(--text-main) 8px 10px, transparent 10px 14px, var(--text-main) 14px 20px, transparent 20px 24px, var(--text-main) 24px 26px, transparent 26px 30px, var(--text-main) 30px 34px, transparent 34px 38px, var(--text-main) 38px 40px, transparent 40px 44px, var(--text-main) 44px 46px);
+}
+.scanner-art span::after { content: ''; position: absolute; left: -6px; right: -6px; top: 13px; height: 3px; background: var(--pixel-mint); box-shadow: 0 2px var(--pixel-shadow); }
+.store-picker { flex: 0 1 290px; min-width: 220px; align-self: flex-start; }
+.store-picker label { display: block; font-size: 16px; font-weight: 700; margin-bottom: 9px; }
+.store-picker label span { display: inline-block; color: var(--text-soft); font-weight: 400; font-size: 13px; margin-left: 6px; }
+.inventory-page .store-picker select { height: 44px; border-color: var(--blue); font-weight: 600; }
+.order-form { flex: 1; min-width: 0; }
+.order-form label { display: block; font-size: 16px; font-weight: 700; margin-bottom: 9px; }
+.order-form label span, .staff-label span { color: var(--text-soft); font-weight: 400; font-size: 13px; display: inline-block; margin-left: 6px; }
+.scan-input-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.inventory-page input[type="text"] {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--pixel-input);
+  color: var(--text-main);
+  font: inherit;
+  padding: 9px 12px;
+}
+.inventory-page input::placeholder { color: var(--text-soft); }
+.inventory-page #order-number { flex: 1 1 200px; font: 600 17px/1.2 'IBM Plex Mono', Consolas, monospace; }
+.scan-hint, .signoff-hint { margin-top: 9px; color: var(--text-soft); font-size: 12px; line-height: 1.5; }
+
+.inventory-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 1px;
+  color: var(--text-main);
+  background: var(--surface2);
+  box-shadow: inset 0 -3px var(--pixel-shadow);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.inventory-button.primary { color: #fff; background: var(--pixel-primary); border-color: var(--blue); }
+.inventory-button:hover:not(:disabled) { border-color: var(--pixel-mint); box-shadow: inset 0 -3px var(--pixel-mint); }
+.inventory-button:active:not(:disabled) { box-shadow: none; transform: translateY(1px); }
+.inventory-button:disabled, .text-button:disabled { opacity: .48; cursor: default; }
+.inventory-button.small { min-height: 31px; padding: 5px 10px; font-size: 12px; }
+.text-button { background: transparent; border: 0; color: var(--blue-dim); text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; font: inherit; font-size: 12px; cursor: pointer; }
+
+.inventory-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(310px, 350px); gap: 18px; align-items: start; }
+.inventory-ledger { display: grid; min-width: 0; gap: 18px; }
+.inventory-panel { min-width: 0; border: 1px solid var(--border); background: var(--surface); box-shadow: 3px 3px var(--pixel-shadow); }
+.panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; background: var(--blue-mid); border-bottom: 1px solid var(--border); }
+.panel-heading h2 { display: flex; align-items: center; gap: 7px; font-size: 15px; line-height: 1.4; }
+.panel-heading h2 .pixel-glyph { --glyph-size: 21px; }
+.inline-count { font: 600 12px 'IBM Plex Mono', Consolas, monospace; color: var(--text-soft); }
+.drug-actions { display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+.drug-actions button[aria-pressed="mixed"] { border-color: var(--amber); color: var(--amber); background: var(--amber-pale); }
+.drug-list { display: grid; gap: 10px; padding: 14px; max-height: 340px; overflow-y: auto; align-content: start; }
+.drug-group { min-width: 0; border: 1px solid var(--border-soft); background: var(--surface); }
+.drug-group-heading { cursor: pointer; padding: 9px 12px; background: var(--pixel-section); font-weight: 700; }
+.group-count { float: right; color: var(--text-soft); font-size: 12px; font-weight: 400; }
+.drug-group-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px; }
+.drug-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px 10px;
+  border: 1px solid var(--border-soft);
+  background: var(--pixel-section);
+  font-size: 13px;
+  cursor: pointer;
+}
+.drug-option:has(input:checked) { background: var(--blue-pale); border-color: var(--blue); box-shadow: inset 0 -3px var(--pixel-mint); }
+.drug-option input, .signoff-line input { flex: none; width: 16px; height: 16px; margin-top: 2px; cursor: pointer; }
+.drug-option label { cursor: pointer; }
+.drug-option .pixel-glyph { --glyph-size: 20px; }
+.drug-empty { grid-column: 1 / -1; color: var(--text-soft); font-size: 13px; padding: 4px; line-height: 1.5; }
+.medicine-image { display: block; flex: none; width: 42px; height: 42px; border: 1px solid var(--border-soft); background: #fff; }
+.medicine-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.medicine-zoom { position: fixed; z-index: 9999; pointer-events: none; width: min(300px, calc(100vw - 16px)); padding: 10px; background: var(--surface); border: 2px solid var(--blue); box-shadow: 4px 4px var(--pixel-shadow); color: var(--text-main); }
+.medicine-zoom img { display:block; width:100%; height:240px; max-height:50vh; object-fit:contain; background:#fff; }
+.medicine-zoom span { display:block; padding-top:7px; font-size:12px; }
+.row-drug { display: flex; align-items: flex-start; gap: 7px; }
+.row-drug .medicine-image { width: 34px; height: 34px; }
+.medicine-picker { padding: 14px; background: var(--pixel-section); border-bottom: 1px solid var(--border-soft); }
+.medicine-picker label { display: block; color: var(--text-main); font-weight: 700; margin-bottom: 7px; font-size: 14px; }
+.medicine-picker label span { color: var(--text-soft); font-weight: 400; font-size: 12px; margin-left: 5px; }
+.medicine-search-row { display: flex; gap: 8px; align-items: center; }
+.inventory-page :is(input[type="search"], input[type="date"], select) { height: 36px; width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: 0; background: var(--pixel-input); color: var(--text-main); padding: 6px 9px; font: inherit; font-weight: 400; }
+.inventory-page input[type="search"] { height: 44px; border-color: var(--blue); font-size: 15px; }
+.inventory-page input[type="search"]::-webkit-search-cancel-button { appearance: none; }
+.medicine-picker .scan-hint { margin-top: 7px; }
+.medicine-picker .scan-hint.error { color: var(--red); }
+.medicine-picker .scan-hint.success { color: var(--green); }
+.catalog-results { margin-top: 10px; display: grid; gap: 1px; max-height: 300px; overflow-y: auto; border: 1px solid var(--border-soft); background: var(--border-soft); }
+.catalog-result { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; background: var(--surface); padding: 10px; }
+.catalog-result:hover { background: var(--surface2); }
+.catalog-result .pixel-glyph { --glyph-size: 28px; }
+.catalog-result .inventory-button { min-width: 72px; min-height: 36px; }
+.catalog-result .added-label { color: var(--green); font-size: 12px; font-weight: 600; padding: 4px 8px; }
+.date-filters label { display: grid; gap: 5px; color: var(--text-mid); font-size: 12px; font-weight: 600; min-width: 0; }
+.date-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--border-soft); }
+.date-filters label { flex: 1 1 110px; max-width: 180px; }
+.date-filters > span { color: var(--text-soft); font-size: 12px; align-self: end; padding-bottom: 10px; }
+.drug-info, .line-info { min-width: 0; display: grid; gap: 4px; }
+.drug-info strong, .line-info strong { font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.drug-code { color: var(--text-soft); font: 11px/1.35 'IBM Plex Mono', Consolas, monospace; overflow-wrap: anywhere; }
+.ledger-heading p { color: var(--text-soft); font-size: 12px; margin: 3px 0 0 28px; }
+.ledger-summary { display: flex; flex-wrap: wrap; gap: 10px 22px; padding: 12px 14px; border-bottom: 1px solid var(--border-soft); font-size: 13px; color: var(--text-mid); }
+.ledger-summary strong { font: 700 15px 'IBM Plex Mono', Consolas, monospace; }
+.pending-summary { color: var(--amber); }
+.signed-summary { color: var(--green); }
+.status-square { display: inline-block; width: 8px; height: 8px; background: currentColor; margin-right: 6px; vertical-align: 1px; }
+.ledger-table-wrap { overflow-x: auto; }
+.ledger-panel .ledger-table-wrap { padding-left: 30px; }
+.ledger-movement { cursor: pointer; }
+.ledger-movement td:first-child { position: relative; }
+.pending-alert { position: absolute; left: -26px; top: 14px; font-size: 17px; }
+.ledger-table .ledger-movement:hover td, .ledger-table .movement-selected td { background: var(--blue-pale); }
+.ledger-movement:focus-visible { outline: 2px solid var(--pixel-mint); outline-offset: -2px; }
+.ledger-table { width: 100%; border-collapse: collapse; text-align: left; }
+.ledger-table th { padding: 10px 14px; background: var(--pixel-section); border-bottom: 1px solid var(--border-soft); color: var(--text-soft); font-size: 12px; font-weight: 600; }
+.ledger-table td { padding: 13px 14px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+.ledger-table tr:last-child td { border-bottom: 0; }
+.ledger-table tr:nth-child(even) td { background: var(--pixel-section); }
+.ledger-table .qty-cell { text-align: right; }
+.order-link { border: 0; padding: 0; background: none; color: var(--blue-dim); font: 700 13px/1.4 'IBM Plex Mono', Consolas, monospace; cursor: pointer; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+.ledger-table .cell-detail { display: block; color: var(--text-soft); font-size: 11px; margin-top: 5px; line-height: 1.45; overflow-wrap: anywhere; }
+.medicine-name { font-weight: 600; font-size: 13px; line-height: 1.35; }
+.quantity { font: 700 16px/1.3 'IBM Plex Mono', Consolas, monospace; }
+.movement-label { display: inline-block; font-size: 12px; line-height: 1.4; }
+.outgoing { color: var(--amber); }
+.incoming { color: var(--green); }
+.order-unlinked { color: var(--text-soft); font-size: 12px; overflow-wrap: anywhere; }
+.line-status { display: inline-block; padding: 3px 6px; border: 1px solid currentColor; color: var(--amber); background: var(--amber-pale); font-size: 11px; font-weight: 600; white-space: nowrap; }
+.line-status.signed { color: var(--green); background: var(--green-pale); }
+.ledger-empty { color: var(--text-soft); text-align: center; padding: 30px 16px; line-height: 1.5; }
+
+.signoff-panel { position: sticky; top: 16px; }
+.signoff-empty { display: grid; justify-items: center; text-align: center; padding: 30px 20px; gap: 12px; }
+.signoff-empty .pixel-glyph { --glyph-size: 48px; }
+.signoff-empty h3 { font-size: 17px; }
+.signoff-empty p { color: var(--text-soft); font-size: 13px; line-height: 1.55; }
+.active-order { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 5px 10px; background: var(--pixel-section); padding: 14px; border-bottom: 1px solid var(--border-soft); }
+.active-order > span { grid-column: 1 / -1; color: var(--text-soft); font-size: 12px; }
+.active-order > strong { font: 700 17px 'IBM Plex Mono', Consolas, monospace; color: var(--pixel-mint); overflow-wrap: anywhere; }
+.signoff-body { padding: 14px; }
+.signoff-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.signoff-list-heading h3 { font-size: 13px; }
+.signoff-lines { display: grid; gap: 7px; margin-bottom: 18px; }
+.signoff-line { display: flex; align-items: flex-start; gap: 10px; padding: 10px; background: var(--pixel-section); border: 1px solid var(--border-soft); }
+.signoff-line:has(input:checked) { border-color: var(--pixel-mint); background: var(--blue-pale); }
+.signoff-line .line-info { flex: 1; }
+.signoff-line .line-info span { font-size: 12px; color: var(--text-soft); }
+.signoff-line .line-info .signed-by { color: var(--green); }
+.staff-label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.staff-label span { font-size: 12px; }
+.sign-button { margin-top: 15px; width: 100%; min-height: 46px; }
+.feedback { padding: 12px 14px; border-top: 1px solid var(--border-soft); color: var(--text-mid); line-height: 1.5; font-size: 13px; overflow-wrap: anywhere; }
+.feedback.success { color: var(--green); background: var(--green-pale); }
+.feedback.error { color: var(--red); background: var(--red-pale); }
+.inventory-page [hidden] { display: none !important; }
+
+@media (max-width: 1100px) {
+  .drug-group-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ledger-table th, .ledger-table td { padding-inline: 9px; }
+}
+@media (max-width: 880px) {
+  .inventory-workspace { grid-template-columns: minmax(0, 1fr); }
+  .signoff-panel { position: static; }
+  .drug-group-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .scan-station { flex-wrap: wrap; }
+  .store-picker { flex: 1; }
+  .order-form { flex-basis: 100%; }
+}
+@media (max-width: 600px) {
+  .inventory-frame { width: calc(100% - 24px); }
+  .header-content { flex-wrap: wrap; }
+  .scan-station { padding: 14px; gap: 10px; }
+  .scanner-art { display: none; }
+  .scan-input-row input { flex-basis: 100% !important; }
+  .drug-group-grid { grid-template-columns: minmax(0, 1fr); }
+  .ledger-table { min-width: 630px; }
+  .panel-heading { padding-inline: 10px; }
+  .demo-notice { align-items: flex-start; }
+}
+
+/* Inventory workstation: keep the ledger and scanner visible together. */
+.inventory-control-page { height: auto; min-height: 100dvh; display: flex; flex-direction: column; overflow: auto; }
+.inventory-control-page .inventory-frame { width: calc(100% - 24px); max-width: 1920px; }
+.inventory-control-page .inventory-header { flex: none; border-bottom-width: 2px; }
+.inventory-control-page .header-content { padding-block: 7px; gap: 10px; }
+.inventory-control-page .header-content > img { width: 32px; height: 32px; }
+.inventory-control-page .inventory-brand > span { font-size: 10px; }
+.inventory-control-page .inventory-brand h1 { font-size: clamp(18px, 2vw, 24px); }
+.inventory-control-page .theme-toggle { width: 31px; height: 31px; }
+.inventory-control-page .inventory-main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-block: 8px 10px; }
+.inventory-control-page .demo-notice { flex: none; margin-bottom: 8px; padding: 5px 9px; gap: 5px 8px; font-size: 12px; }
+.inventory-control-page .demo-notice strong { font-size: 12px; }
+.inventory-control-page .inventory-workspace { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(300px, 340px); gap: 10px; align-items: start; }
+.inventory-control-page .inventory-ledger { min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.inventory-control-page .drug-panel { flex: none; display: flex; flex-direction: column; }
+.inventory-control-page .panel-heading { padding: 7px 10px; gap: 7px; flex: none; }
+.inventory-control-page .panel-heading h2 { font-size: 14px; }
+.inventory-control-page .medicine-picker { padding: 7px 10px; flex: none; }
+.inventory-control-page .medicine-picker label { margin-bottom: 4px; font-size: 12px; }
+.inventory-control-page input[type="search"] { height: 34px; font-size: 13px; }
+.inventory-control-page .medicine-picker .scan-hint { margin-top: 4px; }
+.inventory-control-page .catalog-results { max-height: 110px; margin-top: 5px; }
+.inventory-control-page .catalog-result { padding: 5px 7px; }
+.inventory-control-page .drug-list { flex: 1; min-height: 45px; max-height: 190px; padding: 6px 10px; gap: 5px; }
+.inventory-control-page .drug-group-heading { padding: 5px 8px; font-size: 12px; }
+.inventory-control-page .drug-group-grid { padding: 6px; gap: 5px; }
+.inventory-control-page .drug-option { padding: 6px; gap: 6px; align-items: center; }
+.inventory-control-page .drug-option .drug-info { flex: 1; }
+.inventory-control-page .drug-option .medicine-image { width: 32px; height: 32px; }
+.remove-drug { color: var(--red); font-size: 11px !important; min-height: 26px !important; padding: 3px 6px !important; flex: none; }
+.inventory-control-page .ledger-panel { flex: 1 0 auto; display: flex; flex-direction: column; }
+.inventory-control-page .ledger-heading p { margin-top: 2px; font-size: 11px; }
+.inventory-control-page .date-filters { flex: none; padding: 5px 10px; gap: 7px; }
+.inventory-control-page .date-filters label { gap: 2px; }
+.inventory-control-page .date-filters input { height: 30px; }
+.inventory-control-page .date-filters > span { padding-bottom: 5px; }
+.inventory-control-page .ledger-summary { flex: none; padding: 6px 10px; }
+.inventory-control-page .ledger-table-wrap { flex: none; height: auto; max-height: none; overflow-x: auto; }
+.inventory-control-page .ledger-table th { position: sticky; top: 0; z-index: 2; padding: 7px 8px; }
+.inventory-control-page .ledger-table td { padding: 7px 8px; }
+.inventory-control-page .ledger-empty { padding: 16px 10px; }
+.inventory-sidebar { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; position: sticky; top: 10px; max-height: calc(100dvh - 20px); overflow: auto; }
+.inventory-sidebar .scan-station { display: block; flex: none; padding: 0; margin: 0; border: 1px solid var(--border); }
+.scanner-controls { display: grid; gap: 8px; padding: 10px; }
+.scanner-controls .store-picker { min-width: 0; }
+.scanner-controls .store-picker label, .scanner-controls .order-form label { font-size: 13px; margin-bottom: 4px; }
+.scanner-controls .store-picker label span, .scanner-controls .order-form label span { font-size: 11px; }
+.inventory-control-page .scanner-controls select, .inventory-control-page .scanner-controls #order-number { height: 36px; }
+.inventory-control-page .scanner-controls #order-number { flex: 1 0 100%; font-size: 15px; }
+.scanner-controls .scan-input-row { gap: 6px; }
+.scanner-controls .scan-input-row button { flex: 1; min-height: 30px; padding: 5px 8px; }
+.scanner-controls .scan-hint { margin-top: 4px; font-size: 11px; }
+.inventory-sidebar .signoff-panel { position: static; flex: 1; min-height: 0; overflow: auto; }
+.inventory-sidebar .signoff-empty { padding: 16px 12px; gap: 7px; }
+.inventory-sidebar .signoff-empty .pixel-glyph { --glyph-size: 30px; }
+.inventory-sidebar .signoff-empty h3 { font-size: 15px; }
+.inventory-sidebar .active-order, .inventory-sidebar .signoff-body { padding: 8px 10px; }
+.inventory-sidebar .signoff-lines { max-height: 24vh; overflow-y: auto; margin-bottom: 10px; }
+.inventory-sidebar .signoff-line { padding: 7px; }
+.inventory-sidebar .sign-button { margin-top: 8px; min-height: 36px; }
+@media (max-width: 880px), (max-height: 520px) {
+  .inventory-control-page { height: auto; min-height: 100vh; overflow: auto; }
+  .inventory-control-page .inventory-workspace { grid-template-columns: 1fr; }
+  .inventory-control-page .inventory-sidebar { grid-row: 1; position: static; max-height: none; }
+  .inventory-control-page .drug-panel { max-height: none; }
+  .inventory-sidebar .signoff-panel { overflow: visible; }
+}

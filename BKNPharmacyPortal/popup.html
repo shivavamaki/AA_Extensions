@@ -125,9 +125,6 @@
       <span class="tab-icon pixel-glyph" data-icon="book" aria-hidden="true"></span><span class="tab-label">Knowledge</span>
     </button>
     <button class="tab-btn" data-tab="tab-automate"><span class="tab-icon pixel-glyph" data-icon="gear" aria-hidden="true"></span><span class="tab-label">Automate</span></button>
-    <button class="tab-btn" type="button" id="btnLocalChat" title="Open local AI chat in a new tab">
-      <span class="tab-icon pixel-glyph" data-icon="message" aria-hidden="true"></span><span class="tab-label">Chat</span>
-    </button>
   </nav>
 
   <main class="tab-content">
@@ -377,6 +374,10 @@
               <span class="link-card-icon pixel-glyph" data-icon="warning" aria-hidden="true"></span>
               <span class="link-card-text">Chemo Label</span>
             </button>
+            <button class="link-card accent-teal" type="button" id="btnLocalChat" title="Open local AI chat in a new tab">
+              <span class="link-card-icon pixel-glyph" data-icon="message" aria-hidden="true"></span>
+              <span class="link-card-text">Chat</span>
+            </button>
           </div>
         </div>
       </div>
@@ -561,6 +562,23 @@
          ══════════════════════════════════════════════════════ -->
     <section class="tab-panel" id="tab-report">
       <div class="rpt-cards-grid">
+
+      <!-- Inventory Control -->
+      <div class="rpt-report-card">
+        <div class="rpt-section-header">
+          <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;">
+            <div class="rpt-section-icon pixel-glyph" data-icon="box" aria-hidden="true"></div>
+            <div style="flex:1;min-width:0;">
+              <div class="rpt-section-title">Inventory Control</div>
+              <div class="rpt-section-sub">Drug ledger · Preparation sign-off</div>
+            </div>
+          </div>
+          <button class="rpt-btn rpt-btn-primary" type="button" id="btnInventoryControl">Open</button>
+        </div>
+        <div class="rpt-btn-row" style="margin-top:8px">
+          <button class="rpt-btn rpt-btn-teal" type="button" id="btnInventoryDashboard">Preparation log</button>
+        </div>
+      </div>
 
       <!-- Pending IP Fill Report -->
       <div class="rpt-report-card">
