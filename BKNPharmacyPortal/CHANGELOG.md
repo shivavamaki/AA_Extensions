@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.73.0 — 2026-12-23
+
+- Add Alert Center under Super User Tools for manual LINE group messages.
+- Display the monthly free LINE quota, approximate remaining group sends and acknowledgement history.
+- Support text alerts with a LINE acknowledgement button and mention-only bot replies.
+- Retire the earlier mobile web receiver and automatic IV alert routing.
+
 ## 3.64.4 — 2026-10-15
 
 - Remove individual IV doses from the active queue while retaining the record, staff attribution, timestamp and full audit log in Removed view.

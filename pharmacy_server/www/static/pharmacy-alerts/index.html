@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123d4c">
+  <title>BKN Pharmacy Alert Center</title>
+  <link rel="icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css?v=line-only">
+  <script defer src="app.js?v=line-only"></script>
+</head>
+<body>
+  <header class="masthead"><div class="header-inner">
+    <div class="identity"><img src="icon-192.png" alt="" width="42" height="42"><div><strong>BKN Pharmacy</strong><span>LINE Alert Center</span></div></div>
+    <div class="connection" id="connection" role="status">Connecting</div>
+  </div></header>
+  <main>
+    <section id="login-view" class="panel login-panel" hidden>
+      <h1>Operator sign-in</h1><p class="muted">Use your pharmacy editor or administrator account.</p>
+      <form id="login-form">
+        <label for="username">Username</label><input id="username" autocomplete="username" required maxlength="128">
+        <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+        <button class="primary full" type="submit">Sign in</button>
+      </form>
+      <p id="login-feedback" class="feedback" role="status"></p>
+    </section>
+    <section id="app-view" hidden>
+      <div class="heading"><div><p class="muted" id="account"></p><h1>LINE Alert Center</h1></div><div class="actions"><button class="secondary" id="refresh">Refresh</button><button class="secondary" id="signout">Sign out</button></div></div>
+      <section class="quota panel" aria-labelledby="quota-heading">
+        <div class="section-top"><h2 id="quota-heading">Monthly free quota</h2><span id="line-status" class="indicator">Checking</span></div>
+        <div class="quota-grid"><div><span>Messages remaining</span><strong id="remaining">—</strong></div><div><span>Group members</span><strong id="members">—</strong></div><div><span>Full-group alerts left</span><strong id="alerts-left">—</strong></div></div>
+        <progress id="quota-progress" max="300" value="0" aria-label="Monthly LINE messages used"></progress>
+        <p class="small" id="quota-detail">Checking LINE quota…</p>
+      </section>
+      <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+      <div class="layout">
+        <section class="panel composer" aria-labelledby="compose-heading">
+          <h2 id="compose-heading">Send a LINE alert</h2>
+          <p class="muted">Message the linked pharmacy LINE group.</p>
+          <form id="send-form">
+            <label for="severity">Priority</label><select id="severity"><option value="routine">Routine</option><option value="important" selected>Important</option><option value="urgent">Urgent</option></select>
+            <label for="message">Your message</label>
+            <textarea id="message" rows="7" maxlength="1000" required placeholder="พิมพ์ข้อความแจ้งเตือนที่นี่…"></textarea>
+            <div class="section-top"><span class="small">Keep patient-identifying information in the hospital system.</span><span class="small" id="text-count">0/1000</span></div>
+            <button type="submit" class="primary full" id="send" disabled>Send to LINE group</button>
+          </form>
+          <button class="secondary full" id="line-test" type="button" hidden>Send LINE test</button>
+        </section>
+        <section class="panel history" aria-labelledby="history-heading">
+          <div class="section-top"><h2 id="history-heading">Sent alerts</h2><span class="small" id="updated"></span></div>
+          <label class="filter"><input type="checkbox" id="pending-only"> Awaiting acknowledgement only</label>
+          <div id="sent-alerts" aria-live="polite"></div>
+        </section>
+      </div>
+    </section>
+    <noscript>Enable JavaScript to use Alert Center.</noscript>
+  </main>
+  <footer>BKN Pharmacy Department · Bangkok time</footer>
+</body>
+</html>

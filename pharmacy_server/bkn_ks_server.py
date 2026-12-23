@@ -111,6 +111,9 @@ import mobile_preparation_auto
 import hm_report_cache
 import hm_report_loading
 import report_sessions
+import pharmacy_alerts
+import pharmacy_alert_https
+import pharmacy_alert_relay
 import med_image_thumbnails
 
 SERVER_VERSION = '3.64.4'
@@ -4129,6 +4132,14 @@ class _QuietHTTPServer(ThreadingHTTPServer):
             self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
         return super().server_bind()
 
+    def server_close(self):
+        alert_https = getattr(self, 'alert_https', None)
+        if alert_https is not None:
+            self.alert_https = None
+            alert_https.shutdown()
+            alert_https.server_close()
+        return super().server_close()
+
     def handle_error(self, request, client_address):
         exc = sys.exc_info()[1]
         if isinstance(exc, (ConnectionAbortedError, ConnectionResetError, BrokenPipeError)):
@@ -4667,6 +4678,74 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(503, {'error':'Mobile publication storage unavailable; retry the same event'})
         return True
 
+    def _handle_pharmacy_alerts(self):
+        prefix = '/api/pharmacy-alerts'
+        path = urllib.parse.urlsplit(self.path).path
+        if path != prefix and not path.startswith(prefix + '/'):
+            return False
+
+        def reply(status, value):
+            self.send_json(status, value, local_only=True)
+
+        # Consume a bounded POST body before returning authorization/retirement
+        # errors so Windows can close the HTTP connection without resetting it.
+        raw_body = None
+        if self.command == 'POST':
+            try:
+                length = int(self.headers.get('Content-Length', '0'))
+            except ValueError:
+                length = 0
+            if not 0 < length <= 8192 or self.headers.get('Transfer-Encoding'):
+                reply(413, {'error': 'Alert request must be 1–8192 bytes'})
+                return True
+            raw_body = self.rfile.read(length)
+
+        session = self._session()
+        user = _load_users().get(session['username']) if session else None
+        if not user or user.get('must_change_pw'):
+            reply(401, {'error': 'Sign in with an active pharmacy account and a current password.'})
+            return True
+        if user.get('role') not in pharmacy_alerts.SEND_ROLES:
+            reply(403, {'error': 'Alert Center requires an editor or administrator account.'})
+            return True
+        username = session['username']
+        can_manage = user.get('role') in pharmacy_alerts.MANAGE_ROLES
+        store = _pharmacy_alert_store()
+        try:
+            if self.command == 'GET' and path == prefix:
+                reply(200, {'username': username, 'canManage': can_manage,
+                            'line': store.line_status(), 'sent': store.history()})
+                return True
+            action = path[len(prefix):]
+            if action not in ('/send', '/line-test'):
+                reply(410, {'error': 'Web and automatic alert delivery have been retired.'})
+                return True
+            if self.command != 'POST':
+                reply(405, {'error': 'Method not supported'})
+                return True
+            if self.headers.get_content_type() != 'application/json':
+                reply(415, {'error': 'Send JSON'})
+                return True
+            body = json.loads(raw_body)
+            if not isinstance(body, dict):
+                raise ValueError()
+            if action == '/line-test':
+                if not can_manage:
+                    reply(403, {'error': 'Only an administrator can send a LINE test.'})
+                    return True
+                result = store.publish('ทดสอบการแจ้งเตือนจาก BKN Pharmacy Alert', 'routine', username,
+                                       body.get('eventKey'), test=True)
+            else:
+                result = store.publish(body.get('text'), body.get('severity'), username, body.get('eventKey'))
+            reply(200, result)
+        except pharmacy_alerts.AlertError as exc:
+            reply(exc.status, {'error': str(exc)})
+        except (ValueError, TypeError):
+            reply(400, {'error': 'Invalid alert request'})
+        except OSError:
+            reply(503, {'error': 'Alert storage unavailable. Try again.'})
+        return True
+
     def _handle_medication_preparation(self):
         parsed = urllib.parse.urlsplit(self.path)
         if parsed.path != '/api/medication-preparations':
@@ -4754,6 +4833,7 @@ class Handler(BaseHTTPRequestHandler):
 
     @_iv_queue_read_errors
     def do_GET(self):
+        if self._handle_pharmacy_alerts(): return
         if self._serve_iv_presets(): return
         if self._handle_mobile_preparation_auto(): return
         if self._handle_medication_preparation(): return
@@ -4761,6 +4841,11 @@ class Handler(BaseHTTPRequestHandler):
         if self._handle_report_session(): return
         # ── Static webapp files ────────────────────────────────
         clean = urllib.parse.urlsplit(self.path).path
+        if clean == '/pharmacy-alerts':
+            self.send_response(302)
+            self.send_header('Location', '/static/pharmacy-alerts/index.html')
+            self.send_header('Content-Length', '0')
+            self.end_headers(); return
         if clean in ('/dashboard', '/dashboard.html'):
             self._serve_file(WWW_DIR / 'dashboard.html', 'text/html; charset=utf-8'); return
         if clean in ('/hmr-report', '/hmr-report.html'):
@@ -5619,6 +5704,7 @@ class Handler(BaseHTTPRequestHandler):
     # POST — login / logout / create user / append med error
     @_iv_queue_read_errors
     def do_POST(self):
+        if self._handle_pharmacy_alerts(): return
         if self._handle_mobile_preparation_auto(): return
         if self._handle_medication_preparation(): return
         if self._handle_inventory_control(): return
@@ -6383,6 +6469,19 @@ def _report_sessions():
                 DATA_DIR / 'report-sessions', _build_session_report, _atomic_write_json)
         return _REPORT_SESSIONS
 
+def _pharmacy_alert_store():
+    return pharmacy_alerts.AlertStore(DATA_DIR / 'pharmacy-alerts', _load_users, _atomic_write_json)
+
+
+def _start_alert_https(server):
+    try:
+        server.alert_https = pharmacy_alert_https.start(Handler)
+        if server.alert_https is not None:
+            print(f'[pharmacy-alerts] HTTPS listener ready on port {server.alert_https.server_port}', file=sys.stderr)
+    except (OSError, ValueError) as exc:
+        print(f'[pharmacy-alerts] HTTPS listener unavailable: {exc}', file=sys.stderr)
+
+
 # ── Server bootstrap (shared by CLI main + GUI app) ─────────────
 def _init_data_dirs():
     """Create data folders + seed empty collections. Idempotent."""
@@ -6434,6 +6533,9 @@ def start_server_background(port=None):
     Handler._port = port
     server = _QuietHTTPServer(('0.0.0.0', port), Handler)
     mobile_preparation_auto.start(MOBILE_AUTO_DIR, _load_users)
+    pharmacy_alerts.start(_pharmacy_alert_store())
+    pharmacy_alert_relay.start(_pharmacy_alert_store())
+    _start_alert_https(server)
     _SERVER_START = time.time()
     threading.Thread(target=_opd_check_archive_worker, name='opd-check-archive', daemon=True).start()
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -6474,6 +6576,9 @@ def main():
     server = _QuietHTTPServer(('0.0.0.0', port), Handler)
 
     mobile_preparation_auto.start(MOBILE_AUTO_DIR, _load_users)
+    pharmacy_alerts.start(_pharmacy_alert_store())
+    pharmacy_alert_relay.start(_pharmacy_alert_store())
+    _start_alert_https(server)
     _SERVER_START = time.time()
     threading.Thread(target=_opd_check_archive_worker, name='opd-check-archive', daemon=True).start()
     _enable_ansi()

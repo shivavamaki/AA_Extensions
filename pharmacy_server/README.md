@@ -36,6 +36,8 @@ python bkn_ks_server.py --port 9000
 
 The server prints its URL on startup. The extension connects to it automatically when the server is running.
 
+**LINE Alert Center** is available at `/pharmacy-alerts` for manual group messages, quota and acknowledgement tracking. See [Alert Center technical setup](docs/pharmacy-alerts.md) and [user manual](docs/alert-center-user-guide.md).
+
 ---
 
 ## API Reference
