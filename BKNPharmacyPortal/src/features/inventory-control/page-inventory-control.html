@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="page-inventory-control.css">
   <script defer src="../../shared/shared-data-client.js"></script>
   <script defer src="inventory-config.js"></script>
+  <script defer src="ledger-core.js"></script>
   <script defer src="inventory-data.js"></script>
   <script defer src="page-inventory-control.js"></script>
 </head>
@@ -70,6 +71,7 @@
             <div>
               <h2 id="ledger-title"><span class="pixel-glyph" data-icon="book" aria-hidden="true"></span> Medication ledger</h2>
               <p id="ledger-scope">All orders</p>
+              <p id="ledger-sync" role="status"></p>
             </div>
             <button type="button" class="inventory-button small primary" id="refresh-ledger">Load ledger</button>
           </div>
@@ -77,6 +79,7 @@
             <label>From <input id="date-from" type="date" required></label>
             <label>To <input id="date-to" type="date" required></label>
             <span>Bangkok time</span>
+            <button type="button" class="inventory-button small" id="reload-ledger" title="Fetch all movements for the selected dates, including older corrections" hidden>Full reload</button>
           </div>
           <div class="ledger-summary" aria-live="polite">
             <span><strong id="entry-count">0</strong> entries</span>
@@ -104,11 +107,12 @@
             <form id="order-form" class="order-form">
               <label id="scan-title" for="order-number">Order number <span lang="th">เลขที่ใบสั่งยา</span></label>
               <div class="scan-input-row">
-                <input type="text" id="order-number" placeholder="Scan prescription number" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" aria-describedby="scan-hint">
+                <input type="text" id="order-number" placeholder="Scan or type order number" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="160" aria-describedby="scan-hint order-error">
                 <button type="submit" class="inventory-button primary" id="find-order">Find order</button>
                 <button type="button" class="inventory-button" id="all-orders">All orders</button>
               </div>
-              <p id="scan-hint" class="scan-hint">11+ characters open automatically. Enter also works.</p>
+              <p id="scan-hint" class="scan-hint">I, O or E followed by 10 digits. Opens automatically.</p>
+              <p id="order-error" class="scan-hint" role="alert"></p>
             </form>
           </div>
         </section>

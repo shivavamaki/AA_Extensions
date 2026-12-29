@@ -90,6 +90,9 @@
 .inventory-page input::placeholder { color: var(--text-soft); }
 .inventory-page #order-number { flex: 1 1 200px; font: 600 17px/1.2 'IBM Plex Mono', Consolas, monospace; }
 .scan-hint, .signoff-hint { margin-top: 9px; color: var(--text-soft); font-size: 12px; line-height: 1.5; }
+.inventory-page #order-number[aria-invalid="true"] { border-color: var(--red); }
+.scanner-controls #order-error { color: var(--red); font-weight: 600; }
+.scanner-controls #order-error:empty { margin: 0; }
 
 .inventory-button {
   display: inline-flex;

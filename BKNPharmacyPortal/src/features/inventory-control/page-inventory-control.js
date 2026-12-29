@@ -27,10 +27,12 @@
   let serverSupportsStores = false;
   let loaded = false;
   let loadedStore = null;
+  let syncTimes = [];
   let storeBins = {};
   let loadError = '';
   let orderTimer, staffTimer;
   const scanDelay = 220;
+  const orderPattern = /^[IOE][0-9]{10}$/;
   const staffIdPattern = /^[0-9]{6}$/;
 
   const timeFormat = new Intl.DateTimeFormat('en-GB', {
@@ -146,6 +148,11 @@
     $('focus-scanner').disabled = busy || !loaded;
     $('refresh-ledger').disabled = busy || !ready || !serverSupportsStores || !selectedDrugs.size || !$('store-select').value;
     $('refresh-ledger').textContent = busy ? 'Loading…' : loaded ? 'Refresh' : 'Load ledger';
+    $('refresh-ledger').title = loaded && syncTimes.length
+      ? 'Fetch recent movements and missing dates. Use Full reload for older corrections.'
+      : '';
+    $('reload-ledger').hidden = !loaded || !syncTimes.length;
+    $('reload-ledger').disabled = busy;
     $('date-from').disabled = busy;
     $('date-to').disabled = busy;
     $('store-select').disabled = busy || !ready;
@@ -153,7 +160,9 @@
     $('sign-off').textContent = busy ? 'Please wait…' : 'Sign off (' + selectedLines.size + ' ' + (selectedLines.size === 1 ? 'movement' : 'movements') + ')';
     const staff = $('staff-name').value.trim();
     const validStaff = staff && (!/^\d+$/.test(staff) || staffIdPattern.test(staff));
-    $('sign-off').disabled = busy || !loaded || (!currentMovementId && !currentOrder) || $('order-number').value.trim() !== currentOrder || !selectedLines.size || !validStaff;
+    $('sign-off').disabled = busy || !loaded || !!loadError || (!currentMovementId && !currentOrder) ||
+      $('order-number').value.trim() !== currentOrder || $('order-number').getAttribute('aria-invalid') === 'true' ||
+      !selectedLines.size || !validStaff;
     $('staff-hint').textContent = staff && /^\d+$/.test(staff) && !staffIdPattern.test(staff)
       ? 'Technician ID must contain exactly 6 digits.'
       : 'A 6-digit technician ID saves automatically. For a typed name, select Sign off.';
@@ -404,6 +413,8 @@
       const status = element('td');
       if (row.assignment) {
         status.append(element('span', 'line-status signed', 'Signed'), element('span', 'cell-detail', row.assignment.staffName), element('span', 'cell-detail', formatTime(row.assignment.signedAt)));
+      } else if (row.signoffMismatch) {
+        status.append(element('span', 'line-status', 'Review sign-off'), element('span', 'cell-detail', 'Movement differs from saved sign-off'));
       } else if (row.identityAmbiguous) {
         status.append(element('span', 'line-status', 'Review movement'), element('span', 'cell-detail', 'Shared source identity'));
       } else if (row.signable) {
@@ -417,6 +428,11 @@
     $('ledger-rows').replaceChildren(fragment);
     const storeLabel = loadedStore ? `${loadedStore.code} · ${loadedStore.name}` : $('store-select').selectedOptions[0]?.textContent || 'Select a store';
     $('ledger-scope').textContent = (currentMovementId ? 'All movements · one selected' : currentOrder ? 'Order ' + currentOrder : 'All movements') + ' · ' + storeLabel;
+    const sync = $('ledger-sync');
+    sync.textContent = syncTimes.length
+      ? 'Last synced ' + formatTime(Math.max(...syncTimes.map(item => Date.parse(item.time)))) + ' (Bangkok)'
+      : loaded ? 'Restart the updated pharmacy server to save ledger movements.' : '';
+    sync.title = syncTimes.map(item => item.name + ' · ' + formatTime(item.time)).join('\n');
     $('entry-count').textContent = rows.length;
     $('pending-count').textContent = rows.filter(row => row.signable && !row.assignment).length;
     $('signed-count').textContent = rows.filter(row => row.assignment).length;
@@ -456,6 +472,9 @@
       line.append(info);
       fragment.append(line);
     }
+    if (rows.some(row => inSignoff(row) && row.signoffMismatch)) {
+      fragment.append(element('p', 'feedback error', 'Check the preparation log. A saved sign-off differs from the current movement and is locked for review.'));
+    }
     if (!fragment.childNodes.length) fragment.append(element('p', 'ledger-empty', 'No movements available to sign for this selection.'));
     $('signoff-lines').replaceChildren(fragment);
   }
@@ -473,6 +492,7 @@
     ledger = [];
     loaded = false;
     loadedStore = null;
+    syncTimes = [];
     storeBins = {};
     loadError = '';
     clearOrder();
@@ -480,16 +500,17 @@
     render();
   }
 
-  async function refreshLedger() {
+  async function refreshLedger(full = false) {
     if (busy || !ready || !serverSupportsStores || !selectedDrugs.size) return;
     const from = $('date-from').value, to = $('date-to').value;
-    if (!from || !to || from > to) {
-      loadError = 'Choose a valid date range.';
+    if (!from || !to || from > to || from > dateFormat.format(new Date())) {
+      loadError = 'Choose a valid date range starting today or earlier.';
+      connection('Invalid dates', loadError, 'error');
       render();
       return;
     }
     const order = currentOrder;
-    invalidateLedger();
+    loadError = '';
     busy = true;
     render();
     try {
@@ -515,12 +536,21 @@
       if (failures.length) throw Error(`${failures.length} medicine link(s) failed. ${failures.join(' · ')}`);
       const selected = drugs.filter(drug => selectedDrugs.has(drug.code));
       connection('Loading ledger', `Fetching stock movements for ${store.code}…`);
-      ledger = await data.getLedger({drugs: selected, from, to, store, onProgress: (done, total) => {
-        connection('Loading ledger', `${store.code} · ${done}/${total} medicines loaded`);
-      }});
+      let times;
+      const movements = await data.getLedger({
+        drugs: selected, from, to, store, full,
+        onSync: value => { times = value; },
+        onProgress: (done, total) => {
+          connection('Loading ledger', `${store.code} · ${done}/${total} medicines loaded`);
+        },
+      });
       const bins = await data.getStoreBins({store, drugs: selected, onProgress: (done, total) => {
         connection('Loading store bins', `${store.code} · ${done}/${total} medicine locations checked`);
       }});
+      clearOrder();
+      feedback();
+      ledger = movements;
+      syncTimes = times;
       storeBins = bins.records;
       loadedStore = store;
       loaded = true;
@@ -556,7 +586,22 @@
     currentMovementId = '';
     selectedLines.clear();
     $('order-number').value = '';
+    orderError();
     $('staff-name').value = '';
+  }
+
+  function orderError(message = '') {
+    $('order-number').setAttribute('aria-invalid', String(Boolean(message)));
+    if ($('order-error').textContent !== message) $('order-error').textContent = message;
+  }
+
+  function validateOrder(order, complete) {
+    if (!order) return complete ? 'Scan or type an order number.' : '';
+    if (/[\u0E00-\u0E7F]/.test(order)) return 'Switch to the English keyboard and re-enter the order number.';
+    if (!/^[IOE]/.test(order)) return 'Start the order number with I, O or E.';
+    if (/[^0-9]/.test(order.slice(1))) return 'Use digits only after the first letter.';
+    if (order.length > 11 || (complete && !orderPattern.test(order))) return 'Enter exactly 10 digits after the letter.';
+    return '';
   }
 
   function openLedgerOrder(orderNumber) {
@@ -570,7 +615,11 @@
     if (selectedLines.size && !$('staff-name').disabled) {
       $('staff-name').focus();
     } else {
-      if (orderNumber) feedback(rows.length ? 'No pending preparation movements for this order.' : 'Order not found in the loaded ledger. Check the selected medicines and refresh if needed.', 'error');
+      if (orderNumber && !rows.length) {
+        orderError('Order not found in this ledger. Check the number, store, dates and selected medicines.');
+      } else if (orderNumber) {
+        feedback('No pending preparation movements for this order.', 'error');
+      }
       focusScanner();
     }
   }
@@ -590,23 +639,42 @@
   $('order-form').addEventListener('submit', event => {
     event.preventDefault();
     clearTimeout(orderTimer);
-    const order = $('order-number').value.trim();
-    if (order) openLedgerOrder(order);
-    else focusScanner();
+    if (busy || !loaded) return;
+    const order = $('order-number').value.trim().toUpperCase();
+    const error = validateOrder(order, true);
+    if (error) {
+      orderError(error);
+      updateControls();
+      $('order-number').focus();
+      return;
+    }
+    openLedgerOrder(order);
   });
   $('order-number').addEventListener('input', event => {
     clearTimeout(orderTimer);
+    if (event.isComposing) return;
+    const input = event.currentTarget;
+    const upper = input.value.toUpperCase();
+    if (input.value !== upper) {
+      const {selectionStart, selectionEnd} = input;
+      input.value = upper;
+      input.setSelectionRange(selectionStart, selectionEnd);
+    }
+    const order = upper.trim();
+    orderError(validateOrder(order, false));
     updateControls();
-    if (event.isComposing || busy || !loaded || $('order-number').value.trim().length < 11) return;
+    if (busy || !loaded || !orderPattern.test(order)) return;
     orderTimer = setTimeout(() => {
-      if (document.activeElement === $('order-number') && $('order-number').value.trim().length >= 11) {
-        $('order-form').requestSubmit();
-      }
+      if (document.activeElement === input) $('order-form').requestSubmit();
     }, scanDelay);
   });
-  $('order-number').addEventListener('blur', () => clearTimeout(orderTimer));
+  $('order-number').addEventListener('blur', event => {
+    clearTimeout(orderTimer);
+    const order = event.currentTarget.value.trim();
+    if (order && order !== currentOrder) orderError(validateOrder(order, true));
+  });
   $('order-number').addEventListener('keydown', event => {
-    if (event.key === 'Tab' && !event.isComposing && loaded && !busy && $('order-number').value.trim().length >= 11) {
+    if (event.key === 'Tab' && !event.isComposing && loaded && !busy && orderPattern.test($('order-number').value.trim())) {
       event.preventDefault();
       $('order-form').requestSubmit();
     }
@@ -614,7 +682,8 @@
   $('all-orders').addEventListener('click', () => openLedgerOrder(''));
   $('next-order').addEventListener('click', () => openLedgerOrder(''));
   $('focus-scanner').addEventListener('click', focusScanner);
-  $('refresh-ledger').addEventListener('click', refreshLedger);
+  $('refresh-ledger').addEventListener('click', () => refreshLedger());
+  $('reload-ledger').addEventListener('click', () => refreshLedger(true));
   $('retry-connection').addEventListener('click', () => location.reload());
   $('date-from').addEventListener('change', invalidateLedger);
   $('date-to').addEventListener('change', invalidateLedger);

@@ -59,8 +59,10 @@
   }
 
   function matchesAssignment(row, assignment) {
+    // The server can omit zero milliseconds when serializing cached UTC times.
     return (assignment.storeUid || LEGACY_STORE.uid) === (row.storeUid || LEGACY_STORE.uid) &&
-      ['itemMasterUid', 'drugCode', 'orderNumber', 'quantity', 'movementType', 'recordedAt'].every(key => assignment[key] === row[key]);
+      Date.parse(assignment.recordedAt) === Date.parse(row.recordedAt) &&
+      ['itemMasterUid', 'drugCode', 'orderNumber', 'quantity', 'movementType'].every(key => assignment[key] === row[key]);
   }
 
   async function getStockBalance({itemMasterUid, date, store}) {
@@ -167,18 +169,46 @@
       .map(person => person.name))].sort((a, b) => a.localeCompare(b));
   }
 
-  async function getLedger({drugs, from, to, store = LEGACY_STORE, onProgress}) {
+  async function fetchMovements(drug, store, window) {
+    const response = await chrome.runtime.sendMessage({
+      type: 'INVENTORY_LEDGER_FETCH', itemMasterUid: drug.itemMasterUid, store, ...window,
+    });
+    if (!response?.ok || !Array.isArray(response.rows)) throw Error(`${drug.name}: ${response?.error || 'Unable to load stock ledger.'}`);
+    return response.rows;
+  }
+
+  async function syncMedicine(drug, store, from, to, full) {
+    const scope = {drugCode: drug.code, itemMasterUid: drug.itemMasterUid, storeCode: store.code, storeUid: store.uid, from, to, full};
+    let result = await request('ledger-plan', scope);
+    if (result.windows.length) {
+      const batches = [];
+      for (const window of result.windows) {
+        batches.push({window, rows: await fetchMovements(drug, store, window)});
+      }
+      result = await request('ledger-save', {...scope, startedAt: result.startedAt, revision: result.revision, batches});
+    }
+    if (!Array.isArray(result.rows) || result.windows.length) throw Error('Incomplete ledger response. Refresh again.');
+    window.BKNInventoryLedger.markAmbiguous(result.rows);
+    return result;
+  }
+
+  async function getLedger({drugs, from, to, store = LEGACY_STORE, onProgress, onSync, full = false}) {
     const rows = [];
+    const syncTimes = [];
     const state = await readState(from, to);
     if (!state.storeSelection || !state.movementSignoff) throw Error('Restart the updated pharmacy server to enable movement sign-off.');
     // Fetch in small groups so the 17-drug preset does not require a long
     // serial wait or send all requests to ArcusAir simultaneously.
     for (let offset = 0; offset < drugs.length; offset += 4) {
       const batch = await Promise.all(drugs.slice(offset, offset + 4).map(async drug => {
-        const response = await chrome.runtime.sendMessage({type: 'INVENTORY_LEDGER_FETCH', itemMasterUid: drug.itemMasterUid, from, to, store});
-        if (!response?.ok || !Array.isArray(response.rows)) throw Error(`${drug.name}: ${response?.error || 'Unable to load stock ledger.'}`);
-        return response.rows.map(row => {
-          if (row.storeUid !== store.uid || row.storeCode !== store.code) throw Error('ArcusAir returned a movement for the wrong store.');
+        const result = state.ledgerSync
+          ? await syncMedicine(drug, store, from, to, full)
+          : {rows: await fetchMovements(drug, store, {from, to})};
+        if (result.syncedAt) syncTimes.push({name: drug.name, time: result.syncedAt});
+        return result.rows.map(row => {
+          if (row.storeUid !== store.uid || row.storeCode !== store.code || row.itemMasterUid !== drug.itemMasterUid) {
+            throw Error('Ledger movement does not match the selected store and medicine.');
+          }
           return {...row, drugCode: drug.code, drugName: drug.name, unit: drug.unit, image: drug.image};
         });
       }));
@@ -200,7 +230,10 @@
       if (latestState.mappings[row.drugCode] !== row.itemMasterUid) throw Error('A medicine UID link changed. Reload Inventory Control.');
       row.assignment = latestState.assignments[row.id] || null;
       if (row.assignment && !matchesAssignment(row, row.assignment)) {
-        throw Error('An existing sign-off no longer matches its stock movement. Reload the ledger and check the record.');
+        row.signoffMismatch = true;
+        row.assignment = null;
+        row.signable = false;
+        continue;
       }
       const legacy = latestState.assignments[row.batchStockUid];
       if (!row.assignment && legacy && matchesAssignment(row, legacy)) {
@@ -212,6 +245,7 @@
         row.signable = false;
       }
     }
+    onSync?.(syncTimes);
     return rows.sort((a, b) => Date.parse(a.recordedAt) - Date.parse(b.recordedAt));
   }
 

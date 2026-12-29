@@ -70,6 +70,58 @@ test('indistinguishable source rows remain visible but cannot share a sign-off',
   assert.ok(rows.every(row => row.identityAmbiguous && !row.signable));
 });
 
+test('refresh sends only the server-planned window and joins current sign-offs to cached movements', async () => {
+  const store = config.LEGACY_STORE;
+  const from = '2026-12-20', to = from;
+  const since = '2026-12-20T02:05:00.000Z';
+  const old = {...movement(1), transactionedat: '2026-12-20T01:00:00.000Z'};
+  const [cached] = await normalizeLedger(response([old]), itemMasterUid);
+  // Cached UTC timestamps can omit the zero milliseconds saved in sign-offs.
+  const stored = {...cached, recordedAt: cached.recordedAt.replace('.000Z', 'Z')};
+  const state = {ledgerSync: true, storeSelection: true, movementSignoff: true, mappings: {TEST: itemMasterUid}, assignments: {}};
+  const calls = [];
+  const syncedAt = '2026-12-20T02:12:00Z';
+  const context = {
+    window: {BKNInventoryConfig: config, BKNInventoryLedger: globalThis.BKNInventoryLedger},
+    BKNData: {serverFetch: async (_, options) => {
+      const body = JSON.parse(options.body);
+      if (body.action === 'ledger-plan') return {ok: true, json: {ok: true, windows: [{from, to, since}], revision: 1, startedAt: syncedAt}};
+      if (body.action === 'ledger-save') {
+        assert.equal(body.revision, 1);
+        assert.equal(body.batches[0].rows.length, 1);
+        state.assignments[cached.id] = {...cached, drugCode: 'TEST', staffName: 'Synthetic Staff'};
+        return {ok: true, json: {ok: true, windows: [], rows: [stored, ...body.batches[0].rows], syncedAt}};
+      }
+      return {ok: true, json: {ok: true, ...state}};
+    }},
+    chrome: {runtime: {sendMessage: async msg => {
+      const rows = await fetchLedger(msg, {}, async (url, options) => {
+        calls.push(JSON.parse(options.body).fromdate);
+        return {ok: true, json: async () => url.endsWith('/openingandclosingstock') ? {openingstock: 9} : response([movement(2)])};
+      });
+      return {ok: true, rows};
+    }}},
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/features/inventory-control/inventory-data.js'), 'utf8'), context);
+  let times;
+  const options = {
+    drugs: [{code: 'TEST', name: 'Test medicine', itemMasterUid}], store, from, to, onSync: value => { times = value; },
+  };
+  const rows = await context.window.BKNInventoryData.getLedger(options);
+  assert.deepEqual(calls, [since, since]);
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].assignment.staffName, 'Synthetic Staff');
+  assert.equal(rows[1].stockInHand, 8);
+  assert.equal(times[0].time, syncedAt);
+
+  stored.quantity = -2;
+  const changed = await context.window.BKNInventoryData.getLedger(options);
+  assert.equal(changed[0].signoffMismatch, true);
+  assert.equal(changed[0].signable, false);
+  assert.equal(changed[0].assignment, null);
+  assert.equal(changed[1].signable, true);
+});
+
 test('legacy batch sign-offs attach only to an exact matching movement', async () => {
   const first = movement(1), second = {...movement(2), _id: first._id, transactionquantity: -2,
     transactionedat: '2026-12-20T01:00:00.000Z'};

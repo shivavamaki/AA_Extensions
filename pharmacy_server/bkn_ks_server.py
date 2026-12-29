@@ -31,7 +31,7 @@ API:
   PUT    /api/iv-drugs                      — replace IV drug master list
   GET    /api/medication-preparations      — preparation log (?from=&to=&orderNumber=&staffName=&limit=&offset=)
   POST   /api/medication-preparations      — staff preparation acknowledgement {staffName,orderNumber,scanDate}
-  POST   /api/inventory-control            — shared stock ledger medicine links and movement sign-offs
+  POST   /api/inventory-control            — shared stock ledger sync, medicine links and movement sign-offs
   GET    /api/iv-staff                      — pharmacy staff list (array)
   PUT    /api/iv-staff                      — replace pharmacy staff list
   GET    /api/medication-db                 — BKN medication DB keyed by item code
@@ -4793,14 +4793,20 @@ class Handler(BaseHTTPRequestHandler):
             return True
         try:
             length = int(self.headers.get('Content-Length', '0'))
-            if not 0 < length <= 1048576:
+            if not 0 < length <= 16 * 1048576:
                 raise ValueError('Invalid inventory request size')
             body = self._read_json_body()
             if not isinstance(body, dict):
                 raise ValueError('Expected an inventory request object')
             action = body.get('action')
+            if action != 'ledger-save' and length > 1048576:
+                raise ValueError('Invalid inventory request size')
             if action == 'read':
                 result = inventory_control.read(INVENTORY_CONTROL_FILE, body)
+            elif action == 'ledger-plan':
+                result = inventory_control.ledger_sync(INVENTORY_CONTROL_FILE, body)
+            elif action == 'ledger-save':
+                result = inventory_control.ledger_sync(INVENTORY_CONTROL_FILE, body, _atomic_write_json)
             elif action == 'history':
                 result = inventory_control.read(INVENTORY_CONTROL_FILE, body, date_field='signedAt')
             elif action == 'link':

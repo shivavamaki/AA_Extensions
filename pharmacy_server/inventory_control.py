@@ -60,7 +60,7 @@ def read(path, body, date_field='recordedAt'):
         raise ValueError('Start date must precede end date')
     with LOCK:
         state = _load(path)
-    return {'storeSelection': True, 'movementSignoff': True, 'mappings': state['mappings'], 'assignments': {
+    return {'storeSelection': True, 'movementSignoff': True, 'ledgerSync': True, 'mappings': state['mappings'], 'assignments': {
         key: value for key, value in state['assignments'].items()
         if start <= _record_day(value[date_field]) <= end
     }}
@@ -168,6 +168,129 @@ def _snapshot_time(value):
 
 def _snapshot_stamp(value):
     return value.astimezone(timezone.utc).isoformat().replace('+00:00', 'Z')
+
+
+def _ledger_windows(days, start, end, full):
+    """Group missing Bangkok days and the open day's tail into source requests."""
+    windows = []
+    day = start
+    while day <= end:
+        key = day.isoformat()
+        midnight = datetime.combine(day, datetime.min.time(), BANGKOK)
+        saved = days.get(key)
+        if full or not saved:
+            since = midnight
+        elif saved['complete']:
+            day += timedelta(days=1)
+            continue
+        else:
+            # Use the start of the previous fetch, including empty results.
+            # A fetch spanning midnight still needs a final pass for that day.
+            since = max(midnight, _snapshot_time(saved['startedAt']) - timedelta(minutes=5))
+        if windows and windows[-1]['to'] == (day - timedelta(days=1)).isoformat() and since == midnight:
+            windows[-1]['to'] = key
+        else:
+            windows.append({'from': key, 'to': key, 'since': _snapshot_stamp(since)})
+        day += timedelta(days=1)
+    return windows
+
+
+def _ledger_row(row, store_uid, store_code, item_uid, since, end):
+    if not isinstance(row, dict) or (row.get('storeUid'), row.get('storeCode'), row.get('itemMasterUid')) != (
+            store_uid, store_code, item_uid):
+        raise ValueError('Movement does not match the selected store and medicine')
+    _uid(row.get('id'))
+    _uid(row.get('batchStockUid'))
+    recorded = _snapshot_time(row.get('recordedAt'))
+    if recorded < since or recorded.astimezone(BANGKOK).date() > end:
+        raise ValueError('Movement outside the requested ledger window')
+    if not isinstance(row.get('movementType'), str) or row['movementType'] not in MOVEMENTS:
+        raise ValueError('Unknown stock movement type')
+    for field in ('quantity', 'stockInHand'):
+        value = row.get(field)
+        if field == 'stockInHand' and value is None:
+            continue
+        if type(value) not in (int, float) or not isfinite(value):
+            raise ValueError('Invalid ledger quantity')
+    fields = ('transactionRefItemUid', 'orderNumber', 'reference', 'movementLabel', 'batchId')
+    if any(not isinstance(row.get(key), str) for key in fields) or not isinstance(row.get('orderNumbers'), list):
+        raise ValueError('Invalid ledger details')
+    if any(not isinstance(order, str) for order in row['orderNumbers']):
+        raise ValueError('Invalid ledger order numbers')
+    # Only persist the normalized movement. Display metadata and sign-offs are live.
+    record = {key: row[key] for key in (*fields, 'id', 'batchStockUid', 'orderNumbers', 'movementType', 'quantity')}
+    record.update(recordedAt=_snapshot_stamp(recorded), stockInHand=row.get('stockInHand'))
+    return record
+
+
+def _replace_ledger_window(days, window, rows, scope, started, saved_at):
+    since = _snapshot_time(window['since'])
+    end = _day(window['to'])
+    if not isinstance(rows, list):
+        raise ValueError('Expected stock movements')
+    incoming = {}
+    for row in rows:
+        record = _ledger_row(row, *scope, since, end)
+        key = _record_day(record['recordedAt']).isoformat()
+        incoming.setdefault(key, []).append(record)
+    day = _day(window['from'])
+    while day <= end:
+        key = day.isoformat()
+        previous = days.get(key, {}).get('rows', [])
+        # Replace the entire overlap, preserving source order and genuine duplicate
+        # occurrences. An empty response can also remove a corrected movement.
+        kept = [row for row in previous if _snapshot_time(row['recordedAt']) < since]
+        fresh = incoming.get(key, [])
+        if kept and fresh and fresh[0]['stockInHand'] is None:
+            balance = kept[-1]['stockInHand']
+            if balance is not None:
+                for row in fresh:
+                    balance += row['quantity']
+                    row['stockInHand'] = balance
+        days[key] = {'rows': kept + fresh, 'startedAt': _snapshot_stamp(started), 'savedAt': saved_at,
+                     'complete': day < started.astimezone(BANGKOK).date()}
+        day += timedelta(days=1)
+
+
+def ledger_sync(links_path, body, writer=None, now=None):
+    """Plan a refresh or atomically commit its completed windows for one medicine."""
+    store_uid, item_uid = _uid(body.get('storeUid')), _uid(body.get('itemMasterUid'))
+    code = body.get('storeCode')
+    if code not in STORE_NAMES or (store_uid == STORE_UID and code != '48PH4'):
+        raise ValueError('Choose a valid pharmacy store')
+    start, end = _day(body.get('from')), _day(body.get('to'))
+    now = now or datetime.now(timezone.utc)
+    now = now.replace(microsecond=now.microsecond // 1000 * 1000)
+    started = _snapshot_time(body.get('startedAt')) if writer else now
+    if start > end or started > now or start > started.astimezone(BANGKOK).date():
+        raise ValueError('Invalid ledger dates')
+    end = min(end, started.astimezone(BANGKOK).date())
+    path = Path(links_path).parent / 'ledger' / code / store_uid / (item_uid + '.json')
+    with LOCK:
+        if _load(links_path)['mappings'].get(body.get('drugCode')) != item_uid:
+            raise Conflict('Medicine link changed. Reload Inventory Control.')
+        cache = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {'revision': 0, 'days': {}}
+        days = cache['days']
+        windows = _ledger_windows(days, start, end, body.get('full') is True)
+        if not writer and windows:
+            return {'windows': windows, 'revision': cache['revision'], 'startedAt': _snapshot_stamp(started)}
+        if writer:
+            if body.get('revision') != cache['revision']:
+                raise Conflict('Another user refreshed this medicine. Refresh again.')
+            batches = body.get('batches')
+            if not windows or not isinstance(batches, list) or len(batches) != len(windows):
+                raise ValueError('Incomplete ledger refresh')
+            saved_at = _snapshot_stamp(now)
+            for window, batch in zip(windows, batches):
+                if not isinstance(batch, dict) or batch.get('window') != window:
+                    raise ValueError('Ledger window changed. Refresh again.')
+                _replace_ledger_window(days, window, batch.get('rows'), (store_uid, code, item_uid), started, saved_at)
+            cache['revision'] += 1
+            writer(path, cache)
+        selected = [days[key] for key in sorted(days) if start.isoformat() <= key <= end.isoformat()]
+        rows = [dict(row, storeUid=store_uid, storeCode=code, storeName=STORE_NAMES[code], itemMasterUid=item_uid)
+                for day in selected for row in day['rows']]
+        return {'windows': [], 'rows': rows, 'syncedAt': max((day['savedAt'] for day in selected), default=None)}
 
 
 def _snapshot_person(value):

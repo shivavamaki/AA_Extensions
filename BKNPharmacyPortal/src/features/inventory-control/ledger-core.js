@@ -125,12 +125,19 @@
     }));
   }
 
-  function stockScope({ itemMasterUid, from, to, store = LEGACY_STORE }) {
+  function stockScope({ itemMasterUid, from, to, store = LEGACY_STORE, since }) {
     if (!UID.test(itemMasterUid || '') || !/^\d{4}-\d{2}-\d{2}$/.test(from || '') ||
         !/^\d{4}-\d{2}-\d{2}$/.test(to || '') || from > to) throw Error('Invalid medicine UID or date range.');
     if (!UID.test(store?.uid || '') || !STORES.some(option => option.code === store.code)) throw Error('Choose a valid ArcusAir pharmacy store.');
-    const fromdate = new Date(`${from}T00:00:00+07:00`).toISOString();
+    let fromdate = new Date(`${from}T00:00:00+07:00`).toISOString();
     const todate = new Date(`${to}T23:59:59.999+07:00`).toISOString();
+    if (since !== undefined) {
+      const time = Date.parse(since);
+      if (!Number.isFinite(time) || time < Date.parse(fromdate) || time > Date.parse(todate)) {
+        throw Error('Invalid ledger refresh time.');
+      }
+      fromdate = new Date(time).toISOString();
+    }
     return {storeuid: store.uid, itemmasteruid: itemMasterUid, fromdate, todate};
   }
 
@@ -170,8 +177,8 @@
     return [...bins].sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
   }
 
-  async function fetchLedger({itemMasterUid, from, to, store = LEGACY_STORE}, headers, fetcher = fetch) {
-    const scope = stockScope({itemMasterUid, from, to, store});
+  async function fetchLedger({itemMasterUid, from, to, store = LEGACY_STORE, since}, headers, fetcher = fetch) {
+    const scope = stockScope({itemMasterUid, from, to, store, since});
     const rows = [];
     const pages = new Set();
     const limit = 30;
@@ -193,7 +200,7 @@
     if (rows.length) {
       let stockInHand = null;
       try {
-        const balance = await fetchStockBalance({itemMasterUid, from, to, store}, headers, fetcher);
+        const balance = await fetchStockBalance({itemMasterUid, from, to, store, since}, headers, fetcher);
         stockInHand = balance.openingStock;
       } catch (_) { /* Keep movements available if the balance endpoint fails. */ }
       // ArcusAir accumulates movements in API order, including same-time batches.
@@ -203,11 +210,16 @@
         row.stockInHand = stockInHand;
       }
     }
+    return markAmbiguous(rows);
+  }
+
+  function markAmbiguous(rows) {
     // Preserve even indistinguishable source rows for reconciliation. They
     // cannot be acknowledged independently until ArcusAir identifies them.
     const counts = new Map();
     for (const row of rows) counts.set(row.id, (counts.get(row.id) || 0) + 1);
     for (const row of rows) {
+      row.signable = Object.hasOwn(MOVEMENTS, row.movementType);
       if (counts.get(row.id) > 1) {
         row.identityAmbiguous = true;
         row.signable = false;
@@ -216,5 +228,5 @@
     return rows;
   }
 
-  globalThis.BKNInventoryLedger = { STORE_UID, MOVEMENTS, normalizeLedger, fetchLedger, fetchStockBalance, fetchStoreBins, resolveItemMaster, listStores };
+  globalThis.BKNInventoryLedger = { STORE_UID, MOVEMENTS, normalizeLedger, fetchLedger, fetchStockBalance, fetchStoreBins, resolveItemMaster, listStores, markAmbiguous };
 })();

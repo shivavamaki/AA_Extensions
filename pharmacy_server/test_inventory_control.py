@@ -38,6 +38,62 @@ def balance_body(**changes):
 
 
 class InventoryControlTests(unittest.TestCase):
+    def test_ledger_refresh_replaces_only_overlap_and_preserves_source_rows(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            links = Path(temporary) / 'records.json'
+            inventory.link(links, {'drugCode': 'TEST', 'itemMasterUid': ITEM}, CATALOG, writer)
+            scope = {'drugCode': 'TEST', 'itemMasterUid': ITEM, 'storeCode': '48PH4',
+                     'storeUid': inventory.STORE_UID, 'from': '2026-12-20', 'to': '2026-12-20'}
+
+            def plan(hour, **options):
+                return inventory.ledger_sync(links, dict(scope, **options),
+                                             now=datetime(2026, 12, 20, hour, tzinfo=timezone.utc))
+
+            def save(request, rows):
+                body = dict(scope, **request, batches=[{'window': request['windows'][0], 'rows': rows}])
+                return inventory.ledger_sync(links, body, writer, now=datetime(2026, 12, 20, 17, tzinfo=timezone.utc))
+
+            def row(ident, time, stock):
+                return movement(ident * 24, storeUid=inventory.STORE_UID, storeCode='48PH4',
+                                recordedAt='2026-12-20T' + time + 'Z', stockInHand=stock,
+                                batchStockUid='f' * 24, transactionRefItemUid='', orderNumbers=[ORDER],
+                                batchId='', reference='', movementLabel='Stock dispense', patientmrn='PRIVATE')
+
+            first = plan(10)
+            self.assertEqual(first['windows'][0]['since'], '2026-12-19T17:00:00Z')
+            old, recent = row('b', '08:00:00', 9), row('c', '09:56:00', 8)
+            save(first, [old, recent])
+            second = plan(11)
+            self.assertEqual(second['windows'][0]['since'], '2026-12-20T09:55:00Z')
+            new = row('d', '10:30:00', None)
+            result = save(second, [dict(recent, stockInHand=None), new, new])
+            self.assertEqual([r['stockInHand'] for r in result['rows']], [9, 8, 7, 6])
+            self.assertNotIn('patientmrn', result['rows'][0])
+            with self.assertRaises(inventory.Conflict):
+                save(second, [])
+            self.assertEqual(plan(12, storeCode='48PHO', storeUid='e' * 24)['revision'], 0)
+            self.assertEqual(plan(12, full=True)['windows'], first['windows'])
+            self.assertEqual(plan(17, to='2026-12-21')['windows'][0]['to'], '2026-12-21')
+            with self.assertRaises(ValueError):
+                save(plan(12), [old])
+            self.assertEqual(plan(12)['revision'], 2)
+
+    def test_empty_ledger_advances_checkpoint_and_closes_at_bangkok_midnight(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            links = Path(temporary) / 'records.json'
+            inventory.link(links, {'drugCode': 'TEST', 'itemMasterUid': ITEM}, CATALOG, writer)
+            scope = {'drugCode': 'TEST', 'itemMasterUid': ITEM, 'storeCode': '48PH4',
+                     'storeUid': inventory.STORE_UID, 'from': '2026-12-20', 'to': '2026-12-20'}
+            for hour in (16, 17):
+                now = datetime(2026, 12, 20, hour, tzinfo=timezone.utc)
+                plan = inventory.ledger_sync(links, scope, now=now)
+                if hour == 17:
+                    self.assertEqual(plan['windows'][0]['since'], '2026-12-20T15:55:00Z')
+                saved = inventory.ledger_sync(links, dict(scope, **plan, batches=[{'window': plan['windows'][0], 'rows': []}]),
+                                              writer, now=now)
+            self.assertEqual(saved['syncedAt'], '2026-12-20T17:00:00Z')
+            self.assertEqual(inventory.ledger_sync(links, scope, now=now), saved)
+
     def test_store_bins_are_store_specific_and_live_records_override_report_seed(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -217,6 +273,12 @@ class InventoryControlTests(unittest.TestCase):
                 self.assertEqual(denied.exception.code, 401)
                 self.assertEqual(post(query)['mappings'], {})
                 self.assertEqual(post({'action': 'link', 'drugCode': 'TEST', 'itemMasterUid': ITEM})['mappings']['TEST'], ITEM)
+                scope = dict(query, action='ledger-plan', drugCode='TEST', itemMasterUid=ITEM,
+                             storeCode='48PH4', storeUid=inventory.STORE_UID)
+                plan = post(scope)
+                saved = post(dict(scope, action='ledger-save', revision=plan['revision'], startedAt=plan['startedAt'],
+                                  batches=[{'window': plan['windows'][0], 'rows': []}]))
+                self.assertTrue(saved['syncedAt'])
                 bins = {'action': 'save-store-bins', 'storeCode': '48PH4', 'storeUid': inventory.STORE_UID,
                         'lines': [{'drugCode': 'TEST', 'itemMasterUid': ITEM, 'bins': ['BIN-1']}]}
                 self.assertEqual(post(bins)['records']['TEST']['bins'], ['BIN-1'])
